@@ -463,20 +463,51 @@ export default function App() {
       {icon:'journal-outline',name:'Автор дневника',detail:`${notes.length} записей`,unlocked:notes.length>=1},
       {icon:'timer-outline',name:'Время фокуса',detail:'Запусти первую сессию',unlocked:seconds<session*60}
     ];
-    return <>{title('Твои достижения','Выполняй учебные действия, зарабатывай XP и открывай уровни.')}<View style={[card({padding:16,marginBottom:15}),{backgroundColor:c.soft}]}><View style={styles.rowBetween}><View><Text style={muted({fontSize:9,fontWeight:'900',letterSpacing:1})}>ТВОЙ УРОВЕНЬ</Text><Text style={text({fontSize:26,fontWeight:'900',marginTop:4})}>Уровень {Math.floor(xp/100)+1}</Text></View><View style={{alignItems:'flex-end'}}><Text style={text({fontSize:23,fontWeight:'900'})}>{xp} XP</Text><Text style={muted({fontSize:9})}>до следующего уровня {100-(xp%100)} XP</Text></View></View><AnimatedProgress progress={xp%100} color={c.accent} trackColor={c.card} style={{marginTop:12,height:8}}/><Text style={muted({fontSize:10,marginTop:8})}>+5 XP за новую тему или запись, +10 XP за правильный ответ.</Text></View>
-      <AnimatedReveal><View style={[styles.achievementHero,{backgroundColor:c.soft}]}>
-        <View style={styles.achievementProgress}>
-          <Text style={text({fontSize:28,fontWeight:'900'})}>{progress}%</Text>
-          <Text style={muted({fontSize:9,fontWeight:'800',letterSpacing:1})}>ПРОГРЕСС</Text>
+    const unlocked=items.filter(item=>item.unlocked).length;
+    return <>
+      {title('Достижения','Отмечай маленькие победы. Они складываются в большой результат.')}
+      <View style={{backgroundColor:c.ink,borderRadius:12,padding:20,marginBottom:17}}>
+        <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.8,color:theme==='dark'?'#B6A8FF':'#C7B9FF'}}>ТВОЙ УЧЕБНЫЙ ПУТЬ</Text>
+        <View style={{flexDirection:'row',alignItems:'flex-end',justifyContent:'space-between',marginTop:18}}>
+          <View>
+            <Text style={{fontSize:11,fontWeight:'700',color:'rgba(255,255,255,.65)'}}>ТЕКУЩИЙ УРОВЕНЬ</Text>
+            <Text style={{fontSize:34,fontWeight:'900',letterSpacing:-1.5,color:'#FFFFFF',marginTop:3}}>{Math.floor(xp/100)+1}</Text>
+          </View>
+          <View style={{alignItems:'flex-end'}}>
+            <Text style={{fontSize:23,fontWeight:'900',color:'#FFFFFF'}}>{xp} XP</Text>
+            <Text style={{fontSize:9,color:'rgba(255,255,255,.65)',marginTop:3}}>ЕЩЁ {100-(xp%100)} XP ДО СЛЕДУЮЩЕГО</Text>
+          </View>
         </View>
-        <View style={{flex:1}}><Text style={text({fontSize:14,fontWeight:'900'})}>Продолжай в своём темпе</Text><Text style={muted({fontSize:10,lineHeight:16,marginTop:5})}>Каждая выполненная задача приближает к новой награде.</Text><AnimatedProgress progress={progress} color={c.accent} trackColor={c.card} style={{marginTop:10,height:6}}/><Text style={muted({fontSize:9,marginTop:5})}>{items.filter(item=>item.unlocked).length} из {items.length} наград открыто</Text></View>
-      </View></AnimatedReveal>
-      <View style={styles.grid}>{items.map((item,index)=><AnimatedReveal key={item.name} delay={index*55}><View style={[styles.badgeCard,{backgroundColor:c.card,borderColor:item.unlocked?c.accent:c.line,opacity:item.unlocked?1:.65}]}>
-        <View style={[styles.tileIcon,{backgroundColor:item.unlocked?c.soft:c.bg}]}><Ionicons name={item.icon as any} size={24} color={item.unlocked?c.accent:c.muted}/></View>
-        <Text style={text({fontSize:11,fontWeight:'800',marginTop:8,textAlign:'center'})}>{item.name}</Text>
-        <Text style={muted({fontSize:9,marginTop:4,textAlign:'center'})}>{item.detail}</Text>
-        <Text style={{fontSize:8,fontWeight:'900',color:item.unlocked?'#39956A':c.muted,marginTop:6}}>{item.unlocked?'ОТКРЫТО':'ЕЩЁ ВПЕРЕДИ'}</Text>
-      </View></AnimatedReveal>)}</View>
+        <View style={{height:6,backgroundColor:'rgba(255,255,255,.18)',borderRadius:4,overflow:'hidden',marginTop:16}}>
+          <View style={{height:6,width:`${xp%100}%`,backgroundColor:'#B8A9FF',borderRadius:4}}/>
+        </View>
+      </View>
+      <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:12}}>
+        <View>
+          <Text style={text({fontSize:16,fontWeight:'900'})}>Коллекция наград</Text>
+          <Text style={muted({fontSize:10,marginTop:3})}>Открыто достижений: {unlocked} из {items.length}</Text>
+        </View>
+        <Text style={{fontSize:24,fontWeight:'900',color:c.accent}}>{progress}%</Text>
+      </View>
+      <View style={{height:5,backgroundColor:c.line,borderRadius:3,overflow:'hidden',marginBottom:17}}>
+        <View style={{height:5,width:`${progress}%`,backgroundColor:c.accent,borderRadius:3}}/>
+      </View>
+      {items.map((item,index)=><AnimatedReveal key={item.name} delay={index*45}>
+        <View style={{minHeight:78,backgroundColor:c.card,borderBottomWidth:1,borderBottomColor:c.line,paddingVertical:13,flexDirection:'row',alignItems:'center',gap:13}}>
+          <View style={{width:46,height:46,borderRadius:10,backgroundColor:item.unlocked?c.soft:c.bg,alignItems:'center',justifyContent:'center'}}>
+            <Ionicons name={item.icon as any} size={22} color={item.unlocked?c.accent:c.muted}/>
+          </View>
+          <View style={{flex:1}}>
+            <Text style={text({fontSize:12,fontWeight:'900'})}>{item.name}</Text>
+            <Text style={muted({fontSize:10,marginTop:4})}>{item.detail}</Text>
+          </View>
+          <View style={{alignItems:'flex-end',gap:4}}>
+            <Ionicons name={item.unlocked?'checkmark-circle':'lock-closed-outline'} size={18} color={item.unlocked?c.accent:c.muted}/>
+            <Text style={{fontSize:8,fontWeight:'900',letterSpacing:.5,color:item.unlocked?c.accent:c.muted}}>{item.unlocked?'ОТКРЫТО':'ЗАКРЫТО'}</Text>
+          </View>
+        </View>
+      </AnimatedReveal>)}
+      <Text style={muted({fontSize:9,lineHeight:15,marginTop:15})}>XP начисляются за учебные действия. Прогресс и достижения сохраняются на устройстве.</Text>
     </>;
   };
 

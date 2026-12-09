@@ -726,7 +726,7 @@ export default function App() {
       </View>
       <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',rowGap:10}}>
         {items.map((item,index)=><AnimatedReveal key={item.name} delay={index*35}>
-          <View style={{width:154,minHeight:145,padding:14,borderRadius:21,backgroundColor:c.card,borderWidth:1,borderColor:item.unlocked?c.accent:c.line,opacity:item.unlocked?1:0.78}}>
+          <View style={{width:'48.5%',minHeight:145,padding:14,borderRadius:21,backgroundColor:c.card,borderWidth:1,borderColor:item.unlocked?c.accent:c.line,opacity:item.unlocked?1:0.78}}>
             <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
               <View style={{width:42,height:42,borderRadius:15,backgroundColor:item.unlocked?c.soft:c.bg,alignItems:'center',justifyContent:'center'}}>
                 <Ionicons name={item.icon as any} size={21} color={item.unlocked?c.accent:c.muted}/>

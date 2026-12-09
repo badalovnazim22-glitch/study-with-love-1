@@ -1,33 +1,70 @@
 name: Android APK
+
 on:
   push:
     branches: [main]
   workflow_dispatch:
+
 permissions:
   contents: read
+
+# Не запускаем две тяжёлые сборки одновременно и не отменяем текущую.
+concurrency:
+  group: android-apk-main
+  cancel-in-progress: false
+
 jobs:
   build:
+    name: Build Android APK
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      # Берём ветку main, а не SHA события: это обходит проблему недоступного event SHA.
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
-      - uses: actions/setup-java@v4
+
+      # Кэшируем npm-пакеты даже пока lock-файл не добавлен в проект.
+      - name: Cache npm packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-node20-${{ hashFiles('package.json') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-node20-
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+
+      # Кэш Gradle сохраняет скачанные зависимости и результаты задач между запусками.
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Install dependencies
-        run: npm install
+        run: npm install --prefer-offline --no-audit --no-fund
+
       - name: TypeScript check
         run: npm run lint
+
       - name: Generate Android project
         run: npx expo prebuild --platform android --no-install
+
       - name: Build debug APK
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon
-      - uses: actions/upload-artifact@v4
+        run: ./gradlew assembleDebug --no-daemon --build-cache --parallel
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
           name: Study-with-Love-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk

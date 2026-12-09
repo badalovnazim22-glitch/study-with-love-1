@@ -98,7 +98,7 @@ jobs:
           props = gp.read_text()
           additions = [
               'android.enableProguardInReleaseBuilds=true',
-              'android.enableShrinkResourcesInReleaseBuilds=true'
+              'android.enableShrinkResourcesInReleaseBuilds=false'
           ]
           for line in additions:
               if line.split('=')[0] not in props:

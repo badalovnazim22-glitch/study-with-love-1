@@ -273,7 +273,7 @@ export default function App() {
           <Text style={{fontSize:25,fontWeight:'900',letterSpacing:-.8,color:'#fff',marginTop:13}}>{active.name}</Text>
           <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginTop:20}}>
             <Text style={{fontSize:10,color:'#C8C1DB'}}>{active.topics.length} {active.topics.length===1?'тема':'тем'} в разделе</Text>
-            <Ionicons name="book-open-outline" size={25} color="#B9A8FF"/>
+            <Ionicons name="book-outline" size={25} color="#B9A8FF"/>
           </View>
         </View>
         <View style={{marginBottom:21}}>

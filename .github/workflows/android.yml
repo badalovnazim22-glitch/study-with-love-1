@@ -64,6 +64,20 @@ jobs:
       - name: Diagnose Expo Android modules
         run: npx expo-modules-autolinking resolve --platform android --json
 
+      # Embed the JavaScript bundle in the APK, so Metro is not required on the phone.
+      - name: Configure standalone debug bundle
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('android/app/build.gradle')
+          s = p.read_text()
+          old = 'debuggableVariants = ["debug"]'
+          if old not in s:
+              raise SystemExit('Expected React Native debuggableVariants setting was not found; inspect generated build.gradle')
+          p.write_text(s.replace(old, 'debuggableVariants = []', 1))
+          print('Configured debug APK to include the JavaScript bundle.')
+          PY
+
       - name: Build debug APK
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon --build-cache --parallel

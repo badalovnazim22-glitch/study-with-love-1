@@ -281,7 +281,7 @@ export default function App() {
           {active.topics.length?active.topics.map((topic,index)=><View key={active.id+'-'+index} style={{minHeight:62,flexDirection:'row',alignItems:'center',borderBottomWidth:1,borderColor:c.line,paddingVertical:10,gap:13}}>
             <Text style={{fontSize:12,fontWeight:'900',color:c.accent,width:25}}>{String(index+1).padStart(2,'0')}</Text>
             <View style={{flex:1}}><Text style={text({fontSize:12,fontWeight:'800'})}>{topic}</Text><Text style={muted({fontSize:9,marginTop:3})}>Учебная тема</Text></View>
-            <Ionicons name="arrow-up-right" size={17} color={c.muted}/>
+            <Ionicons name="arrow-forward" size={17} color={c.muted}/>
           </View>):<View style={{paddingVertical:24,borderBottomWidth:1,borderColor:c.line,alignItems:'center'}}><Ionicons name="documents-outline" size={26} color={c.muted}/><Text style={text({fontSize:12,fontWeight:'800',marginTop:9})}>Раздел пока пуст</Text><Text style={muted({fontSize:10,marginTop:4})}>Добавь первую тему ниже.</Text></View>}
         </View>
         <View style={{paddingTop:4,marginBottom:18}}>

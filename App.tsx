@@ -289,36 +289,64 @@ export default function App() {
     const toggleTopic=(topic:string)=>{const key=topicKey(topic);const isDone=completedTopics.includes(key);setCompletedTopics(items=>isDone?items.filter(x=>x!==key):[...items,key]);if(!isDone)setXp(v=>v+2);};
     const removeSubject=()=>{if(!active||active.id==='math'||active.id==='english')return;Alert.alert('Удалить предмет?',`«${active.name}» и его список тем будут удалены.`,[{text:'Отмена',style:'cancel'},{text:'Удалить',style:'destructive',onPress:()=>{setSubjects(items=>items.filter(x=>x.id!==active.id));setCompletedTopics(items=>items.filter(x=>!x.startsWith(active.id+':')));setSelectedSubject(subjects.find(x=>x.id!==active.id)?.id||'math');}}]);};
     return <>
-      <View style={{paddingTop:10,marginBottom:25}}>
-        <Text style={{fontSize:10,fontWeight:'900',letterSpacing:2.2,color:c.accent}}>01  /  КАРТА ОБУЧЕНИЯ</Text>
-        <Text style={{fontSize:39,lineHeight:43,fontWeight:'900',letterSpacing:-2.1,color:c.ink,marginTop:13}}>Собирай{ '\n' }свои знания.</Text>
-        <Text style={muted({fontSize:12,lineHeight:19,marginTop:10})}>Твоя программа — твои правила. Добавляй предметы, разбивай их на темы и отмечай пройденное.</Text>
+      <View style={{paddingTop:8,marginBottom:20}}>
+        <Text style={{fontSize:10,fontWeight:'900',letterSpacing:2,color:c.accent}}>ТВОЯ УЧЕБНАЯ СИСТЕМА</Text>
+        <Text style={{fontSize:34,lineHeight:39,fontWeight:'900',letterSpacing:-1.5,color:c.ink,marginTop:9}}>Учёба, которую{ '\\n' }ты контролируешь.</Text>
+        <Text style={muted({fontSize:12,lineHeight:19,marginTop:8})}>Собери личную программу и двигайся вперёд небольшими шагами.</Text>
       </View>
-      <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingVertical:15,borderTopWidth:1,borderBottomWidth:1,borderColor:c.line,marginBottom:21}}>
-        <View><Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.4,color:c.muted}}>ПРЕДМЕТОВ В ПЛАНЕ</Text><Text style={{fontSize:33,fontWeight:'900',letterSpacing:-1.4,color:c.ink,marginTop:3}}>{subjects.length}</Text></View>
-        <View style={{width:1,height:37,backgroundColor:c.line}}/>
-        <View><Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.4,color:c.muted}}>ТЕМ ЗАВЕРШЕНО</Text><Text style={{fontSize:33,fontWeight:'900',letterSpacing:-1.4,color:c.accent,marginTop:3}}>{completedTopics.length}<Text style={{fontSize:15,color:c.muted}}> / {totalTopics}</Text></Text></View>
+      <View style={{flexDirection:'row',gap:10,marginBottom:20}}>
+        <View style={{flex:1,backgroundColor:c.card,borderRadius:21,padding:15,borderWidth:1,borderColor:c.line}}>
+          <View style={{width:32,height:32,borderRadius:12,backgroundColor:c.soft,alignItems:'center',justifyContent:'center'}}><Ionicons name="library-outline" size={17} color={c.accent}/></View>
+          <Text style={{fontSize:26,fontWeight:'900',color:c.ink,marginTop:10}}>{subjects.length}</Text><Text style={{fontSize:9,fontWeight:'800',letterSpacing:.8,color:c.muted,marginTop:2}}>ПРЕДМЕТОВ</Text>
+        </View>
+        <View style={{flex:1,backgroundColor:c.card,borderRadius:21,padding:15,borderWidth:1,borderColor:c.line}}>
+          <View style={{width:32,height:32,borderRadius:12,backgroundColor:c.soft,alignItems:'center',justifyContent:'center'}}><Ionicons name="checkmark-done-circle-outline" size={17} color={c.accent}/></View>
+          <Text style={{fontSize:26,fontWeight:'900',color:c.ink,marginTop:10}}>{completedTopics.length}<Text style={{fontSize:13,color:c.muted}}> / {totalTopics}</Text></Text><Text style={{fontSize:9,fontWeight:'800',letterSpacing:.8,color:c.muted,marginTop:2}}>ТЕМ ЗАВЕРШЕНО</Text>
+        </View>
       </View>
-      <View style={{flexDirection:'row',alignItems:'baseline',justifyContent:'space-between',marginBottom:10}}><Text style={{fontSize:17,fontWeight:'900',color:c.ink}}>Мои предметы</Text><Text style={muted({fontSize:9})}>ВЫБЕРИ ПРЕДМЕТ</Text></View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:9,paddingBottom:19}}>
-        {subjects.map((item,index)=>{const count=item.topics.filter(t=>completedTopics.includes(item.id+':'+t)).length;const selected=selectedSubject===item.id;return <MotionTouchable key={item.id} onPress={()=>{setSelectedSubject(item.id);setTopicDraft('');setTopicSearch('');}} style={{width:139,minHeight:110,padding:13,borderRadius:20,backgroundColor:selected?c.accent:c.card,borderWidth:1,borderColor:selected?c.accent:c.line,justifyContent:'space-between'}}><View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}><Text style={{fontSize:9,fontWeight:'900',color:selected?'#FFFFFF':'#879184'}}>0{index+1}</Text><Ionicons name={item.id==='math'?'calculator-outline':item.id==='english'?'language-outline':'bookmark-outline'} size={16} color={selected?'#FFFFFF':c.accent}/></View><View><Text numberOfLines={1} style={{fontSize:13,fontWeight:'900',color:selected?'#FFFFFF':c.ink}}>{item.name}</Text><Text style={{fontSize:9,color:selected?'#E8EFE5':c.muted,marginTop:4}}>{count} из {item.topics.length} тем</Text></View></MotionTouchable>;})}
+      <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:11}}>
+        <Text style={{fontSize:18,fontWeight:'900',color:c.ink}}>Мои предметы</Text><Text style={{fontSize:9,fontWeight:'800',letterSpacing:1,color:c.muted}}>ВЫБЕРИ ОДИН</Text>
+      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:10,paddingBottom:17}}>
+        {subjects.map((item,index)=>{const count=item.topics.filter(t=>completedTopics.includes(item.id+':'+t)).length;const selected=selectedSubject===item.id;return <MotionTouchable key={item.id} onPress={()=>{setSelectedSubject(item.id);setTopicDraft('');setTopicSearch('');}} style={{width:151,minHeight:116,padding:14,borderRadius:23,backgroundColor:selected?c.accent:c.card,borderWidth:1,borderColor:selected?c.accent:c.line,justifyContent:'space-between'}}>
+          <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}><View style={{width:31,height:31,borderRadius:12,backgroundColor:selected?'rgba(255,255,255,.19)':c.soft,alignItems:'center',justifyContent:'center'}}><Ionicons name={item.id==='math'?'calculator-outline':item.id==='english'?'language-outline':'bookmark-outline'} size={16} color={selected?'#FFFFFF':c.accent}/></View><Text style={{fontSize:9,fontWeight:'900',color:selected?'#EEE8FA':c.muted}}>0{index+1}</Text></View>
+          <View><Text numberOfLines={1} style={{fontSize:13,fontWeight:'900',color:selected?'#FFFFFF':c.ink}}>{item.name}</Text><Text style={{fontSize:10,color:selected?'#EEE8FA':c.muted,marginTop:4}}>{count} / {item.topics.length} тем изучено</Text></View>
+        </MotionTouchable>;})}
       </ScrollView>
-      <View style={{flexDirection:'row',alignItems:'center',gap:9,borderBottomWidth:1,borderColor:c.line,marginBottom:20}}>
-        <Ionicons name="add-circle-outline" size={19} color={c.accent}/><TextInput value={subjectDraft} onChangeText={setSubjectDraft} placeholder="Создать новый предмет..." placeholderTextColor={c.muted} onSubmitEditing={addSubject} style={{flex:1,paddingVertical:13,color:c.ink,fontSize:11}}/><MotionTouchable disabled={!subjectDraft.trim()} onPress={addSubject} style={{paddingHorizontal:13,paddingVertical:8,borderRadius:15,backgroundColor:c.accent,opacity:subjectDraft.trim()?1:.4}}><Text style={{fontSize:9,fontWeight:'900',color:'#FFFFFF'}}>ДОБАВИТЬ</Text></MotionTouchable>
+      <View style={{backgroundColor:c.card,borderRadius:22,borderWidth:1,borderColor:c.line,padding:15,marginBottom:20}}>
+        <View style={{flexDirection:'row',alignItems:'center',gap:8,marginBottom:9}}><Ionicons name="add-circle-outline" size={18} color={c.accent}/><Text style={{fontSize:13,fontWeight:'900',color:c.ink}}>Добавить предмет</Text></View>
+        <View style={{flexDirection:'row',alignItems:'center',gap:8}}>
+          <TextInput value={subjectDraft} onChangeText={setSubjectDraft} placeholder="Название предмета" placeholderTextColor={c.muted} onSubmitEditing={addSubject} style={{flex:1,height:43,borderRadius:14,backgroundColor:c.bg,paddingHorizontal:12,color:c.ink,fontSize:11}}/>
+          <MotionTouchable disabled={!subjectDraft.trim()} onPress={addSubject} style={{height:43,paddingHorizontal:15,borderRadius:14,backgroundColor:c.accent,alignItems:'center',justifyContent:'center',opacity:subjectDraft.trim()?1:.4}}><Text style={{fontSize:10,fontWeight:'900',color:'#FFFFFF'}}>Создать</Text></MotionTouchable>
+        </View>
       </View>
       {active&&<>
-        <View style={{paddingVertical:18,borderTopWidth:1,borderBottomWidth:1,borderColor:c.line,marginBottom:18}}>
-          <View style={{flexDirection:'row',alignItems:'flex-end',justifyContent:'space-between'}}><View style={{flex:1}}><Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.4,color:c.muted}}>СЕЙЧАС ИЗУЧАЕШЬ</Text><Text style={{fontSize:26,fontWeight:'900',letterSpacing:-.8,color:c.ink,marginTop:6}}>{active.name}</Text></View><Text style={{fontSize:31,fontWeight:'900',color:c.accent}}>{progress}<Text style={{fontSize:13}}>%</Text></Text></View>
-          <View style={{height:6,backgroundColor:c.line,borderRadius:5,overflow:'hidden',marginTop:14}}><View style={{height:6,width:(progress+'%') as `${number}%`,backgroundColor:c.accent}}/></View>
-          <View style={{flexDirection:'row',justifyContent:'space-between',marginTop:8}}><Text style={muted({fontSize:9})}>{completedCount} завершено</Text><Text style={muted({fontSize:9})}>{active.topics.length-completedCount} осталось</Text></View>
+        <View style={{backgroundColor:c.soft,borderRadius:25,padding:17,marginBottom:18}}>
+          <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
+            <View style={{flex:1,paddingRight:10}}><Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.3,color:c.muted}}>ТЕКУЩИЙ ПРЕДМЕТ</Text><Text style={{fontSize:23,fontWeight:'900',letterSpacing:-.6,color:c.ink,marginTop:5}}>{active.name}</Text></View>
+            <View style={{width:66,height:66,borderRadius:23,backgroundColor:c.card,alignItems:'center',justifyContent:'center'}}><Text style={{fontSize:22,fontWeight:'900',color:c.accent}}>{progress}%</Text></View>
+          </View>
+          <View style={{height:8,backgroundColor:c.card,borderRadius:10,overflow:'hidden',marginTop:16}}><View style={{height:8,width:(progress+'%') as `${number}%`,backgroundColor:c.accent,borderRadius:10}}/></View>
+          <View style={{flexDirection:'row',justifyContent:'space-between',marginTop:9}}><Text style={{fontSize:10,color:c.muted}}>{completedCount} тем пройдено</Text><Text style={{fontSize:10,color:c.muted}}>Осталось {active.topics.length-completedCount}</Text></View>
         </View>
-        <View style={{flexDirection:'row',alignItems:'center',borderBottomWidth:1,borderColor:c.line,marginBottom:8}}><Ionicons name="search-outline" size={16} color={c.muted}/><TextInput value={topicSearch} onChangeText={setTopicSearch} placeholder="Найти тему в списке..." placeholderTextColor={c.muted} style={{flex:1,padding:11,color:c.ink,fontSize:11}}/>{!!topicSearch&&<MotionTouchable onPress={()=>setTopicSearch('')}><Ionicons name="close-circle" size={16} color={c.muted}/></MotionTouchable>}</View>
-        {filteredTopics.length?filteredTopics.map(({topic,index})=>{const isDone=isComplete(topic);return <MotionTouchable key={active.id+'-'+index} onPress={()=>toggleTopic(topic)} style={{minHeight:67,flexDirection:'row',alignItems:'center',borderBottomWidth:1,borderColor:c.line,gap:13}}>
-          <Text style={{fontSize:10,fontWeight:'900',color:c.muted,width:22}}>{String(index+1).padStart(2,'0')}</Text><View style={{flex:1}}><Text style={{fontSize:12,fontWeight:'800',color:isDone?c.muted:c.ink,textDecorationLine:isDone?'line-through':'none'}}>{topic}</Text><Text style={muted({fontSize:9,marginTop:4})}>{isDone?'Завершено · +2 XP':'Отметь тему после изучения'}</Text></View><View style={{width:28,height:28,borderRadius:14,borderWidth:1.5,borderColor:isDone?c.accent:c.line,backgroundColor:isDone?c.accent:'transparent',alignItems:'center',justifyContent:'center'}}>{isDone&&<Ionicons name="checkmark" size={15} color="#FFFFFF"/>}</View>
-        </MotionTouchable>; }):<View style={{paddingVertical:24,alignItems:'center'}}><Ionicons name="documents-outline" size={25} color={c.muted}/><Text style={text({fontSize:12,fontWeight:'800',marginTop:8})}>{topicSearch?'Темы не найдены':'Добавь первую тему'}</Text><Text style={muted({fontSize:10,marginTop:4})}>Список будет пополняться по мере подготовки.</Text></View>}
-        <View style={{paddingTop:19,marginTop:5}}>
-          <Text style={{fontSize:15,fontWeight:'900',color:c.ink,marginBottom:9}}>Новая тема</Text><View style={{flexDirection:'row',alignItems:'center',gap:9,borderBottomWidth:1,borderColor:c.line,paddingBottom:8}}><TextInput value={topicDraft} onChangeText={setTopicDraft} placeholder="Например: основы и определения" placeholderTextColor={c.muted} onSubmitEditing={addTopic} style={{flex:1,paddingVertical:10,color:c.ink,fontSize:11}}/><MotionTouchable onPress={addTopic} disabled={!topicDraft.trim()} style={{width:39,height:39,borderRadius:20,backgroundColor:c.accent,alignItems:'center',justifyContent:'center',opacity:topicDraft.trim()?1:.4}}><Ionicons name="add" size={20} color="#FFFFFF"/></MotionTouchable></View>
-          {!['math','english'].includes(active.id)&&<MotionTouchable onPress={removeSubject} style={{alignSelf:'flex-start',paddingVertical:12}}><Text style={{fontSize:10,fontWeight:'800',color:'#B45C68'}}>Удалить этот предмет</Text></MotionTouchable>}
+        <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:10}}>
+          <Text style={{fontSize:18,fontWeight:'900',color:c.ink}}>План изучения</Text><Text style={{fontSize:10,color:c.muted}}>{filteredTopics.length} тем</Text>
+        </View>
+        <View style={{flexDirection:'row',alignItems:'center',backgroundColor:c.card,borderWidth:1,borderColor:c.line,borderRadius:16,paddingHorizontal:12,marginBottom:10}}>
+          <Ionicons name="search-outline" size={17} color={c.muted}/><TextInput value={topicSearch} onChangeText={setTopicSearch} placeholder="Поиск по темам..." placeholderTextColor={c.muted} style={{flex:1,height:44,paddingHorizontal:9,color:c.ink,fontSize:11}}/>{!!topicSearch&&<MotionTouchable onPress={()=>setTopicSearch('')}><Ionicons name="close-circle" size={17} color={c.muted}/></MotionTouchable>}
+        </View>
+        {filteredTopics.length?filteredTopics.map(({topic,index})=>{const isDone=isComplete(topic);return <MotionTouchable key={active.id+'-'+index} onPress={()=>toggleTopic(topic)} style={{minHeight:70,flexDirection:'row',alignItems:'center',gap:12,backgroundColor:c.card,borderRadius:18,borderWidth:1,borderColor:isDone?c.accent:c.line,paddingHorizontal:13,paddingVertical:11,marginBottom:8}}>
+          <View style={{width:34,height:34,borderRadius:13,backgroundColor:isDone?c.soft:c.bg,alignItems:'center',justifyContent:'center'}}><Text style={{fontSize:10,fontWeight:'900',color:c.accent}}>{String(index+1).padStart(2,'0')}</Text></View>
+          <View style={{flex:1}}><Text style={{fontSize:12,fontWeight:'800',color:isDone?c.muted:c.ink,textDecorationLine:isDone?'line-through':'none'}}>{topic}</Text><Text style={{fontSize:9,color:c.muted,marginTop:4}}>{isDone?'Завершено · получено 2 XP':'Нажми, когда изучишь тему'}</Text></View>
+          <View style={{width:27,height:27,borderRadius:14,borderWidth:1.5,borderColor:isDone?c.accent:c.line,backgroundColor:isDone?c.accent:'transparent',alignItems:'center',justifyContent:'center'}}>{isDone&&<Ionicons name="checkmark" size={15} color="#FFFFFF"/>}</View>
+        </MotionTouchable>; }):<View style={{backgroundColor:c.card,borderRadius:19,borderWidth:1,borderColor:c.line,padding:23,alignItems:'center',marginBottom:10}}><Ionicons name="documents-outline" size={25} color={c.muted}/><Text style={{fontSize:12,fontWeight:'900',color:c.ink,marginTop:8}}>{topicSearch?'Ничего не найдено':'Пока нет тем'}</Text><Text style={{fontSize:10,color:c.muted,marginTop:5,textAlign:'center'}}>Добавь первую тему в форму ниже.</Text></View>}
+        <View style={{backgroundColor:c.card,borderRadius:22,borderWidth:1,borderColor:c.line,padding:15,marginTop:8}}>
+          <Text style={{fontSize:14,fontWeight:'900',color:c.ink,marginBottom:10}}>Новая тема</Text>
+          <View style={{flexDirection:'row',alignItems:'center',gap:8}}>
+            <TextInput value={topicDraft} onChangeText={setTopicDraft} placeholder="Например, основные понятия" placeholderTextColor={c.muted} onSubmitEditing={addTopic} style={{flex:1,height:44,borderRadius:14,backgroundColor:c.bg,paddingHorizontal:12,color:c.ink,fontSize:11}}/>
+            <MotionTouchable onPress={addTopic} disabled={!topicDraft.trim()} style={{width:44,height:44,borderRadius:15,backgroundColor:c.accent,alignItems:'center',justifyContent:'center',opacity:topicDraft.trim()?1:.4}}><Ionicons name="add" size={22} color="#FFFFFF"/></MotionTouchable>
+          </View>
+          {!['math','english'].includes(active.id)&&<MotionTouchable onPress={removeSubject} style={{alignSelf:'flex-start',paddingTop:14}}><Text style={{fontSize:10,fontWeight:'800',color:'#B45C68'}}>Удалить этот предмет</Text></MotionTouchable>}
         </View>
       </>}
     </>;

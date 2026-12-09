@@ -51,6 +51,9 @@ jobs:
       - name: Install dependencies
         run: npm install --prefer-offline --no-audit --no-fund
 
+      - name: Verify Expo dependency compatibility
+        run: npx expo install --check
+
       - name: TypeScript check
         run: npm run lint
 
@@ -72,10 +75,10 @@ jobs:
           if pos < 0:
               raise SystemExit('React Native Gradle configuration block not found')
           start = pos + len(marker)
-          if re.search(r'debuggableVariants\s*=', s):
-              s = re.sub(r'debuggableVariants\s*=\s*\[[^\]]*\]', 'debuggableVariants = []', s, count=1)
+          if re.search(r'debuggableVariants\\s*=', s):
+              s = re.sub(r'debuggableVariants\\s*=\\s*\\[[^\\]]*\\]', 'debuggableVariants = []', s, count=1)
           else:
-              s = s[:start] + '\n    debuggableVariants = []' + s[start:]
+              s = s[:start] + '\\n    debuggableVariants = []' + s[start:]
           android_marker = 'android {'
           apos = s.find(android_marker)
           if apos < 0:
@@ -102,9 +105,9 @@ jobs:
           ]
           for line in additions:
               if line.split('=')[0] not in props:
-                  props += '\n' + line
+                  props += '\\n' + line
           gp.write_text(props)
-          print('Release APK: ARM64 only, R8/ProGuard and resource shrinking enabled.')
+          print('Release APK: ARM64 only, R8/ProGuard enabled.')
           PY
 
       - name: Build optimized release APK
@@ -113,12 +116,12 @@ jobs:
 
       - name: Show APK size
         run: |
-          find android/app/build/outputs/apk/release -name '*.apk' -type f -exec ls -lh {} \;
+          find android/app/build/outputs/apk/release -name '*.apk' -type f -exec ls -lh {} \\;
 
       - name: Upload optimized APK
         uses: actions/upload-artifact@v4
         with:
-          name: Study-with-Love-1.0.2-ARM64-Release
+          name: Study-with-Love-1.0.3-ARM64-Release
           path: android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 14

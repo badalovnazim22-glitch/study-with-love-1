@@ -510,7 +510,7 @@ export default function App() {
       </View>
       <View style={{height:1,backgroundColor:'rgba(255,255,255,.15)',marginTop:18,marginBottom:14}}/>
       <Text style={{fontSize:10,color:'#C8C1DB',lineHeight:16}}>{updateStatus}</Text>
-      <MotionTouchable disabled={updating} onPress={checkAndInstallUpdate} style={{marginTop:13,minHeight:43,paddingHorizontal:15,backgroundColor:'#B9A8FF',alignSelf:'flex-start',borderRadius:5,flexDirection:'row',alignItems:'center',gap:8,opacity:updating?.6:1}}>
+      <MotionTouchable disabled={updating} onPress={checkAndInstallUpdate} style={{marginTop:13,minHeight:43,paddingHorizontal:15,backgroundColor:'#B9A8FF',alignSelf:'flex-start',borderRadius:5,flexDirection:'row',alignItems:'center',gap:8,opacity:updating ? 0.6 : 1}}>
         <Ionicons name={updating?'time-outline':'download-outline'} size={16} color="#211B35"/><Text style={{fontSize:11,fontWeight:'900',color:'#211B35'}}>{updating?'Проверяем…':'Проверить обновления'}</Text>
       </MotionTouchable>
     </View>
@@ -535,7 +535,7 @@ export default function App() {
     <View style={{borderTopWidth:1,borderColor:c.line,paddingTop:17}}>
       <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.8,color:c.muted,marginBottom:9}}>ТВОИ РАЗДЕЛЫ</Text>
       {[{name:'Достижения и прогресс',icon:'trophy-outline' as const,go:()=>setTab('achievements')},{name:'Атмосфера для занятий',icon:'leaf-outline' as const,go:()=>setTab('atmosphere')},{name:'Дата экзамена',icon:'calendar-outline' as const,go:()=>setTab('exam')}].map(item=><MotionTouchable key={item.name} onPress={item.go} style={{minHeight:52,flexDirection:'row',alignItems:'center',borderBottomWidth:1,borderColor:c.line,gap:11}}>
-        <Ionicons name={item.icon} size={18} color={c.accent}/><Text style={text({fontSize:12,fontWeight:'700',flex:1})}>{item.name}</Text><Ionicons name="arrow-up-right" size={16} color={c.muted}/>
+        <Ionicons name={item.icon} size={18} color={c.accent}/><Text style={text({fontSize:12,fontWeight:'700',flex:1})}>{item.name}</Text><Ionicons name="arrow-forward" size={16} color={c.muted}/>
       </MotionTouchable>)}
     </View>
   </>;

@@ -390,7 +390,68 @@ export default function App() {
     </>;
   };
 
-  const timer=()=> <>{title('Время фокуса','Один спокойный отрезок — одна важная задача.')}<View style={card({alignItems:'center',padding:22})}><Animated.View style={[styles.timerRing,{borderColor:c.soft,transform:[{scale:timerPulse}]}]}><View style={[styles.timerProgress,{borderColor:c.accent}]} /><Text style={text({fontSize:42,fontWeight:'800',letterSpacing:-1.5})}>{clock}</Text><Text style={muted({fontSize:9,fontWeight:'800',letterSpacing:1.3,marginTop:5})}>ФОКУС-СЕССИЯ</Text></Animated.View><View style={{width:'100%',marginTop:12,marginBottom:15}}><View style={styles.rowBetween}><Text style={muted({fontSize:10,fontWeight:'800'})}>ХОД СЕССИИ</Text><Text style={muted({fontSize:10,fontWeight:'800'})}>{Math.round(((session*60-seconds)/(session*60))*100)}%</Text></View><AnimatedProgress progress={((session*60-seconds)/(session*60))*100} color={c.accent} trackColor={c.soft} style={{marginTop:8,height:8}}/></View>{button(running?'Пауза':'Начать фокус',()=>setRunning(v=>!v),running?'pause':'play')}<MotionTouchable onPress={()=>{setSeconds(session*60);setRunning(false)}}><Text style={muted({fontSize:11,marginTop:17})}>Сбросить таймер</Text></MotionTouchable></View><Text style={text({fontSize:15,fontWeight:'800',marginTop:22,marginBottom:12})}>Готовые сессии</Text><View style={styles.row}>{[25,50,60].map(n=><MotionTouchable key={n} onPress={()=>{setSession(n);setSeconds(n*60);setRunning(false)}} style={[pill(session===n),{flex:1}]}><Text style={{color:session===n?'#fff':c.ink,fontWeight:'700',fontSize:12}}>{n===60?'1 час':n+' мин'}</Text></MotionTouchable>)}</View></>;
+  const timer=()=> {
+    const elapsed=Math.max(0,session*60-seconds);
+    const progress=Math.min(100,Math.round(elapsed/(session*60)*100));
+    const presets=[15,25,45,60];
+    return <>
+      {title('Время фокуса','Выдели время на одну задачу. Остальное подождёт.')}
+      <View style={{marginBottom:18}}>
+        <Text style={muted({fontSize:9,fontWeight:'900',letterSpacing:1.7})}>ТЕКУЩАЯ СЕССИЯ</Text>
+        <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginTop:8}}>
+          <Text style={text({fontSize:22,fontWeight:'900',letterSpacing:-.7})}>{running?'Ты в потоке':'Готов к фокусу?'}</Text>
+          <View style={{backgroundColor:running?c.soft:c.card,paddingHorizontal:11,paddingVertical:7,borderRadius:20,flexDirection:'row',alignItems:'center',gap:6}}>
+            <View style={{width:6,height:6,borderRadius:3,backgroundColor:running?'#43A77A':c.muted}}/>
+            <Text style={muted({fontSize:9,fontWeight:'800'})}>{running?'ИДЁТ':'ПАУЗА'}</Text>
+          </View>
+        </View>
+      </View>
+      <View style={{backgroundColor:c.card,padding:20,borderRadius:12,marginBottom:16}}>
+        <View style={{alignItems:'center',paddingVertical:10}}>
+          <Animated.View style={[styles.timerRing,{borderColor:c.soft,transform:[{scale:timerPulse}],width:224,height:224,borderRadius:112,borderWidth:8}]}>
+            <View style={[styles.timerProgress,{borderColor:c.accent,width:224,height:224,borderRadius:112,borderWidth:8}]}/>
+            <Text style={text({fontSize:46,fontWeight:'900',letterSpacing:-2.2,fontVariant:['tabular-nums']})}>{clock}</Text>
+            <Text style={muted({fontSize:9,fontWeight:'900',letterSpacing:1.7,marginTop:7})}>МИНУТЫ ДЛЯ СЕБЯ</Text>
+          </Animated.View>
+        </View>
+        <View style={{marginTop:14}}>
+          <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}>
+            {label('ПРОГРЕСС СЕССИИ')}
+            <Text style={text({fontSize:11,fontWeight:'900'})}>{progress}%</Text>
+          </View>
+          <AnimatedProgress progress={progress} color={c.accent} trackColor={c.soft} style={{marginTop:9,height:6}}/>
+        </View>
+        <View style={{flexDirection:'row',gap:10,marginTop:19}}>
+          <MotionTouchable onPress={()=>setRunning(v=>!v)} activeOpacity={.85} style={{flex:1,backgroundColor:c.accent,minHeight:52,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:9,borderRadius:8}}>
+            <Ionicons name={running?'pause':'play'} size={17} color="#fff"/>
+            <Text style={{color:'#fff',fontSize:12,fontWeight:'900'}}>{running?'Пауза':'Начать'}</Text>
+          </MotionTouchable>
+          <MotionTouchable onPress={()=>{setSeconds(session*60);setRunning(false)}} style={{width:54,minHeight:52,borderRadius:8,backgroundColor:c.soft,alignItems:'center',justifyContent:'center'}}>
+            <Ionicons name="refresh-outline" size={19} color={c.accent}/>
+          </MotionTouchable>
+        </View>
+      </View>
+      <View style={{marginBottom:17}}>
+        <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:11}}>
+          <Text style={text({fontSize:15,fontWeight:'900'})}>Длительность</Text>
+          {label('В МИНУТАХ')}
+        </View>
+        <View style={{flexDirection:'row',gap:8}}>
+          {presets.map(n=><MotionTouchable key={n} onPress={()=>{setSession(n);setSeconds(n*60);setRunning(false)}} style={{flex:1,minHeight:58,borderRadius:8,backgroundColor:session===n?c.soft:c.card,borderWidth:1,borderColor:session===n?c.accent:c.line,alignItems:'center',justifyContent:'center'}}>
+            <Text style={{fontSize:16,fontWeight:'900',color:session===n?c.accent:c.ink}}>{n}</Text>
+            <Text style={muted({fontSize:8,fontWeight:'800',marginTop:2})}>МИН</Text>
+          </MotionTouchable>)}
+        </View>
+      </View>
+      <View style={{padding:16,backgroundColor:c.soft,borderRadius:9,flexDirection:'row',alignItems:'center',gap:12}}>
+        <Ionicons name="bulb-outline" size={21} color={c.accent}/>
+        <View style={{flex:1}}>
+          <Text style={text({fontSize:11,fontWeight:'900'})}>Небольшой совет</Text>
+          <Text style={muted({fontSize:10,lineHeight:16,marginTop:3})}>Выбери одну задачу и не переключайся до конца сессии.</Text>
+        </View>
+      </View>
+    </>;
+  };
 
   const achievements=()=>{
     const progress=Math.min(100,Math.round(done/5*70+Math.min(quizScore/100,1)*30));
@@ -421,7 +482,48 @@ export default function App() {
 
   const settings=()=> <>{title('Настройки','Настрой приложение под себя.')}<View style={[styles.profile,{backgroundColor:c.card,borderColor:c.line}]}><View style={[styles.tileIcon,{width:52,height:52,borderRadius:18}]}><Ionicons name="person" size={26} color={c.accent}/></View><View style={{flex:1}}><Text style={text({fontSize:14,fontWeight:'800'})}>Study with Love</Text><Text style={muted({fontSize:10,marginTop:4})}>Версия {Constants.expoConfig?.version||'1.0.9'}</Text></View><Ionicons name="chevron-forward" size={17} color={c.muted}/></View><View style={[card({padding:15,marginTop:15})]}><View style={{flexDirection:'row',alignItems:'center',gap:10}}><View style={[styles.tileIcon,{backgroundColor:c.soft}]}><Ionicons name="cloud-download-outline" size={21} color={c.accent}/></View><View style={{flex:1}}><Text style={text({fontSize:13,fontWeight:'800'})}>Обновление приложения</Text><Text style={muted({fontSize:10,marginTop:4,lineHeight:15})}>{updateStatus}</Text></View></View><MotionTouchable disabled={updating} onPress={checkAndInstallUpdate} activeOpacity={.84} style={[styles.primary,{opacity:updating ? 0.65 : 1}]}><LinearGradient colors={[c.accent,theme==='dark'?'#7059C6':'#A18AEF']} start={{x:0,y:0}} end={{x:1,y:1}} style={styles.primaryGradient}><Ionicons name={updating?'time-outline':'download-outline'} size={17} color="#fff"/><Text style={styles.primaryText}>{updating?'Проверяем…':'Обновить приложение'}</Text></LinearGradient></MotionTouchable></View><Text style={text({fontSize:15,fontWeight:'800',marginTop:23,marginBottom:12})}>Оформление</Text><View style={styles.themeGrid}>{([{id:'lavender',name:'Лавандовая',col:'#8068D8'},{id:'dark',name:'Тёмная',col:'#242132'},{id:'gold',name:'Золотая',col:'#B58B45'},{id:'rose',name:'Розовая',col:'#C17BA4'}] as const).map(t=><MotionTouchable key={t.id} onPress={()=>setTheme(t.id)} style={[styles.themeChoice,{backgroundColor:c.card,borderColor:theme===t.id?c.accent:c.line}]}><View style={{height:39,borderRadius:12,backgroundColor:t.col,marginBottom:8}}/><Text style={text({fontSize:10,fontWeight:'700'})}>{t.name}</Text>{theme===t.id&&<Ionicons name="checkmark-circle" size={16} color={c.accent} style={{position:'absolute',top:8,right:8}}/>}</MotionTouchable>)}</View><Text style={text({fontSize:15,fontWeight:'800',marginTop:22,marginBottom:8})}>Предпочтения</Text>{[['notifications-outline','Уведомления',notifications,()=>setNotifications(v=>!v)],['volume-high-outline','Звуки',sound,()=>setSound(v=>!v)]].map(([ic,n,val,fn]:any)=><MotionTouchable key={n} onPress={fn} style={[styles.settingRow,{backgroundColor:c.card,borderColor:c.line}]}><Ionicons name={ic} size={19} color={c.accent}/><Text style={text({fontSize:12,fontWeight:'600',flex:1,marginLeft:12})}>{n}</Text><View style={[styles.switch,{backgroundColor:val?c.accent:c.line,justifyContent:val?'flex-end':'flex-start'}]}><View style={styles.switchDot}/></View></MotionTouchable>)}<MotionTouchable onPress={()=>setTab('achievements')} style={[styles.settingRow,{backgroundColor:c.card,borderColor:c.line}]}><Ionicons name="trophy-outline" size={19} color={c.accent}/><Text style={text({fontSize:12,fontWeight:'600',flex:1,marginLeft:12})}>Мои достижения</Text><Ionicons name="chevron-forward" size={16} color={c.muted}/></MotionTouchable></>;
 
-  const atmosphere=()=>{const sounds=[{id:'rain',name:'Дождь у окна',icon:'rainy-outline',desc:'Мягкая дождливая атмосфера'},{id:'forest',name:'Лес и птицы',icon:'leaf-outline',desc:'Спокойствие природы'},{id:'ocean',name:'Океан',icon:'water-outline',desc:'Ровный шум волн'},{id:'focus',name:'Белый шум',icon:'radio-outline',desc:'Нейтральный фон для концентрации'}] as const;return <>{title('Атмосфера','Выбери настроение для спокойной учёбы.')}<AnimatedReveal><View style={[card({alignItems:'center',padding:25}),{backgroundColor:c.soft}]}><Animated.View style={{width:130,height:130,borderRadius:65,backgroundColor:c.card,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:c.line}}><Ionicons name={sounds.find(x=>x.id===atmosphereChoice)?.icon||'rainy-outline'} size={49} color={c.accent}/><View style={{position:'absolute',width:150,height:150,borderRadius:75,borderWidth:1,borderColor:c.accent,opacity:.18}}/></Animated.View><Text style={text({fontSize:17,fontWeight:'900',marginTop:16})}>{sounds.find(x=>x.id===atmosphereChoice)?.name}</Text><Text style={muted({fontSize:11,marginTop:5})}>Атмосфера для твоего учебного времени</Text></View></AnimatedReveal><Text style={text({fontSize:15,fontWeight:'900',marginTop:20,marginBottom:10})}>Фоновые режимы</Text>{sounds.map(item=><MotionTouchable key={item.id} onPress={()=>setAtmosphereChoice(item.id)} style={[styles.settingRow,{backgroundColor:c.card,borderColor:atmosphereChoice===item.id?c.accent:c.line,minHeight:70}]}><View style={[styles.tileIcon,{backgroundColor:c.soft}]}><Ionicons name={item.icon} size={21} color={c.accent}/></View><View style={{flex:1,marginLeft:11}}><Text style={text({fontSize:12,fontWeight:'800'})}>{item.name}</Text><Text style={muted({fontSize:10,marginTop:3})}>{item.desc}</Text></View><Ionicons name={atmosphereChoice===item.id?'radio-button-on':'radio-button-off'} size={20} color={c.accent}/></MotionTouchable>)}<View style={[styles.tip,{backgroundColor:c.soft,marginTop:12}]}><Ionicons name="sparkles-outline" size={20} color={c.accent}/><Text style={muted({fontSize:10,flex:1,lineHeight:16})}>Анимированное оформление и выбор режимов готовы. Воспроизведение самих фоновых аудиозаписей будет следующим этапом.</Text></View></>;};
+  const atmosphere=()=>{
+    const sounds=[{id:'rain',name:'Дождь',icon:'rainy-outline',desc:'Мягкий ритм капель'},{id:'forest',name:'Лес',icon:'leaf-outline',desc:'Тихая природная атмосфера'},{id:'ocean',name:'Океан',icon:'water-outline',desc:'Ровный шум волн'},{id:'focus',name:'Белый шум',icon:'radio-outline',desc:'Нейтральный фон'}] as const;
+    const selected=sounds.find(item=>item.id===atmosphereChoice)||sounds[0];
+    return <>
+      {title('Атмосфера','Создай спокойное пространство для занятий.')}
+      <View style={{backgroundColor:c.soft,borderRadius:12,padding:20,marginBottom:22,overflow:'hidden'}}>
+        <Text style={muted({fontSize:9,fontWeight:'900',letterSpacing:1.7})}>ТВОЁ ПРОСТРАНСТВО</Text>
+        <View style={{flexDirection:'row',alignItems:'center',marginTop:22,marginBottom:20}}>
+          <View style={{width:88,height:88,borderRadius:44,backgroundColor:c.card,alignItems:'center',justifyContent:'center'}}>
+            <Ionicons name={selected.icon} size={38} color={c.accent}/>
+          </View>
+          <View style={{flex:1,marginLeft:17}}>
+            <Text style={text({fontSize:23,fontWeight:'900',letterSpacing:-.7})}>{selected.name}</Text>
+            <Text style={muted({fontSize:11,marginTop:5,lineHeight:17})}>{selected.desc}</Text>
+          </View>
+        </View>
+        <View style={{height:1,backgroundColor:c.line,marginBottom:13}}/>
+        <Text style={muted({fontSize:9,fontWeight:'800',letterSpacing:1})}>ВЫБРАННЫЙ РЕЖИМ</Text>
+        <Text style={text({fontSize:12,fontWeight:'800',marginTop:5})}>{selected.name} · оформление активно</Text>
+      </View>
+      <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:12}}>
+        <Text style={text({fontSize:16,fontWeight:'900'})}>Выбери атмосферу</Text>
+        {label('4 РЕЖИМА')}
+      </View>
+      <View style={{flexDirection:'row',flexWrap:'wrap',gap:10,marginBottom:16}}>
+        {sounds.map((item,index)=><MotionTouchable key={item.id} onPress={()=>setAtmosphereChoice(item.id)} style={{width:'48%',minHeight:126,backgroundColor:c.card,borderWidth:1,borderColor:atmosphereChoice===item.id?c.accent:c.line,borderRadius:9,padding:13,justifyContent:'space-between'}}>
+          <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
+            <Ionicons name={item.icon} size={23} color={atmosphereChoice===item.id?c.accent:c.muted}/>
+            {atmosphereChoice===item.id&&<Ionicons name="checkmark-circle" size={17} color={c.accent}/>}
+          </View>
+          <View>
+            <Text style={text({fontSize:13,fontWeight:'900'})}>{item.name}</Text>
+            <Text style={muted({fontSize:9,marginTop:4,lineHeight:14})}>{item.desc}</Text>
+          </View>
+        </MotionTouchable>)}
+      </View>
+      <View style={{padding:14,backgroundColor:c.card,borderRadius:9,flexDirection:'row',gap:10,alignItems:'flex-start'}}>
+        <Ionicons name="information-circle-outline" size={18} color={c.accent}/>
+        <Text style={muted({fontSize:10,flex:1,lineHeight:16})}>Сейчас переключается визуальный режим. Звуковые дорожки пока не подключены — не буду показывать выбор как работающий аудиоплеер.</Text>
+      </View>
+    </>;
+  };
   const exam=()=>{const parsed=/^([0-9]{2})\.([0-9]{2})\.([0-9]{4})$/.exec(examDate);let remaining:number|null=null;if(parsed){const day=Number(parsed[1]),month=Number(parsed[2]),year=Number(parsed[3]);const target=new Date(year,month-1,day);if(target.getFullYear()===year&&target.getMonth()===month-1&&target.getDate()===day){target.setHours(0,0,0,0);const today=new Date();today.setHours(0,0,0,0);remaining=Math.ceil((target.getTime()-today.getTime())/86400000);}}return <>{title('Мой экзамен','Поставь дату и следи за обратным отсчётом.')}<View style={[card({padding:20}),{backgroundColor:c.soft,alignItems:'center'}]}><View style={[styles.tileIcon,{width:62,height:62,borderRadius:21,backgroundColor:c.card}]}><Ionicons name="calendar-outline" size={30} color={c.accent}/></View><Text style={muted({fontSize:10,fontWeight:'900',letterSpacing:1,marginTop:15})}>ДО ЭКЗАМЕНА ОСТАЛОСЬ</Text><Text style={text({fontSize:52,fontWeight:'900',letterSpacing:-2,marginTop:4})}>{remaining===null?'—':remaining<0?'0':remaining}</Text><Text style={muted({fontSize:12,fontWeight:'700'})}>{remaining===null?'Укажи дату экзамена':remaining===0?'Экзамен сегодня':remaining<0?'Дата уже прошла':remaining===1?'день':'дней'}</Text></View><View style={card({padding:16,marginTop:15})}><Text style={text({fontSize:13,fontWeight:'900',marginBottom:8})}>Дата экзамена</Text><TextInput value={examDate} onChangeText={setExamDate} placeholder="ДД.ММ.ГГГГ" placeholderTextColor={c.muted} keyboardType="numbers-and-punctuation" maxLength={10} style={{backgroundColor:c.soft,borderRadius:14,padding:14,color:c.ink,fontSize:15,letterSpacing:1}}/><Text style={muted({fontSize:10,marginTop:8})}>Например: 15.06.2027. Дата сохраняется на устройстве.</Text>{examDate.length>0&&!parsed&&<Text style={{color:'#C45D70',fontSize:10,marginTop:6}}>Проверь формат даты: ДД.ММ.ГГГГ.</Text>}<MotionTouchable onPress={()=>setExamDate('')} style={{alignSelf:'flex-start',marginTop:12}}><Text style={{color:c.accent,fontSize:11,fontWeight:'800'}}>Очистить дату</Text></MotionTouchable></View></>;};
   const current=tab==='home'?home():tab==='lessons'?lessons():tab==='quiz'?quiz():tab==='diary'?diary():tab==='timer'?timer():tab==='settings'?settings():tab==='atmosphere'?atmosphere():tab==='exam'?exam():achievements();
 

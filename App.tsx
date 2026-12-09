@@ -1,5 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import Constants from 'expo-constants';
+import * as FileSystem from 'expo-file-system/legacy';
+import * as IntentLauncher from 'expo-intent-launcher';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
@@ -82,6 +85,8 @@ export default function App() {
   const [notifications,setNotifications]=useState(true);
   const [session,setSession]=useState(25);
   const [storageReady,setStorageReady]=useState(false);
+  const [updating,setUpdating]=useState(false);
+  const [updateStatus,setUpdateStatus]=useState('Проверяй новые версии прямо здесь.');
   const done=tasks.filter(Boolean).length;
   const clock=useMemo(()=>String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0'),[seconds]);
   useEffect(()=>{ if(!running)return; const id=setInterval(()=>setSeconds(s=>s>0?s-1:0),1000); return ()=>clearInterval(id); },[running]);
@@ -94,6 +99,54 @@ export default function App() {
   useEffect(()=>{ if(storageReady)AsyncStorage.setItem('swl.sound',String(sound)).catch(()=>{}); },[sound,storageReady]);
   useEffect(()=>{ if(storageReady)AsyncStorage.setItem('swl.notifications',String(notifications)).catch(()=>{}); },[notifications,storageReady]);
   const saveNote=()=>{ const value=noteDraft.trim(); if(!value)return; setNotes(items=>[{id:String(Date.now()),text:value,date:new Date().toLocaleDateString('ru-RU')},...items]); setNoteDraft(''); };
+  const checkAndInstallUpdate=async()=>{
+    if(updating)return;
+    setUpdating(true);
+    setUpdateStatus('Проверяем доступную версию…');
+    try{
+      const response=await fetch('https://api.github.com/repos/badalovnazim22-glitch/study-with-love-1/releases/latest',{headers:{Accept:'application/vnd.github+json'}});
+      if(!response.ok)throw new Error(response.status===404?'Пока нет опубликованных обновлений.':'Не удалось проверить обновления. Попробуй позже.');
+      const release=await response.json() as {tag_name?:string;assets?:{name:string;browser_download_url:string}[]};
+      const latest=(release.tag_name||'').replace(/^v/,'');
+      const installed=Constants.expoConfig?.version||'1.0.7';
+      const parts=(value:string)=>value.split('.').map(part=>Number.parseInt(part,10)||0);
+      const currentParts=parts(installed),latestParts=parts(latest);
+      let newer=false;
+      for(let i=0;i<Math.max(currentParts.length,latestParts.length);i++){
+        if((latestParts[i]||0)>(currentParts[i]||0)){newer=true;break;}
+        if((latestParts[i]||0)<(currentParts[i]||0))break;
+      }
+      if(!newer){
+        setUpdateStatus('У тебя установлена последняя версия.');
+        Alert.alert('Обновлений пока нет',`Установлена актуальная версия ${installed}.`);
+        return;
+      }
+      const apk=release.assets?.find(asset=>asset.name.toLowerCase().endsWith('.apk'));
+      if(!apk)throw new Error('В релизе не найден APK-файл.');
+      setUpdateStatus('Скачиваем версию '+latest+'…');
+      const target=(FileSystem.cacheDirectory||FileSystem.documentDirectory||'')+'study-with-love-update.apk';
+      if(!target)throw new Error('Не удалось получить папку для загрузки.');
+      const previous=await FileSystem.getInfoAsync(target);
+      if(previous.exists)await FileSystem.deleteAsync(target,{idempotent:true});
+      const download=await FileSystem.downloadAsync(apk.browser_download_url,target);
+      if(download.status<200||download.status>=300)throw new Error('Не удалось скачать APK. Проверь подключение к интернету.');
+      setUpdateStatus('Загрузка завершена. Открываем установщик Android…');
+      const contentUri=await FileSystem.getContentUriAsync(download.uri);
+      try{
+        await IntentLauncher.startActivityAsync('android.intent.action.VIEW',{data:contentUri,type:'application/vnd.android.package-archive',flags:1});
+      }catch(installError){
+        await IntentLauncher.startActivityAsync(IntentLauncher.ActivityAction.MANAGE_UNKNOWN_APP_SOURCES,{data:'package:com.studywithlove.newapp'});
+        Alert.alert('Разреши установку','Включи разрешение «Установка неизвестных приложений» для Study with Love. Затем вернись в приложение и снова нажми «Обновить приложение».');
+      }
+      setUpdateStatus('APK скачан. Подтверди установку в окне Android.');
+    }catch(error){
+      const message=error instanceof Error?error.message:'Неизвестная ошибка обновления.';
+      setUpdateStatus(message);
+      Alert.alert('Не удалось обновить приложение',message);
+    }finally{
+      setUpdating(false);
+    }
+  };
 
   const card=(extra:any={})=>[styles.card,{backgroundColor:c.card,borderColor:c.line},extra];
   const text=(extra:any={})=>[styles.text,{color:c.ink},extra];
@@ -240,7 +293,7 @@ export default function App() {
     </>;
   };
 
-  const settings=()=> <>{title('Настройки','Настрой приложение под себя.')}<View style={[styles.profile,{backgroundColor:c.card,borderColor:c.line}]}><View style={[styles.tileIcon,{width:52,height:52,borderRadius:18}]}><Ionicons name="person" size={26} color={c.accent}/></View><View style={{flex:1}}><Text style={text({fontSize:14,fontWeight:'800'})}>Study with Love</Text><Text style={muted({fontSize:10,marginTop:4})}>Версия 1.0.6</Text></View><Ionicons name="chevron-forward" size={17} color={c.muted}/></View><Text style={text({fontSize:15,fontWeight:'800',marginTop:23,marginBottom:12})}>Оформление</Text><View style={styles.themeGrid}>{([{id:'lavender',name:'Лавандовая',col:'#8068D8'},{id:'dark',name:'Тёмная',col:'#242132'},{id:'gold',name:'Золотая',col:'#B58B45'},{id:'rose',name:'Розовая',col:'#C17BA4'}] as const).map(t=><TouchableOpacity key={t.id} onPress={()=>setTheme(t.id)} style={[styles.themeChoice,{backgroundColor:c.card,borderColor:theme===t.id?c.accent:c.line}]}><View style={{height:39,borderRadius:12,backgroundColor:t.col,marginBottom:8}}/><Text style={text({fontSize:10,fontWeight:'700'})}>{t.name}</Text>{theme===t.id&&<Ionicons name="checkmark-circle" size={16} color={c.accent} style={{position:'absolute',top:8,right:8}}/>}</TouchableOpacity>)}</View><Text style={text({fontSize:15,fontWeight:'800',marginTop:22,marginBottom:8})}>Предпочтения</Text>{[['notifications-outline','Уведомления',notifications,()=>setNotifications(v=>!v)],['volume-high-outline','Звуки',sound,()=>setSound(v=>!v)]].map(([ic,n,val,fn]:any)=><TouchableOpacity key={n} onPress={fn} style={[styles.settingRow,{backgroundColor:c.card,borderColor:c.line}]}><Ionicons name={ic} size={19} color={c.accent}/><Text style={text({fontSize:12,fontWeight:'600',flex:1,marginLeft:12})}>{n}</Text><View style={[styles.switch,{backgroundColor:val?c.accent:c.line,justifyContent:val?'flex-end':'flex-start'}]}><View style={styles.switchDot}/></View></TouchableOpacity>)}<TouchableOpacity onPress={()=>setTab('achievements')} style={[styles.settingRow,{backgroundColor:c.card,borderColor:c.line}]}><Ionicons name="trophy-outline" size={19} color={c.accent}/><Text style={text({fontSize:12,fontWeight:'600',flex:1,marginLeft:12})}>Мои достижения</Text><Ionicons name="chevron-forward" size={16} color={c.muted}/></TouchableOpacity></>;
+  const settings=()=> <>{title('Настройки','Настрой приложение под себя.')}<View style={[styles.profile,{backgroundColor:c.card,borderColor:c.line}]}><View style={[styles.tileIcon,{width:52,height:52,borderRadius:18}]}><Ionicons name="person" size={26} color={c.accent}/></View><View style={{flex:1}}><Text style={text({fontSize:14,fontWeight:'800'})}>Study with Love</Text><Text style={muted({fontSize:10,marginTop:4})}>Версия {Constants.expoConfig?.version||'1.0.7'}</Text></View><Ionicons name="chevron-forward" size={17} color={c.muted}/></View><View style={[card({padding:15,marginTop:15})]}><View style={{flexDirection:'row',alignItems:'center',gap:10}}><View style={[styles.tileIcon,{backgroundColor:c.soft}]}><Ionicons name="cloud-download-outline" size={21} color={c.accent}/></View><View style={{flex:1}}><Text style={text({fontSize:13,fontWeight:'800'})}>Обновление приложения</Text><Text style={muted({fontSize:10,marginTop:4,lineHeight:15})}>{updateStatus}</Text></View></View><TouchableOpacity disabled={updating} onPress={checkAndInstallUpdate} activeOpacity={.84} style={[styles.primary,{opacity:updating?.65:1}]}><LinearGradient colors={[c.accent,theme==='dark'?'#7059C6':'#A18AEF']} start={{x:0,y:0}} end={{x:1,y:1}} style={styles.primaryGradient}><Ionicons name={updating?'time-outline':'download-outline'} size={17} color="#fff"/><Text style={styles.primaryText}>{updating?'Проверяем…':'Обновить приложение'}</Text></LinearGradient></TouchableOpacity></View><Text style={text({fontSize:15,fontWeight:'800',marginTop:23,marginBottom:12})}>Оформление</Text><View style={styles.themeGrid}>{([{id:'lavender',name:'Лавандовая',col:'#8068D8'},{id:'dark',name:'Тёмная',col:'#242132'},{id:'gold',name:'Золотая',col:'#B58B45'},{id:'rose',name:'Розовая',col:'#C17BA4'}] as const).map(t=><TouchableOpacity key={t.id} onPress={()=>setTheme(t.id)} style={[styles.themeChoice,{backgroundColor:c.card,borderColor:theme===t.id?c.accent:c.line}]}><View style={{height:39,borderRadius:12,backgroundColor:t.col,marginBottom:8}}/><Text style={text({fontSize:10,fontWeight:'700'})}>{t.name}</Text>{theme===t.id&&<Ionicons name="checkmark-circle" size={16} color={c.accent} style={{position:'absolute',top:8,right:8}}/>}</TouchableOpacity>)}</View><Text style={text({fontSize:15,fontWeight:'800',marginTop:22,marginBottom:8})}>Предпочтения</Text>{[['notifications-outline','Уведомления',notifications,()=>setNotifications(v=>!v)],['volume-high-outline','Звуки',sound,()=>setSound(v=>!v)]].map(([ic,n,val,fn]:any)=><TouchableOpacity key={n} onPress={fn} style={[styles.settingRow,{backgroundColor:c.card,borderColor:c.line}]}><Ionicons name={ic} size={19} color={c.accent}/><Text style={text({fontSize:12,fontWeight:'600',flex:1,marginLeft:12})}>{n}</Text><View style={[styles.switch,{backgroundColor:val?c.accent:c.line,justifyContent:val?'flex-end':'flex-start'}]}><View style={styles.switchDot}/></View></TouchableOpacity>)}<TouchableOpacity onPress={()=>setTab('achievements')} style={[styles.settingRow,{backgroundColor:c.card,borderColor:c.line}]}><Ionicons name="trophy-outline" size={19} color={c.accent}/><Text style={text({fontSize:12,fontWeight:'600',flex:1,marginLeft:12})}>Мои достижения</Text><Ionicons name="chevron-forward" size={16} color={c.muted}/></TouchableOpacity></>;
 
   const current=tab==='home'?home():tab==='lessons'?lessons():tab==='quiz'?quiz():tab==='diary'?diary():tab==='timer'?timer():tab==='settings'?settings():achievements();
   return <SafeAreaView style={[styles.safe,{backgroundColor:c.bg}]}><StatusBar barStyle={theme==='dark'?'light-content':'dark-content'} backgroundColor={c.bg}/><View style={styles.topbar}><View><Text style={text({fontSize:21,fontWeight:'900',letterSpacing:-.7})}>Study with Love</Text><Text style={muted({fontSize:9,fontWeight:'800',letterSpacing:1.2,marginTop:4})}>{tab==='home'?'ТВОЙ УЧЕБНЫЙ МИР':nav.find(x=>x.id===tab)?.label.toUpperCase()||'ПРОФИЛЬ'}</Text></View><TouchableOpacity onPress={()=>setTab(tab==='settings'?'home':'settings')} style={[styles.gear,{backgroundColor:c.soft}]}><Ionicons name={tab==='settings'?'close':'settings-outline'} size={20} color={c.accent}/></TouchableOpacity></View><ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>{current}</ScrollView><BlurView intensity={theme==='dark'?42:68} tint={theme==='dark'?'dark':'light'} experimentalBlurMethod="dimezisBlurView" style={[styles.nav,{borderTopColor:c.line}]}>{nav.map(t=><TouchableOpacity key={t.id} onPress={()=>setTab(t.id)} activeOpacity={.75} style={styles.navItem}><View style={[styles.navIcon,{backgroundColor:tab===t.id?c.soft:'transparent'}]}><Ionicons name={t.icon} size={22} color={tab===t.id?c.accent:c.muted}/>{tab===t.id&&<View style={[styles.navDot,{backgroundColor:c.accent}]}/>}</View></TouchableOpacity>)}</BlurView></SafeAreaView>;

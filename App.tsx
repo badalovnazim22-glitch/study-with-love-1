@@ -184,7 +184,7 @@ export default function App() {
             <Text style={{color:'rgba(255,255,255,.86)',fontSize:11,marginTop:2}}>{done} из 5 задач выполнено</Text>
           </View>
           <View style={{width:62,height:62,borderRadius:22,backgroundColor:'rgba(255,255,255,.17)',alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:'rgba(255,255,255,.22)'}}>
-            <Ionicons name={done===5?'checkmark-done':'book-open'} size={29} color="#fff"/>
+            <Ionicons name={done===5?'checkmark-done-circle-outline':'book-outline'} size={29} color="#fff"/>
           </View>
         </View>
         <View style={{height:8,borderRadius:8,backgroundColor:'rgba(255,255,255,.22)',overflow:'hidden',marginTop:18}}>

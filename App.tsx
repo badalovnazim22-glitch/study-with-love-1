@@ -418,65 +418,107 @@ export default function App() {
     const progress=Math.min(100,Math.round(elapsed/(session*60)*100));
     const presets=[15,25,45,60];
     const completed=seconds===0;
+    const timerSurface=theme==='dark'?'#25222D':c.card;
+    const timerTrack=theme==='dark'?'#49415D':c.soft;
     return <>
-      <View style={{paddingTop:12,marginBottom:24}}>
-        <Text style={{fontSize:10,fontWeight:'900',letterSpacing:2.3,color:c.accent}}>05  /  ФОКУС-СЕССИЯ</Text>
-        <Text style={{fontSize:38,lineHeight:43,fontWeight:'900',letterSpacing:-2,color:c.ink,marginTop:13}}>Освободи время{ '\n' }для главного.</Text>
-        <Text style={muted({fontSize:12,lineHeight:19,marginTop:10})}>Выбери одну задачу и удели ей всё своё внимание.</Text>
+      <View style={{paddingTop:10,marginBottom:22}}>
+        <View style={{flexDirection:'row',alignItems:'center',gap:8,marginBottom:12}}>
+          <View style={{width:7,height:7,borderRadius:4,backgroundColor:c.accent}}/>
+          <Text style={{fontSize:9,fontWeight:'900',letterSpacing:2.2,color:c.accent}}>FOCUS STUDIO  /  05</Text>
+        </View>
+        <Text style={{fontSize:36,lineHeight:41,fontWeight:'900',letterSpacing:-1.8,color:c.ink}}>Время для{'\n'}главного.</Text>
+        <Text style={muted({fontSize:11,lineHeight:18,marginTop:9})}>Одна задача. Один спокойный ритм. Остальное подождёт.</Text>
       </View>
-      <View style={{borderRadius:28,backgroundColor:theme==='dark'?'#29332D':'#26372D',padding:20,marginBottom:23,overflow:'hidden'}}>
-        <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}>
-          <View style={{paddingHorizontal:11,paddingVertical:7,borderRadius:15,backgroundColor:'rgba(255,255,255,.12)'}}>
-            <Text style={{fontSize:8,fontWeight:'900',letterSpacing:1.5,color:'#DDE8D9'}}>ТВОЙ РИТМ</Text>
+
+      <View style={{borderRadius:30,backgroundColor:timerSurface,borderWidth:1,borderColor:c.line,padding:19,marginBottom:19,overflow:'hidden'}}>
+        <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:18}}>
+          <View style={{flexDirection:'row',alignItems:'center',gap:8}}>
+            <View style={{width:34,height:34,borderRadius:13,backgroundColor:c.soft,alignItems:'center',justifyContent:'center'}}>
+              <Ionicons name="hourglass-outline" size={17} color={c.accent}/>
+            </View>
+            <View>
+              <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.2,color:c.ink}}>ФОКУС-СЕССИЯ</Text>
+              <Text style={{fontSize:8,fontWeight:'700',color:c.muted,marginTop:3}}>{session} минут · личный ритм</Text>
+            </View>
           </View>
-          <Ionicons name="hourglass-outline" size={19} color="#DDE8D9"/>
+          <View style={{paddingHorizontal:10,paddingVertical:7,borderRadius:14,backgroundColor:c.soft,flexDirection:'row',alignItems:'center',gap:6}}>
+            <View style={{width:6,height:6,borderRadius:3,backgroundColor:completed?'#58A889':running?c.accent:c.muted}}/>
+            <Text style={{fontSize:8,fontWeight:'900',letterSpacing:.6,color:c.accent}}>{completed?'ГОТОВО':running?'В ПРОЦЕССЕ':'ОЖИДАНИЕ'}</Text>
+          </View>
         </View>
-        <View style={{paddingTop:28,paddingBottom:22}}>
-          <Text style={{fontSize:61,lineHeight:68,fontWeight:'900',letterSpacing:-3.5,fontVariant:['tabular-nums'],color:'#FFFFFF'}}>{clock}</Text>
-          <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.6,color:'#B9C9B5',marginTop:8}}>{completed?'СЕССИЯ ЗАВЕРШЕНА':running?'ИДЁТ ВРЕМЯ ФОКУСА':'ГОТОВ К НАЧАЛУ'}</Text>
+
+        <View style={{alignItems:'center',paddingTop:6,paddingBottom:18}}>
+          <Animated.View style={{width:224,height:224,borderRadius:112,borderWidth:9,borderColor:timerTrack,alignItems:'center',justifyContent:'center',transform:[{scale:timerPulse}]}}>
+            <View style={{width:202,height:202,borderRadius:101,backgroundColor:c.bg,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:c.line}}>
+              <Text style={{fontSize:8,fontWeight:'900',letterSpacing:1.7,color:c.muted,marginBottom:9}}>ОСТАЛОСЬ</Text>
+              <Text style={{fontSize:57,lineHeight:64,fontWeight:'900',letterSpacing:-3.5,fontVariant:['tabular-nums'],color:c.ink}}>{clock}</Text>
+              <Text style={{fontSize:8,fontWeight:'900',letterSpacing:1.4,color:c.accent,marginTop:8}}>{completed?'ЦЕЛЬ ДОСТИГНУТА':running?'СОСРЕДОТОЧЬСЯ':'ТВОЁ ВРЕМЯ'}</Text>
+            </View>
+          </Animated.View>
+          <View style={{width:'100%',marginTop:19}}>
+            <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:8}}>
+              <Text style={{fontSize:8,fontWeight:'900',letterSpacing:1.2,color:c.muted}}>ПРОГРЕСС</Text>
+              <Text style={{fontSize:10,fontWeight:'900',color:c.accent}}>{progress}%</Text>
+            </View>
+            <AnimatedProgress progress={progress} color={c.accent} trackColor={timerTrack} style={{height:8}}/>
+          </View>
         </View>
-        <View style={{height:5,borderRadius:5,backgroundColor:'rgba(255,255,255,.17)',overflow:'hidden'}}>
-          <View style={{height:5,width:(progress+'%') as any,backgroundColor:'#C7D8B9',borderRadius:5}}/>
-        </View>
-        <View style={{flexDirection:'row',justifyContent:'space-between',marginTop:8}}>
-          <Text style={{fontSize:9,fontWeight:'800',color:'#B9C9B5'}}>ПРОГРЕСС СЕССИИ</Text>
-          <Text style={{fontSize:9,fontWeight:'900',color:'#FFFFFF'}}>{progress}%</Text>
-        </View>
-        {completed&&<View style={{marginTop:17,padding:12,borderRadius:15,backgroundColor:'rgba(255,255,255,.1)',flexDirection:'row',alignItems:'center',gap:9}}>
-          <Ionicons name="checkmark-circle" size={18} color="#D7E8CC"/>
-          <Text style={{fontSize:10,fontWeight:'800',color:'#FFFFFF',flex:1}}>Отличная работа. Сделай небольшую паузу.</Text>
+
+        {completed&&<View style={{padding:12,borderRadius:16,backgroundColor:c.soft,flexDirection:'row',alignItems:'center',gap:9,marginBottom:14}}>
+          <Ionicons name="checkmark-circle" size={19} color={c.accent}/>
+          <Text style={{fontSize:10,fontWeight:'800',color:c.ink,flex:1,lineHeight:15}}>Сессия завершена. Отличная работа — теперь можно отдохнуть.</Text>
         </View>}
-        <View style={{flexDirection:'row',gap:9,marginTop:23}}>
-          <MotionTouchable onPress={()=>setRunning(v=>{if(!v)focusCompletionHandled.current=false;return !v;})} style={{flex:1,minHeight:49,borderRadius:25,backgroundColor:'#D6E2CE',alignItems:'center',justifyContent:'center',flexDirection:'row',gap:8}}>
-            <Ionicons name={running?'pause':'play'} size={16} color="#26372D"/>
-            <Text style={{fontSize:11,fontWeight:'900',color:'#26372D'}}>{running?'Пауза':completed?'Начать снова':'Начать фокус'}</Text>
+
+        <View style={{flexDirection:'row',gap:9}}>
+          <MotionTouchable onPress={()=>{if(running){setRunning(false);return;}if(completed)setSeconds(session*60);focusCompletionHandled.current=false;setRunning(true);}} style={{flex:1,minHeight:52,borderRadius:19,backgroundColor:c.accent,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:9}}>
+            <Ionicons name={running?'pause':'play'} size={16} color="#FFFFFF"/>
+            <Text style={{fontSize:11,fontWeight:'900',color:'#FFFFFF'}}>{running?'Пауза':completed?'Начать заново':'Начать фокус'}</Text>
           </MotionTouchable>
-          <MotionTouchable onPress={()=>{setRunning(false);setSeconds(session*60);focusCompletionHandled.current=false;}} style={{width:49,minHeight:49,borderRadius:25,backgroundColor:'rgba(255,255,255,.13)',alignItems:'center',justifyContent:'center'}}>
-            <Ionicons name="refresh-outline" size={18} color="#FFFFFF"/>
+          <MotionTouchable onPress={()=>{setRunning(false);setSeconds(session*60);focusCompletionHandled.current=false;}} style={{width:52,minHeight:52,borderRadius:19,backgroundColor:c.soft,alignItems:'center',justifyContent:'center'}}>
+            <Ionicons name="refresh-outline" size={19} color={c.accent}/>
           </MotionTouchable>
         </View>
       </View>
-      <View style={{marginBottom:22}}>
-        <Text style={{fontSize:10,fontWeight:'900',letterSpacing:1.5,color:c.muted,marginBottom:9}}>ОДНА ЗАДАЧА НА ЭТУ СЕССИЮ</Text>
-        <TextInput value={focusTask} onChangeText={setFocusTask} placeholder="Например, повторить одну тему" placeholderTextColor={c.muted} maxLength={70} style={{minHeight:52,paddingHorizontal:15,borderRadius:18,backgroundColor:c.card,borderWidth:1,borderColor:c.line,color:c.ink,fontSize:12}}/>
+
+      <View style={{borderRadius:24,backgroundColor:timerSurface,borderWidth:1,borderColor:c.line,padding:16,marginBottom:19}}>
+        <View style={{flexDirection:'row',alignItems:'center',gap:9,marginBottom:11}}>
+          <View style={{width:31,height:31,borderRadius:11,backgroundColor:c.soft,alignItems:'center',justifyContent:'center'}}>
+            <Ionicons name="bookmark-outline" size={15} color={c.accent}/>
+          </View>
+          <View style={{flex:1}}>
+            <Text style={{fontSize:11,fontWeight:'900',color:c.ink}}>Задача на эту сессию</Text>
+            <Text style={{fontSize:8,color:c.muted,marginTop:2}}>Запиши, чему уделишь внимание</Text>
+          </View>
+        </View>
+        <TextInput value={focusTask} onChangeText={setFocusTask} placeholder="Например, повторить одну тему" placeholderTextColor={c.muted} maxLength={70} style={{minHeight:48,paddingHorizontal:14,borderRadius:16,backgroundColor:c.bg,borderWidth:1,borderColor:c.line,color:c.ink,fontSize:11}}/>
       </View>
-      <View style={{flexDirection:'row',alignItems:'baseline',justifyContent:'space-between',marginBottom:11}}>
-        <Text style={{fontSize:18,fontWeight:'900',letterSpacing:-.5,color:c.ink}}>Длительность</Text>
-        <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1,color:c.muted}}>МИНУТЫ</Text>
+
+      <View style={{marginBottom:20}}>
+        <View style={{flexDirection:'row',alignItems:'baseline',justifyContent:'space-between',marginBottom:11}}>
+          <Text style={{fontSize:17,fontWeight:'900',letterSpacing:-.5,color:c.ink}}>Длительность</Text>
+          <Text style={{fontSize:8,fontWeight:'900',letterSpacing:1.2,color:c.muted}}>ВЫБЕРИ РИТМ</Text>
+        </View>
+        <View style={{flexDirection:'row',gap:8}}>
+          {presets.map(n=><MotionTouchable key={n} onPress={()=>{setSession(n);setSeconds(n*60);setRunning(false);focusCompletionHandled.current=false;}} style={{flex:1,minHeight:61,borderRadius:18,backgroundColor:session===n?c.accent:timerSurface,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:session===n?c.accent:c.line}}>
+            <Text style={{fontSize:18,fontWeight:'900',color:session===n?'#FFFFFF':c.ink}}>{n}</Text>
+            <Text style={{fontSize:7,fontWeight:'900',letterSpacing:1,color:session===n?'#F1ECFF':c.muted,marginTop:2}}>МИН</Text>
+          </MotionTouchable>)}
+        </View>
       </View>
-      <View style={{flexDirection:'row',gap:8,marginBottom:25}}>
-        {presets.map(n=><MotionTouchable key={n} onPress={()=>{setSession(n);setSeconds(n*60);setRunning(false);focusCompletionHandled.current=false;}} style={{flex:1,minHeight:58,borderRadius:19,backgroundColor:session===n?c.accent:c.soft,alignItems:'center',justifyContent:'center',borderWidth:session===n?0:1,borderColor:c.line}}>
-          <Text style={{fontSize:18,fontWeight:'900',color:session===n?'#FFFFFF':c.ink}}>{n}</Text>
-          <Text style={{fontSize:8,fontWeight:'900',letterSpacing:.8,color:session===n?'#EDEFEA':c.muted}}>МИН</Text>
-        </MotionTouchable>)}
+
+      <View style={{marginBottom:16}}>
+        <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.5,color:c.muted,marginBottom:10}}>ТВОЯ СТАТИСТИКА</Text>
+        <View style={{flexDirection:'row',gap:8}}>
+          {[{v:String(focusSessions),t:'СЕССИИ',icon:'checkmark-circle-outline' as const},{v:String(focusMinutes),t:'МИНУТЫ',icon:'time-outline' as const},{v:String(xp),t:'ОПЫТ XP',icon:'flash-outline' as const}].map(x=><View key={x.t} style={{flex:1,minHeight:88,borderRadius:18,backgroundColor:timerSurface,borderWidth:1,borderColor:c.line,padding:11,justifyContent:'space-between'}}>
+            <Ionicons name={x.icon} size={15} color={c.accent}/>
+            <View>
+              <Text style={{fontSize:21,fontWeight:'900',letterSpacing:-.7,color:c.ink}}>{x.v}</Text>
+              <Text style={{fontSize:7,fontWeight:'900',letterSpacing:.8,color:c.muted,marginTop:3}}>{x.t}</Text>
+            </View>
+          </View>)}
+        </View>
       </View>
-      <View style={{borderTopWidth:1,borderBottomWidth:1,borderColor:c.line,paddingVertical:16,flexDirection:'row',justifyContent:'space-between',marginBottom:18}}>
-        {[{v:String(focusSessions),t:'СЕССИИ'},{v:String(focusMinutes),t:'МИНУТЫ'},{v:String(xp),t:'ОПЫТ XP'}].map(x=><View key={x.t}>
-          <Text style={{fontSize:23,fontWeight:'900',letterSpacing:-.7,color:c.ink}}>{x.v}</Text>
-          <Text style={{fontSize:8,fontWeight:'900',letterSpacing:1,color:c.muted,marginTop:4}}>{x.t}</Text>
-        </View>)}
-      </View>
-      <Text style={muted({fontSize:10,lineHeight:16})}>Работай в комфортном темпе. После сессии дай себе время отдохнуть.</Text>
+      <Text style={muted({fontSize:9,lineHeight:15})}>Занимайся в комфортном темпе. Небольшие регулярные шаги важнее спешки.</Text>
     </>;
   };
 
@@ -567,7 +609,7 @@ export default function App() {
     <View style={{paddingTop:5,paddingBottom:20,borderBottomWidth:1,borderColor:c.line,marginBottom:23}}>
       <Text style={muted({fontSize:9,fontWeight:'900',letterSpacing:2})}>STUDY WITH LOVE</Text>
       <Text style={text({fontSize:23,fontWeight:'900',letterSpacing:-.8,marginTop:6})}>Твоё пространство.</Text>
-      <Text style={muted({fontSize:10,marginTop:5})}>Версия {Constants.expoConfig?.version||'1.0.53'}</Text>
+      <Text style={muted({fontSize:10,marginTop:5})}>Версия {Constants.expoConfig?.version||'1.0.55'}</Text>
       <Text style={muted({fontSize:10,lineHeight:16,marginTop:13})}>{updateStatus}</Text>
       <MotionTouchable disabled={updating} onPress={checkAndInstallUpdate} style={{alignSelf:'flex-start',marginTop:12,paddingHorizontal:15,paddingVertical:10,borderRadius:18,backgroundColor:c.soft,flexDirection:'row',alignItems:'center',gap:8,opacity:updating?0.6:1}}>
         <Ionicons name={updating?'time-outline':'download-outline'} size={15} color={c.accent}/>
@@ -717,7 +759,7 @@ export default function App() {
 
   const current=tab==='home'?home():tab==='lessons'?lessons():tab==='quiz'?quiz():tab==='diary'?diary():tab==='timer'?timer():tab==='settings'?settings():tab==='atmosphere'?atmosphere():tab==='exam'?exam():achievements();
 
-  return <SafeAreaView style={[styles.safe,{backgroundColor:c.bg}]}><StatusBar barStyle={theme==='dark'?'light-content':'dark-content'} backgroundColor={c.bg}/><Animated.View style={{flex:1,opacity:screenFade,transform:[{translateY:screenOffset}]}}><ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>{current}</ScrollView></Animated.View><View style={styles.navOuter}><BlurView intensity={theme==='dark'?34:38} tint={theme==='dark'?'dark':'light'} experimentalBlurMethod="dimezisBlurView" style={[styles.nav,{borderColor:c.line,backgroundColor:theme==='dark'?'rgba(34,41,37,.94)':'rgba(255,255,255,.92)'}]}>{nav.map(t=><MotionTouchable key={t.id} onPress={()=>setTab(t.id)} activeOpacity={.75} style={styles.navItem}><View style={[styles.navIcon,{backgroundColor:tab===t.id?c.soft:'transparent'}]}><Ionicons name={t.icon} size={22} color={tab===t.id?c.accent:c.muted}/>{tab===t.id&&<View style={[styles.navDot,{backgroundColor:c.accent}]}/>}</View></MotionTouchable>)}</BlurView></View></SafeAreaView>;
+  return <SafeAreaView style={[styles.safe,{backgroundColor:c.bg}]}><StatusBar barStyle={theme==='dark'?'light-content':'dark-content'} backgroundColor={c.bg}/><Animated.View style={{flex:1,opacity:screenFade,transform:[{translateY:screenOffset}]}}><ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>{current}</ScrollView></Animated.View><View style={styles.navOuter}><BlurView intensity={theme==='dark'?34:38} tint={theme==='dark'?'dark':'light'} experimentalBlurMethod="dimezisBlurView" style={[styles.nav,{borderColor:c.line,backgroundColor:theme==='dark'?'rgba(37,34,45,.94)':'rgba(255,255,255,.92)'}]}>{nav.map(t=><MotionTouchable key={t.id} onPress={()=>setTab(t.id)} activeOpacity={.75} style={styles.navItem}><View style={[styles.navIcon,{backgroundColor:tab===t.id?c.soft:'transparent'}]}><Ionicons name={t.icon} size={22} color={tab===t.id?c.accent:c.muted}/>{tab===t.id&&<View style={[styles.navDot,{backgroundColor:c.accent}]}/>}</View></MotionTouchable>)}</BlurView></View></SafeAreaView>;
 }
 
 const styles=StyleSheet.create({

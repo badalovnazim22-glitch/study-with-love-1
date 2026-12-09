@@ -438,6 +438,7 @@ export default function App() {
     const quiz=()=>{
     const questions=quizBank[`${subject}-${difficulty}`]||quizBank['Математика-Лёгкий'];
     const currentQuestion=questions[questionIndex];
+    const correct=answer===currentQuestion?.correct;
     const resetRound=()=>{setQuestionIndex(0);setAnswer(null);setQuizScore(0);setQuizAnswered(0);setQuizCorrect(0);setQuizStreak(0);};
     const nextQuestion=()=>{setAnswer(null);setQuestionIndex(index=>index+1);};
     const changeSubject=(item:'Математика'|'Английский')=>{setSubject(item);resetRound();};

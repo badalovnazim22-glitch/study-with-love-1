@@ -264,7 +264,7 @@ export default function App() {
         </View>
         <View style={{flexDirection:'row',gap:8,alignItems:'center'}}>
           <TextInput value={subjectDraft} onChangeText={setSubjectDraft} placeholder="Например, физика" placeholderTextColor={c.muted} returnKeyType="done" onSubmitEditing={addSubject} style={{flex:1,backgroundColor:c.soft,borderRadius:13,paddingHorizontal:12,paddingVertical:11,color:c.ink,fontSize:12}}/>
-          <MotionTouchable disabled={!subjectDraft.trim()} onPress={addSubject} style={[styles.tileIcon,{backgroundColor:c.accent,width:44,height:44,opacity:subjectDraft.trim()?1:.45}]}><Ionicons name="plus" size={22} color="#fff"/></MotionTouchable>
+          <MotionTouchable disabled={!subjectDraft.trim()} onPress={addSubject} style={[styles.tileIcon,{backgroundColor:c.accent,width:44,height:44,opacity:subjectDraft.trim()?1:.45}]}><Ionicons name="add" size={22} color="#fff"/></MotionTouchable>
         </View>
       </View>
       {active&&<AnimatedReveal><View style={card({padding:16,marginTop:15})}>
@@ -278,7 +278,7 @@ export default function App() {
         </View>
         <View style={{flexDirection:'row',gap:8,alignItems:'center',marginBottom:13}}>
           <TextInput value={topicDraft} onChangeText={setTopicDraft} placeholder="Например, алгебра" placeholderTextColor={c.muted} returnKeyType="done" onSubmitEditing={addTopic} style={{flex:1,backgroundColor:c.soft,borderRadius:13,paddingHorizontal:12,paddingVertical:11,color:c.ink,fontSize:12}}/>
-          <MotionTouchable disabled={!topicDraft.trim()} onPress={addTopic} style={[styles.tileIcon,{backgroundColor:c.accent,width:44,height:44,opacity:topicDraft.trim()?1:.45}]}><Ionicons name="plus" size={22} color="#fff"/></MotionTouchable>
+          <MotionTouchable disabled={!topicDraft.trim()} onPress={addTopic} style={[styles.tileIcon,{backgroundColor:c.accent,width:44,height:44,opacity:topicDraft.trim()?1:.45}]}><Ionicons name="add" size={22} color="#fff"/></MotionTouchable>
         </View>
         {active.topics.length?active.topics.map((topic,index)=><View key={active.id+'-'+index} style={[styles.task,{backgroundColor:c.bg,borderColor:c.line,minHeight:53,marginBottom:8}]}>
           <View style={[styles.answerLetter,{backgroundColor:c.soft}]}><Text style={{fontSize:10,fontWeight:'900',color:c.accent}}>{String(index+1).padStart(2,'0')}</Text></View>

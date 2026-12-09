@@ -646,47 +646,49 @@ export default function App() {
       }
     }
     const dateLabel=validDate?validDate.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}):'Дата пока не выбрана';
-    const milestones=[{n:'30 дней',ok:remaining!==null&&remaining<=30&&remaining>=0},{n:'7 дней',ok:remaining!==null&&remaining<=7&&remaining>=0},{n:'Завтра',ok:remaining===1},{n:'Сегодня',ok:remaining===0}];
+    const milestones=[{n:'30 дней',at:30},{n:'7 дней',at:7},{n:'1 день',at:1},{n:'День экзамена',at:0}];
     return <>
-      {title('Подготовка к экзамену','Держи дату перед глазами и двигайся к ней небольшими шагами.')}
-      <LinearGradient colors={theme==='dark'?['#39334E','#252238']:['#7665D9','#5143A9']} start={{x:0,y:0}} end={{x:1,y:1}} style={{padding:20,borderRadius:27,marginBottom:20,overflow:'hidden'}}>
-        <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
-          <View style={{paddingHorizontal:11,paddingVertical:7,borderRadius:15,backgroundColor:'rgba(255,255,255,.16)'}}>
-            <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1,color:'#F3EFFF'}}>ОБРАТНЫЙ ОТСЧЁТ</Text>
-          </View>
-          <Ionicons name="calendar-outline" size={22} color="#E8E1FF"/>
+      {title('Экзамен','Планируй подготовку спокойно — шаг за шагом.')}
+      <View style={{paddingTop:5,paddingBottom:22,borderBottomWidth:1,borderColor:c.line,marginBottom:21}}>
+        <Text style={muted({fontSize:9,fontWeight:'900',letterSpacing:2})}>ТВОЯ ДАТА</Text>
+        <Text style={text({fontSize:23,fontWeight:'900',letterSpacing:-.8,marginTop:7})}>{dateLabel}</Text>
+        <View style={{flexDirection:'row',alignItems:'flex-end',gap:9,marginTop:14}}>
+          <Text style={{fontSize:68,lineHeight:74,fontWeight:'900',letterSpacing:-4,color:c.accent}}>{remaining===null?'—':Math.max(0,remaining)}</Text>
+          <Text style={muted({fontSize:11,fontWeight:'800',marginBottom:12})}>{remaining===null?'дней до старта':remaining<0?'дней с даты экзамена':remaining===0?'экзамен сегодня':remaining===1?'день остался':'дней осталось'}</Text>
         </View>
-        <View style={{alignItems:'center',paddingVertical:24}}>
-          <Text style={{fontSize:67,lineHeight:73,fontWeight:'900',letterSpacing:-3,color:'#FFFFFF'}}>{remaining===null?'—':Math.max(0,remaining)}</Text>
-          <Text style={{fontSize:11,fontWeight:'900',letterSpacing:1.5,color:'#E8E1FF',marginTop:5}}>{remaining===null?'ДНЕЙ ДО ЭКЗАМЕНА':remaining<0?'ДАТА УЖЕ ПРОШЛА':remaining===0?'ЭКЗАМЕН СЕГОДНЯ':remaining===1?'ДЕНЬ ДО ЭКЗАМЕНА':'ДНЕЙ ДО ЭКЗАМЕНА'}</Text>
-          <Text style={{fontSize:11,color:'#F0ECFF',marginTop:12}}>{dateLabel}</Text>
+        <View style={{height:5,borderRadius:5,backgroundColor:c.line,overflow:'hidden',marginTop:7}}>
+          <View style={{height:5,width:(remaining===null?0:remaining<=0?100:Math.max(4,Math.min(100,100-remaining/90*100)))+'%',backgroundColor:c.accent,borderRadius:5}}/>
         </View>
-        <View style={{height:1,backgroundColor:'rgba(255,255,255,.18)',marginBottom:13}}/>
-        <Text style={{fontSize:10,lineHeight:16,color:'#F0ECFF'}}>{remaining===null?'Укажи дату экзамена, чтобы включить обратный отсчёт.':remaining<0?'Эта дата уже прошла. Можно установить новую дату.':remaining===0?'Сегодня твой день. Сосредоточься на главном.':remaining<=7?'Осталась последняя неделя. Повторяй главное и береги силы.':'У тебя есть время подготовиться без спешки. Раздели материал на небольшие темы.'}</Text>
-      </LinearGradient>
-      <View style={{padding:17,borderRadius:22,backgroundColor:c.card,borderWidth:1,borderColor:c.line,marginBottom:17}}>
-        <View style={{flexDirection:'row',alignItems:'center',gap:11,marginBottom:13}}>
-          <View style={{width:40,height:40,borderRadius:15,backgroundColor:c.soft,alignItems:'center',justifyContent:'center'}}><Ionicons name="calendar-clear-outline" size={19} color={c.accent}/></View>
-          <View style={{flex:1}}><Text style={text({fontSize:13,fontWeight:'900'})}>Дата экзамена</Text><Text style={muted({fontSize:9,marginTop:3})}>День, месяц и год</Text></View>
-        </View>
-        <TextInput value={examDate} onChangeText={setExamDate} placeholder="ДД.ММ.ГГГГ" placeholderTextColor={c.muted} keyboardType="numbers-and-punctuation" maxLength={10} style={{backgroundColor:c.soft,borderRadius:17,paddingHorizontal:15,paddingVertical:14,color:c.ink,fontSize:16,fontWeight:'800',letterSpacing:1.4,borderWidth:1,borderColor:c.line}}/>
-        {examDate.length>0&&!parsed&&<Text style={{color:'#C45D70',fontSize:10,marginTop:8}}>Проверь дату. Например: 15.06.2027.</Text>}
-        <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginTop:12}}>
-          <Text style={muted({fontSize:9,flex:1,lineHeight:14})}>Дата автоматически сохраняется на устройстве.</Text>
-          <MotionTouchable onPress={()=>setExamDate('')} style={{paddingHorizontal:13,paddingVertical:8,borderRadius:15,backgroundColor:c.soft}}><Text style={{fontSize:10,fontWeight:'900',color:c.accent}}>Очистить</Text></MotionTouchable>
-        </View>
+        <Text style={muted({fontSize:10,lineHeight:16,marginTop:12})}>{remaining===null?'Добавь дату ниже, и здесь появится обратный отсчёт.':remaining<0?'Дата прошла. Если готовишься к другому экзамену, укажи новую.':remaining===0?'Сегодня важный день. Доверься своей подготовке.':remaining<=7?'Финальный этап: повторяй ключевые темы и оставляй время на отдых.':'Есть время распределить темы и заниматься регулярно, без спешки.'}</Text>
       </View>
-      <View style={{marginBottom:12}}><Text style={text({fontSize:18,fontWeight:'900',letterSpacing:-.5})}>Ближайшие ориентиры</Text><Text style={muted({fontSize:10,marginTop:4})}>Этапы обратного отсчёта</Text></View>
-      <View style={{gap:8,marginBottom:18}}>
-        {milestones.map(item=><View key={item.n} style={{minHeight:53,paddingHorizontal:13,borderRadius:17,backgroundColor:c.card,borderWidth:1,borderColor:item.ok?c.accent:c.line,flexDirection:'row',alignItems:'center',gap:11}}>
-          <View style={{width:29,height:29,borderRadius:11,backgroundColor:item.ok?c.soft:c.bg,alignItems:'center',justifyContent:'center'}}><Ionicons name={item.ok?'checkmark':'ellipse-outline'} size={15} color={item.ok?c.accent:c.muted}/></View>
-          <Text style={text({fontSize:11,fontWeight:'800',flex:1})}>{item.n}</Text>
-          <Text style={{fontSize:9,fontWeight:'900',color:item.ok?c.accent:c.muted}}>{item.ok?'НАСТУПИЛО':'ВПЕРЕДИ'}</Text>
-        </View>)}
+      <View style={{marginBottom:23}}>
+        <Text style={muted({fontSize:9,fontWeight:'900',letterSpacing:2,marginBottom:12})}>ОБРАТНЫЙ ОТСЧЁТ</Text>
+        {milestones.map((item,index)=>{
+          const reached=remaining!==null&&remaining>=0&&remaining<=item.at;
+          const passed=remaining!==null&&remaining<0;
+          return <View key={item.n} style={{flexDirection:'row',minHeight:54}}>
+            <View style={{width:27,alignItems:'center'}}>
+              <View style={{width:17,height:17,borderRadius:9,backgroundColor:reached?c.accent:c.card,borderWidth:1.5,borderColor:reached?c.accent:c.line,alignItems:'center',justifyContent:'center'}}>
+                {reached&&<Ionicons name="checkmark" size={11} color="#FFFFFF"/>}
+              </View>
+              {index!==milestones.length-1&&<View style={{width:1,flex:1,backgroundColor:c.line,marginVertical:3}}/>}
+            </View>
+            <View style={{flex:1,paddingBottom:13,paddingLeft:8,flexDirection:'row',alignItems:'flex-start',justifyContent:'space-between'}}>
+              <Text style={text({fontSize:11,fontWeight:'800'})}>{item.n}</Text>
+              <Text style={{fontSize:8,fontWeight:'900',letterSpacing:.6,color:reached?c.accent:c.muted}}>{reached?'ПРОЙДЕНО':passed?'ДАТА ПРОШЛА':'ВПЕРЕДИ'}</Text>
+            </View>
+          </View>;
+        })}
       </View>
-      <View style={{padding:15,borderRadius:20,backgroundColor:c.soft,flexDirection:'row',alignItems:'flex-start',gap:11}}>
-        <Ionicons name="bulb-outline" size={19} color={c.accent}/>
-        <Text style={muted({fontSize:10,lineHeight:16,flex:1})}>Выбери одну тему для повторения на сегодня. Регулярные короткие занятия помогают распределить нагрузку.</Text>
+      <View style={{paddingTop:17,borderTopWidth:1,borderColor:c.line,marginBottom:20}}>
+        <Text style={text({fontSize:16,fontWeight:'900',letterSpacing:-.4})}>Установить дату</Text>
+        <Text style={muted({fontSize:10,marginTop:4,marginBottom:13})}>Введи день, месяц и год</Text>
+        <TextInput value={examDate} onChangeText={setExamDate} placeholder="ДД.ММ.ГГГГ" placeholderTextColor={c.muted} keyboardType="numbers-and-punctuation" maxLength={10} style={{backgroundColor:c.card,borderRadius:17,paddingHorizontal:15,paddingVertical:14,color:c.ink,fontSize:16,fontWeight:'800',letterSpacing:1.4,borderWidth:1,borderColor:c.line}}/>
+        {examDate.length>0&&!validDate&&<Text style={{color:'#C45D70',fontSize:10,marginTop:8}}>Неверная дата. Пример: 15.06.2027.</Text>}
+        <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginTop:11}}>
+          <Text style={muted({fontSize:9,flex:1,lineHeight:14})}>Сохраняется автоматически на устройстве.</Text>
+          <MotionTouchable onPress={()=>setExamDate('')} style={{paddingHorizontal:13,paddingVertical:8,borderRadius:15,backgroundColor:c.soft}}><Text style={{fontSize:10,fontWeight:'900',color:c.accent}}>Сбросить</Text></MotionTouchable>
+        </View>
       </View>
     </>;
   };

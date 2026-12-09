@@ -746,45 +746,82 @@ export default function App() {
     </>;
   };
 
-  const settings=()=> <>{title('Настройки','Твоё пространство — твои правила.')}
-    <View style={{padding:19,backgroundColor:theme==='dark'?'#29243B':'#25213A',borderRadius:15,marginBottom:24}}>
-      <Text style={{fontSize:9,fontWeight:'900',letterSpacing:2,color:'#BDB0F4'}}>STUDY WITH LOVE / ПАРАМЕТРЫ</Text>
-      <View style={{flexDirection:'row',alignItems:'center',marginTop:17,gap:13}}>
-        <View style={{width:52,height:52,backgroundColor:'rgba(185,168,255,.16)',alignItems:'center',justifyContent:'center',borderRadius:16}}><Ionicons name="options-outline" size={25} color="#C9BCFF"/></View>
-        <View style={{flex:1}}><Text style={{fontSize:17,fontWeight:'900',color:'#fff'}}>Твоя среда обучения</Text><Text style={{fontSize:10,color:'#C8C1DB',marginTop:4}}>Версия {Constants.expoConfig?.version||'1.0.9'}</Text></View>
+  const settings=()=> <>{title('Настройки','Настрой пространство под свой ритм и привычки.')}
+    <LinearGradient colors={theme==='dark'?['#39334E','#252238']:['#7665D9','#5143A9']} start={{x:0,y:0}} end={{x:1,y:1}} style={{padding:19,borderRadius:25,marginBottom:22}}>
+      <View style={{flexDirection:'row',alignItems:'center',gap:13}}>
+        <View style={{width:49,height:49,borderRadius:18,backgroundColor:'rgba(255,255,255,.16)',alignItems:'center',justifyContent:'center'}}>
+          <Ionicons name="options-outline" size={23} color="#FFFFFF"/>
+        </View>
+        <View style={{flex:1}}>
+          <Text style={{fontSize:16,fontWeight:'900',color:'#FFFFFF'}}>Твоя среда обучения</Text>
+          <Text style={{fontSize:10,color:'#E5DFFF',marginTop:4}}>Study with Love · версия {Constants.expoConfig?.version||'1.0.39'}</Text>
+        </View>
       </View>
-      <View style={{height:1,backgroundColor:'rgba(255,255,255,.15)',marginTop:18,marginBottom:14}}/>
-      <Text style={{fontSize:10,color:'#C8C1DB',lineHeight:16}}>{updateStatus}</Text>
-      <MotionTouchable disabled={updating} onPress={checkAndInstallUpdate} style={{marginTop:13,minHeight:43,paddingHorizontal:15,backgroundColor:'#B9A8FF',alignSelf:'flex-start',borderRadius:12,flexDirection:'row',alignItems:'center',gap:8,opacity:updating ? 0.6 : 1}}>
-        <Ionicons name={updating?'time-outline':'download-outline'} size={16} color="#211B35"/><Text style={{fontSize:11,fontWeight:'900',color:'#211B35'}}>{updating?'Проверяем…':'Проверить обновления'}</Text>
+      <View style={{height:1,backgroundColor:'rgba(255,255,255,.18)',marginVertical:16}}/>
+      <Text style={{fontSize:10,lineHeight:16,color:'#F0ECFF'}}>{updateStatus}</Text>
+      <MotionTouchable disabled={updating} onPress={checkAndInstallUpdate} style={{marginTop:13,minHeight:43,paddingHorizontal:16,backgroundColor:'#FFFFFF',alignSelf:'flex-start',borderRadius:22,flexDirection:'row',alignItems:'center',gap:8,opacity:updating?0.6:1}}>
+        <Ionicons name={updating?'time-outline':'download-outline'} size={16} color="#5143A9"/>
+        <Text style={{fontSize:11,fontWeight:'900',color:'#5143A9'}}>{updating?'Проверяем…':'Проверить обновления'}</Text>
       </MotionTouchable>
-    </View>
-    <View style={{marginBottom:25}}>
-      <View style={{flexDirection:'row',alignItems:'flex-end',justifyContent:'space-between',marginBottom:13}}><View><Text style={text({fontSize:19,fontWeight:'900',letterSpacing:-.5})}>Визуальная тема</Text><Text style={muted({fontSize:10,marginTop:4})}>Выбери настроение интерфейса</Text></View><Text style={{fontSize:9,fontWeight:'900',letterSpacing:1,color:c.accent}}>01 / 03</Text></View>
-      <View style={{gap:0}}>
-        {([{id:'lavender',name:'Лавандовая',desc:'Светлая и спокойная',col:'#8068D8',bg:'#F1EFE8'},{id:'dark',name:'Тёмная',desc:'Для вечерних занятий',col:'#B6A8FF',bg:'#242132'},{id:'gold',name:'Золотая',desc:'Тёплая нейтральная палитра',col:'#B58B45',bg:'#F3EFE5'},{id:'rose',name:'Розовая',desc:'Мягкие розовые акценты',col:'#C17BA4',bg:'#FCF5F8'}] as const).map((t,index)=><MotionTouchable key={t.id} onPress={()=>setTheme(t.id)} style={{minHeight:68,flexDirection:'row',alignItems:'center',paddingVertical:10,borderBottomWidth:1,borderColor:c.line,gap:12}}>
-          <View style={{width:42,height:42,backgroundColor:t.bg,borderRadius:15,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:c.line}}><View style={{width:20,height:20,borderRadius:17,backgroundColor:t.col}}/></View>
-          <View style={{flex:1}}><Text style={text({fontSize:12,fontWeight:'800'})}>{t.name}</Text><Text style={muted({fontSize:10,marginTop:3})}>{t.desc}</Text></View>
-          <View style={{width:22,height:22,borderRadius:17,borderWidth:1.5,borderColor:theme===t.id?c.accent:c.muted,alignItems:'center',justifyContent:'center'}}>{theme===t.id&&<View style={{width:11,height:11,borderRadius:12,backgroundColor:c.accent}}/>}</View>
+    </LinearGradient>
+
+    <View style={{marginBottom:23}}>
+      <View style={{marginBottom:11}}>
+        <Text style={text({fontSize:19,fontWeight:'900',letterSpacing:-.6})}>Внешний вид</Text>
+        <Text style={muted({fontSize:10,marginTop:4})}>Выбери цветовую атмосферу приложения</Text>
+      </View>
+      <View style={{gap:9}}>
+        {([{id:'lavender',name:'Лавандовая',desc:'Светлая и спокойная',col:'#8068D8',bg:'#F1EFE8'},{id:'dark',name:'Тёмная',desc:'Для вечерних занятий',col:'#B6A8FF',bg:'#242132'},{id:'gold',name:'Золотая',desc:'Тёплая нейтральная палитра',col:'#B58B45',bg:'#F3EFE5'},{id:'rose',name:'Розовая',desc:'Мягкие розовые акценты',col:'#C17BA4',bg:'#FCF5F8'}] as const).map(t=><MotionTouchable key={t.id} onPress={()=>setTheme(t.id)} style={{minHeight:67,paddingHorizontal:13,paddingVertical:10,borderRadius:19,backgroundColor:c.card,borderWidth:1.5,borderColor:theme===t.id?c.accent:c.line,flexDirection:'row',alignItems:'center',gap:12}}>
+          <View style={{width:42,height:42,borderRadius:16,backgroundColor:t.bg,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:c.line}}>
+            <View style={{width:21,height:21,borderRadius:12,backgroundColor:t.col}}/>
+          </View>
+          <View style={{flex:1}}>
+            <Text style={text({fontSize:12,fontWeight:'900'})}>{t.name}</Text>
+            <Text style={muted({fontSize:10,marginTop:3})}>{t.desc}</Text>
+          </View>
+          <View style={{width:23,height:23,borderRadius:12,borderWidth:1.5,borderColor:theme===t.id?c.accent:c.muted,alignItems:'center',justifyContent:'center'}}>
+            {theme===t.id&&<View style={{width:11,height:11,borderRadius:6,backgroundColor:c.accent}}/>}
+          </View>
         </MotionTouchable>)}
       </View>
     </View>
-    <View style={{marginBottom:22}}>
-      <View style={{marginBottom:8}}><Text style={text({fontSize:19,fontWeight:'900',letterSpacing:-.5})}>Поведение</Text><Text style={muted({fontSize:10,marginTop:4})}>Настройки приложения на устройстве</Text></View>
-      {[{name:'Уведомления',desc:'Переключатель предпочтения уведомлений',icon:'notifications-outline' as const,value:notifications,toggle:()=>setNotifications(v=>!v)},{name:'Звуковые эффекты',desc:'Предпочтение звукового сопровождения',icon:'volume-high-outline' as const,value:sound,toggle:()=>setSound(v=>!v)}].map(item=><MotionTouchable key={item.name} onPress={item.toggle} style={{minHeight:72,flexDirection:'row',alignItems:'center',borderBottomWidth:1,borderColor:c.line,gap:12}}>
-        <View style={{width:38,height:38,backgroundColor:c.soft,borderRadius:15,alignItems:'center',justifyContent:'center'}}><Ionicons name={item.icon} size={19} color={c.accent}/></View>
-        <View style={{flex:1}}><Text style={text({fontSize:12,fontWeight:'800'})}>{item.name}</Text><Text style={muted({fontSize:9,marginTop:3})}>{item.desc}</Text></View>
-        <View style={{width:40,height:23,borderRadius:18,padding:3,backgroundColor:item.value?c.accent:c.line,justifyContent:item.value?'flex-end':'flex-start'}}><View style={{width:17,height:17,borderRadius:16,backgroundColor:'#fff'}}/></View>
+
+    <View style={{marginBottom:23}}>
+      <View style={{marginBottom:10}}>
+        <Text style={text({fontSize:19,fontWeight:'900',letterSpacing:-.6})}>Предпочтения</Text>
+        <Text style={muted({fontSize:10,marginTop:4})}>Управляй уведомлениями и звуком</Text>
+      </View>
+      {[{name:'Уведомления',desc:'Напоминания о занятиях',icon:'notifications-outline' as const,value:notifications,toggle:()=>setNotifications(v=>!v)},{name:'Звуковые эффекты',desc:'Звуковое сопровождение приложения',icon:'volume-high-outline' as const,value:sound,toggle:()=>setSound(v=>!v)}].map(item=><MotionTouchable key={item.name} onPress={item.toggle} style={{minHeight:72,paddingHorizontal:13,borderRadius:19,backgroundColor:c.card,borderWidth:1,borderColor:c.line,flexDirection:'row',alignItems:'center',gap:12,marginBottom:8}}>
+        <View style={{width:40,height:40,borderRadius:15,backgroundColor:c.soft,alignItems:'center',justifyContent:'center'}}>
+          <Ionicons name={item.icon} size={19} color={c.accent}/>
+        </View>
+        <View style={{flex:1}}>
+          <Text style={text({fontSize:12,fontWeight:'900'})}>{item.name}</Text>
+          <Text style={muted({fontSize:9,marginTop:3})}>{item.desc}</Text>
+        </View>
+        <View style={{width:43,height:25,borderRadius:15,padding:3,backgroundColor:item.value?c.accent:c.line,justifyContent:item.value?'flex-end':'flex-start'}}>
+          <View style={{width:19,height:19,borderRadius:10,backgroundColor:'#FFFFFF'}}/>
+        </View>
       </MotionTouchable>)}
     </View>
-    <View style={{borderTopWidth:1,borderColor:c.line,paddingTop:17}}>
-      <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.8,color:c.muted,marginBottom:9}}>ТВОИ РАЗДЕЛЫ</Text>
-      {[{name:'Достижения и прогресс',icon:'trophy-outline' as const,go:()=>setTab('achievements')},{name:'Атмосфера для занятий',icon:'leaf-outline' as const,go:()=>setTab('atmosphere')},{name:'Дата экзамена',icon:'calendar-outline' as const,go:()=>setTab('exam')}].map(item=><MotionTouchable key={item.name} onPress={item.go} style={{minHeight:52,flexDirection:'row',alignItems:'center',borderBottomWidth:1,borderColor:c.line,gap:11}}>
-        <Ionicons name={item.icon} size={18} color={c.accent}/><Text style={text({fontSize:12,fontWeight:'700',flex:1})}>{item.name}</Text><Ionicons name="arrow-forward" size={16} color={c.muted}/>
+
+    <View style={{marginBottom:18}}>
+      <View style={{marginBottom:10}}>
+        <Text style={text({fontSize:19,fontWeight:'900',letterSpacing:-.6})}>Разделы приложения</Text>
+        <Text style={muted({fontSize:10,marginTop:4})}>Быстрый переход к дополнительным возможностям</Text>
+      </View>
+      {[{name:'Достижения и прогресс',desc:'Твои награды и уровень',icon:'trophy-outline' as const,go:()=>setTab('achievements')},{name:'Атмосфера для занятий',desc:'Звуки для спокойной учёбы',icon:'leaf-outline' as const,go:()=>setTab('atmosphere')},{name:'Дата экзамена',desc:'Планирование подготовки',icon:'calendar-outline' as const,go:()=>setTab('exam')}].map(item=><MotionTouchable key={item.name} onPress={item.go} style={{minHeight:65,paddingHorizontal:13,borderRadius:18,backgroundColor:c.card,borderWidth:1,borderColor:c.line,flexDirection:'row',alignItems:'center',gap:11,marginBottom:8}}>
+        <View style={{width:39,height:39,borderRadius:15,backgroundColor:c.soft,alignItems:'center',justifyContent:'center'}}>
+          <Ionicons name={item.icon} size={18} color={c.accent}/>
+        </View>
+        <View style={{flex:1}}>
+          <Text style={text({fontSize:11,fontWeight:'900'})}>{item.name}</Text>
+          <Text style={muted({fontSize:9,marginTop:3})}>{item.desc}</Text>
+        </View>
+        <Ionicons name="chevron-forward" size={16} color={c.muted}/>
       </MotionTouchable>)}
     </View>
   </>;
-
   const atmosphere=()=>{
     const sounds=[{id:'rain',name:'Дождь',icon:'rainy-outline',desc:'Мягкий ритм капель'},{id:'forest',name:'Лес',icon:'leaf-outline',desc:'Тихая природная атмосфера'},{id:'ocean',name:'Океан',icon:'water-outline',desc:'Ровный шум волн'},{id:'focus',name:'Белый шум',icon:'radio-outline',desc:'Нейтральный фон'}] as const;
     const selected=sounds.find(item=>item.id===atmosphereChoice)||sounds[0];

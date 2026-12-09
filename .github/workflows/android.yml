@@ -19,12 +19,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
-      # Берём ветку main, а не SHA события: это обходит проблему недоступного event SHA.
-      - name: Checkout source
-        uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 1
+      # Репозиторий создан с SHA-256 object format, который checkout/git runner не поддерживает.
+      # Архив GitHub позволяет получить исходники без git fetch.
+      - name: Download source archive
+        run: |
+          curl -fL --retry 3 --retry-delay 2 \
+            https://github.com/badalovnazim22-glitch/study-with-love-1/archive/refs/heads/main.tar.gz \
+            -o source.tar.gz
+          tar -xzf source.tar.gz --strip-components=1
+          rm source.tar.gz
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -46,7 +49,6 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      # Кэш Gradle сохраняет скачанные зависимости и результаты задач между запусками.
       - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@v4
 

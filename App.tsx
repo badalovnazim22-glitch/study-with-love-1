@@ -823,44 +823,48 @@ export default function App() {
     </View>
   </>;
   const atmosphere=()=>{
-    const sounds=[{id:'rain',name:'Дождь',icon:'rainy-outline',desc:'Мягкий ритм капель'},{id:'forest',name:'Лес',icon:'leaf-outline',desc:'Тихая природная атмосфера'},{id:'ocean',name:'Океан',icon:'water-outline',desc:'Ровный шум волн'},{id:'focus',name:'Белый шум',icon:'radio-outline',desc:'Нейтральный фон'}] as const;
+    const sounds=[{id:'rain',name:'Дождь',icon:'rainy-outline',desc:'Мягкий ритм капель',tone:'#DCE8F2'},{id:'forest',name:'Лес',icon:'leaf-outline',desc:'Тихая природная атмосфера',tone:'#DFEDE3'},{id:'ocean',name:'Океан',icon:'water-outline',desc:'Ровный шум волн',tone:'#DFE9F3'},{id:'focus',name:'Белый шум',icon:'radio-outline',desc:'Нейтральный фон',tone:'#E9E4F4'}] as const;
     const selected=sounds.find(item=>item.id===atmosphereChoice)||sounds[0];
     return <>
-      {title('Атмосфера','Создай спокойное пространство для занятий.')}
-      <View style={{backgroundColor:c.soft,borderRadius:18,padding:20,marginBottom:22,overflow:'hidden'}}>
-        <Text style={muted({fontSize:9,fontWeight:'900',letterSpacing:1.7})}>ТВОЁ ПРОСТРАНСТВО</Text>
-        <View style={{flexDirection:'row',alignItems:'center',marginTop:22,marginBottom:20}}>
-          <View style={{width:88,height:88,borderRadius:44,backgroundColor:c.card,alignItems:'center',justifyContent:'center'}}>
-            <Ionicons name={selected.icon} size={38} color={c.accent}/>
+      {title('Атмосфера','Небольшая пауза, чтобы настроиться на учёбу.')}
+      <LinearGradient colors={theme==='dark'?['#39334E','#252238']:['#6E65B9','#47417F']} start={{x:0,y:0}} end={{x:1,y:1}} style={{padding:20,borderRadius:27,marginBottom:21,overflow:'hidden'}}>
+        <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.8,color:'#E9E3FF'}}>ТВОЁ НАСТРОЕНИЕ</Text>
+        <View style={{flexDirection:'row',alignItems:'center',marginTop:20,gap:15}}>
+          <View style={{width:76,height:76,borderRadius:27,backgroundColor:'rgba(255,255,255,.15)',alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:'rgba(255,255,255,.2)'}}>
+            <Ionicons name={selected.icon} size={34} color="#FFFFFF"/>
           </View>
-          <View style={{flex:1,marginLeft:17}}>
-            <Text style={text({fontSize:23,fontWeight:'900',letterSpacing:-.7})}>{selected.name}</Text>
-            <Text style={muted({fontSize:11,marginTop:5,lineHeight:17})}>{selected.desc}</Text>
+          <View style={{flex:1}}>
+            <Text style={{fontSize:25,fontWeight:'900',letterSpacing:-.8,color:'#FFFFFF'}}>{selected.name}</Text>
+            <Text style={{fontSize:10,lineHeight:16,color:'#E9E3FF',marginTop:5}}>{selected.desc}</Text>
+            <View style={{alignSelf:'flex-start',marginTop:10,paddingHorizontal:10,paddingVertical:5,borderRadius:13,backgroundColor:'rgba(255,255,255,.16)'}}>
+              <Text style={{fontSize:8,fontWeight:'900',letterSpacing:.8,color:'#FFFFFF'}}>ВЫБРАНО</Text>
+            </View>
           </View>
         </View>
-        <View style={{height:1,backgroundColor:c.line,marginBottom:13}}/>
-        <Text style={muted({fontSize:9,fontWeight:'800',letterSpacing:1})}>ВЫБРАННЫЙ РЕЖИМ</Text>
-        <Text style={text({fontSize:12,fontWeight:'800',marginTop:5})}>{selected.name} · оформление активно</Text>
+        <View style={{height:1,backgroundColor:'rgba(255,255,255,.2)',marginTop:19,marginBottom:13}}/>
+        <Text style={{fontSize:10,lineHeight:16,color:'#F0ECFF'}}>Выбранный режим меняет оформление этой страницы. Аудиодорожки пока не подключены.</Text>
+      </LinearGradient>
+      <View style={{marginBottom:12}}>
+        <Text style={text({fontSize:19,fontWeight:'900',letterSpacing:-.6})}>Выбери атмосферу</Text>
+        <Text style={muted({fontSize:10,marginTop:4})}>Четыре спокойных визуальных режима</Text>
       </View>
-      <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:12}}>
-        <Text style={text({fontSize:16,fontWeight:'900'})}>Выбери атмосферу</Text>
-        {label('4 РЕЖИМА')}
-      </View>
-      <View style={{flexDirection:'row',flexWrap:'wrap',gap:10,marginBottom:16}}>
-        {sounds.map((item,index)=><MotionTouchable key={item.id} onPress={()=>setAtmosphereChoice(item.id)} style={{width:'48%',minHeight:126,backgroundColor:c.card,borderWidth:1,borderColor:atmosphereChoice===item.id?c.accent:c.line,borderRadius:16,padding:13,justifyContent:'space-between'}}>
+      <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',rowGap:10,marginBottom:18}}>
+        {sounds.map(item=><MotionTouchable key={item.id} onPress={()=>setAtmosphereChoice(item.id)} style={{width:'48.5%',minHeight:130,padding:14,borderRadius:22,backgroundColor:c.card,borderWidth:1.5,borderColor:atmosphereChoice===item.id?c.accent:c.line,justifyContent:'space-between'}}>
           <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
-            <Ionicons name={item.icon} size={23} color={atmosphereChoice===item.id?c.accent:c.muted}/>
-            {atmosphereChoice===item.id&&<Ionicons name="checkmark-circle" size={17} color={c.accent}/>}
+            <View style={{width:43,height:43,borderRadius:16,backgroundColor:theme==='dark'?c.soft:item.tone,alignItems:'center',justifyContent:'center'}}>
+              <Ionicons name={item.icon} size={21} color={c.accent}/>
+            </View>
+            {atmosphereChoice===item.id&&<Ionicons name="checkmark-circle" size={18} color={c.accent}/>}
           </View>
-          <View>
+          <View style={{marginTop:14}}>
             <Text style={text({fontSize:13,fontWeight:'900'})}>{item.name}</Text>
-            <Text style={muted({fontSize:9,marginTop:4,lineHeight:14})}>{item.desc}</Text>
+            <Text style={muted({fontSize:9,lineHeight:14,marginTop:4})}>{item.desc}</Text>
           </View>
         </MotionTouchable>)}
       </View>
-      <View style={{padding:14,backgroundColor:c.card,borderRadius:16,flexDirection:'row',gap:10,alignItems:'flex-start'}}>
-        <Ionicons name="information-circle-outline" size={18} color={c.accent}/>
-        <Text style={muted({fontSize:10,flex:1,lineHeight:16})}>Сейчас переключается визуальный режим. Звуковые дорожки пока не подключены — не буду показывать выбор как работающий аудиоплеер.</Text>
+      <View style={{padding:15,borderRadius:21,backgroundColor:c.soft,flexDirection:'row',alignItems:'flex-start',gap:11}}>
+        <Ionicons name="information-circle-outline" size={19} color={c.accent}/>
+        <Text style={muted({fontSize:10,flex:1,lineHeight:16})}>Это визуальные режимы оформления. Не отображаю фиктивный плеер и не обещаю воспроизведение звука, пока аудиофайлы не подключены.</Text>
       </View>
     </>;
   };

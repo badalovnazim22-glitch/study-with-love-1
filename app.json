@@ -2,16 +2,24 @@
   "expo": {
     "name": "Study with Love",
     "slug": "study-with-love",
-    "version": "1.0.27",
+    "version": "1.0.28",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "splash": { "backgroundColor": "#F8F7FC" },
-    "assetBundlePatterns": ["**/*"],
+    "splash": {
+      "backgroundColor": "#F8F7FC"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "android": {
       "package": "com.studywithlove.newapp",
-      "versionCode": 28,
-      "adaptiveIcon": { "backgroundColor": "#F0ECFF" },
-      "permissions": ["REQUEST_INSTALL_PACKAGES"]
+      "versionCode": 29,
+      "adaptiveIcon": {
+        "backgroundColor": "#F0ECFF"
+      },
+      "permissions": [
+        "REQUEST_INSTALL_PACKAGES"
+      ]
     }
   }
 }

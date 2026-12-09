@@ -434,7 +434,7 @@ export default function App() {
             const isCorrect=i===currentQuestion.correct,selected=answer===i;
             const bg=answer===null?'transparent':isCorrect?'#E4F5EC':selected?'#FBEAEC':'transparent';
             const border=answer===null?c.line:isCorrect?'#9ED5B5':selected?'#E6B3BC':c.line;
-            return <MotionTouchable key={option} disabled={answer!==null} onPress={()=>{setAnswer(i);setQuizAnswered(v=>v+1);if(isCorrect){setQuizScore(v=>v+10);setQuizCorrect(v=>v+1);setQuizStreak(v=>{const next=v+1;setQuizBestStreak(best=>Math.max(best,next));return next;});setXp(v=>v+10)}else{setQuizStreak(0)}}} style={{minHeight:54,borderWidth:1,borderColor:border,backgroundColor:bg,paddingHorizontal:12,marginBottom:8,flexDirection:'row',alignItems:'center',gap:11}}>
+            return <MotionTouchable key={option} disabled={answer!==null} onPress={()=>{setAnswer(i);setQuizAnswered(v=>v+1);if(isCorrect){setQuizScore(v=>v+10);setQuizCorrect(v=>v+1);setQuizBestStreak(best=>Math.max(best,quizStreak+1));setQuizStreak(v=>v+1);setXp(v=>v+10)}else{setQuizStreak(0)}}} style={{minHeight:54,borderWidth:1,borderColor:border,backgroundColor:bg,paddingHorizontal:12,marginBottom:8,flexDirection:'row',alignItems:'center',gap:11}}>
               <View style={{width:28,height:28,borderRadius:14,backgroundColor:answer!==null&&isCorrect?'rgba(255,255,255,.8)':c.soft,alignItems:'center',justifyContent:'center'}}><Text style={{fontSize:10,fontWeight:'900',color:c.ink}}>{String.fromCharCode(65+i)}</Text></View>
               <Text style={{fontSize:12,fontWeight:'700',color:c.ink,flex:1}}>{option}</Text>
               {answer!==null&&isCorrect&&<Ionicons name="checkmark-circle" size={19} color="#39956A"/>}

@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: android-apk-main
+  group: android-apk-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:

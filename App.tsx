@@ -14,7 +14,7 @@ type Tab = 'home' | 'lessons' | 'quiz' | 'diary' | 'timer' | 'settings' | 'achie
 type ThemeName = 'lavender' | 'dark' | 'gold' | 'rose';
 const palettes = {
   lavender: { bg:'#F6F3FC', card:'#FFFFFF', ink:'#252033', muted:'#817A91', accent:'#7964B5', soft:'#EEE8FA', line:'#E3DCEF' },
-  dark: { bg:'#171B19', card:'#222925', ink:'#F3F4EF', muted:'#A6B0A7', accent:'#B7C9A8', soft:'#303C33', line:'#3A463D' },
+  dark: { bg:'#191720', card:'#25222D', ink:'#F4F0FA', muted:'#B3AABD', accent:'#B7A6E8', soft:'#332C46', line:'#49415D' },
   gold: { bg:'#F4F0E7', card:'#FFFEFA', ink:'#29251E', muted:'#827969', accent:'#94703B', soft:'#ECE4D3', line:'#E0D8C8' },
   rose: { bg:'#F7F1EF', card:'#FFFCFA', ink:'#302522', muted:'#917F79', accent:'#A66E67', soft:'#F0E2DE', line:'#E8DAD5' }
 };
@@ -586,7 +586,7 @@ export default function App() {
     </View>
     <View style={{marginBottom:25}}>
       <Text style={muted({fontSize:9,fontWeight:'900',letterSpacing:2,marginBottom:4})}>ПОВЕДЕНИЕ</Text>
-      {[{name:'Уведомления',desc:'Напоминания о занятиях',icon:'notifications-outline' as const,value:notifications,toggle:()=>setNotifications(v=>!v)},{name:'Звуковые эффекты',desc:'Звуковое сопровождение',icon:'volume-high-outline' as const,value:sound,toggle:()=>setSound(v=>!v)}].map(item=><MotionTouchable key={item.name} onPress={item.toggle} style={{minHeight:65,borderBottomWidth:1,borderColor:c.line,flexDirection:'row',alignItems:'center',gap:12}}>
+      {[{name:'Уведомления',desc:'Напоминания о занятиях',icon:'notifications-outline' as const,value:notifications,toggle:()=>setNotifications(v=>!v)}].map(item=><MotionTouchable key={item.name} onPress={item.toggle} style={{minHeight:65,borderBottomWidth:1,borderColor:c.line,flexDirection:'row',alignItems:'center',gap:12}}>
         <Ionicons name={item.icon} size={19} color={c.accent}/>
         <View style={{flex:1}}>
           <Text style={text({fontSize:12,fontWeight:'800'})}>{item.name}</Text>

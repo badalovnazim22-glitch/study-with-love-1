@@ -303,8 +303,8 @@ export default function App() {
         <View style={{width:48,borderRadius:20,backgroundColor:c.soft,alignItems:'center',justifyContent:'center'}}><Ionicons name="add" size={21} color={c.accent}/></View>
       </ScrollView>
       <View style={{flexDirection:'row',alignItems:'center',gap:8,borderBottomWidth:1,borderColor:c.line,marginBottom:18}}>
-        <TextInput value={subjectDraft} onChangeText={setSubjectDraft} placeholder="Добавить свой предмет..." placeholderTextColor={c.muted} onSubmitEditing={()=>{const name=subjectDraft.trim();if(name){const id=String(Date.now());setSubjects(items=>[...items,{id,name,topics:[]}]);setSelectedSubject(id);setSubjectDraft('');}}} style={{flex:1,paddingVertical:11,color:c.ink,fontSize:11}}/>
-        <MotionTouchable disabled={!subjectDraft.trim()} onPress={()=>{const name=subjectDraft.trim();if(name){const id=String(Date.now());setSubjects(items=>[...items,{id,name,topics:[]}]);setSelectedSubject(id);setSubjectDraft('');}}} style={{width:34,height:34,borderRadius:17,backgroundColor:c.accent,alignItems:'center',justifyContent:'center',opacity:subjectDraft.trim()?1:.4}}><Ionicons name="add" size={18} color="#FFFFFF"/></MotionTouchable>
+        <TextInput value={subjectDraft} onChangeText={setSubjectDraft} placeholder="Добавить свой предмет..." placeholderTextColor={c.muted} onSubmitEditing={addSubject} style={{flex:1,paddingVertical:11,color:c.ink,fontSize:11}}/>
+        <MotionTouchable disabled={!subjectDraft.trim()} onPress={addSubject} style={{width:34,height:34,borderRadius:17,backgroundColor:c.accent,alignItems:'center',justifyContent:'center',opacity:subjectDraft.trim()?1:.4}}><Ionicons name="add" size={18} color="#FFFFFF"/></MotionTouchable>
       </View>
       {active&&<>
         <View style={{paddingVertical:17,borderTopWidth:1,borderBottomWidth:1,borderColor:c.line,marginBottom:19}}>

@@ -266,7 +266,7 @@ export default function App() {
           <Text style={{fontSize:11,fontWeight:'900',color:c.muted,width:22}}>{String(i+1).padStart(2,'0')}</Text>
           <View style={{width:38,height:38,borderRadius:19,backgroundColor:c.soft,alignItems:'center',justifyContent:'center'}}><Ionicons name={item.icon} size={18} color={c.accent}/></View>
           <View style={{flex:1}}><Text style={text({fontSize:13,fontWeight:'800'})}>{item.label}</Text><Text style={muted({fontSize:10,marginTop:4})}>{item.sub}</Text></View>
-          <Ionicons name="arrow-up-forward-outline" size={17} color={c.accent}/>
+          <Ionicons name="arrow-forward-outline" size={17} color={c.accent}/>
         </MotionTouchable>)}
       </View>
       <MotionTouchable onPress={()=>setTab('atmosphere')} style={{paddingVertical:15,flexDirection:'row',alignItems:'center',borderTopWidth:1,borderBottomWidth:1,borderColor:c.line,gap:12}}>
@@ -399,7 +399,7 @@ export default function App() {
         {[{v:String(notes.length),t:'ЗАПИСЕЙ'},{v:String(totalWords),t:'СЛОВ'},{v:String(notes.length?Math.max(...notes.map(n=>n.text.length)):0),t:'МАКС. ДЛИНА'}].map((x,i)=><View key={x.t} style={{flex:1,borderLeftWidth:i?1:0,borderColor:c.line,paddingLeft:i?12:0}}><Text style={{fontSize:23,fontWeight:'900',color:c.ink}}>{x.v}</Text><Text style={{fontSize:8,fontWeight:'900',letterSpacing:.9,color:c.muted,marginTop:4}}>{x.t}</Text></View>)}
       </View>
       <Text style={{fontSize:10,fontWeight:'900',letterSpacing:1.4,color:c.muted,marginBottom:10}}>МОЖЕШЬ НАЧАТЬ С ЭТОГО</Text>
-      <View style={{marginBottom:24}}>{prompts.map((prompt,i)=><MotionTouchable key={prompt} onPress={()=>setNoteDraft(v=>v.trim()?v+'\n\n'+prompt+'\n':prompt+'\n')} style={{minHeight:43,flexDirection:'row',alignItems:'center',borderBottomWidth:1,borderColor:c.line,gap:10}}><Text style={{fontSize:10,fontWeight:'900',color:c.accent}}>0{i+1}</Text><Text style={{fontSize:12,fontWeight:'700',color:c.ink,flex:1}}>{prompt}</Text><Ionicons name="arrow-up-forward-outline" size={15} color={c.muted}/></MotionTouchable>)}</View>
+      <View style={{marginBottom:24}}>{prompts.map((prompt,i)=><MotionTouchable key={prompt} onPress={()=>setNoteDraft(v=>v.trim()?v+'\n\n'+prompt+'\n':prompt+'\n')} style={{minHeight:43,flexDirection:'row',alignItems:'center',borderBottomWidth:1,borderColor:c.line,gap:10}}><Text style={{fontSize:10,fontWeight:'900',color:c.accent}}>0{i+1}</Text><Text style={{fontSize:12,fontWeight:'700',color:c.ink,flex:1}}>{prompt}</Text><Ionicons name="arrow-forward-outline" size={15} color={c.muted}/></MotionTouchable>)}</View>
       <Text style={{fontSize:18,fontWeight:'900',color:c.ink,marginBottom:5}}>Новая запись</Text>
       <Text style={muted({fontSize:10,marginBottom:9})}>Пиши свободно — можно вернуться к этому позже.</Text>
       <TextInput value={noteDraft} onChangeText={setNoteDraft} multiline maxLength={1200} placeholder="О чём ты думаешь сейчас?" placeholderTextColor={c.muted} textAlignVertical="top" style={{minHeight:145,padding:14,borderRadius:18,backgroundColor:c.card,borderWidth:1,borderColor:c.line,color:c.ink,fontSize:13,lineHeight:21}}/>

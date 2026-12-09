@@ -5,12 +5,18 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "splash": { "backgroundColor": "#F8F7FC" },
-    "assetBundlePatterns": ["**/*"],
+    "splash": {
+      "backgroundColor": "#F8F7FC"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "android": {
-      "package": "com.studywithlove.app",
+      "package": "com.studywithlove.newapp",
       "versionCode": 1,
-      "adaptiveIcon": { "backgroundColor": "#F0ECFF" }
+      "adaptiveIcon": {
+        "backgroundColor": "#F0ECFF"
+      }
     }
   }
 }

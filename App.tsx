@@ -233,49 +233,46 @@ export default function App() {
     const now=new Date();
     const today=now.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
     const week=Array.from({length:7},(_,i)=>{const d=new Date(now);const monday=(now.getDay()+6)%7;d.setDate(now.getDate()-monday+i);return {day:d.toLocaleDateString('ru-RU',{weekday:'short'}).replace('.',''),date:d.getDate(),active:d.toDateString()===now.toDateString()};});
-    const next=done>=5?{title:'План на сегодня закрыт',sub:'Можно спокойно завершить день или повторить пройденное.',icon:'checkmark-done-circle-outline' as const,tab:'achievements' as Tab,action:'Посмотреть результаты'}:done===0?{title:'Начни с одного шага',sub:'Выбери тему и удели ей немного времени.',icon:'book-outline' as const,tab:'lessons' as Tab,action:'Открыть учебный план'}:done<3?{title:'Продолжай в своём темпе',sub:'Следующий небольшой шаг уже приблизит тебя к цели.',icon:'sparkles-outline' as const,tab:'quiz' as Tab,action:'Проверить знания'}:{title:'Закрепи сегодняшний результат',sub:'Запиши важную мысль или проведи короткую фокус-сессию.',icon:'timer-outline' as const,tab:'timer' as Tab,action:'Начать фокус-сессию'};
+    const next=done>=5?{title:'Сегодняшний план завершён',sub:'Ты уже сделал достаточно. Можно закрепить результат или отдохнуть.',icon:'checkmark-done-circle-outline' as const,tab:'achievements' as Tab,action:'Мои достижения'}:done===0?{title:'Начни с одного шага',sub:'Выбери тему и спокойно погрузись в неё.',icon:'book-outline' as const,tab:'lessons' as Tab,action:'Открыть учебный план'}:done<3?{title:'Продолжай в своём темпе',sub:'Каждый завершённый шаг приближает тебя к цели.',icon:'sparkles-outline' as const,tab:'quiz' as Tab,action:'Перейти к викторине'}:{title:'Закрепи то, что узнал',sub:'Запиши важную мысль или устрой короткую фокус-сессию.',icon:'timer-outline' as const,tab:'timer' as Tab,action:'Начать фокус'};
     const stats=[{value:String(xp),label:'ОПЫТ',icon:'flash-outline' as const},{value:String(notes.length),label:'ЗАПИСИ',icon:'journal-outline' as const},{value:String(focusSessions),label:'ФОКУС',icon:'timer-outline' as const}];
     return <>
-      <View style={{paddingTop:9,flexDirection:'row',justifyContent:'space-between',alignItems:'center',marginBottom:29}}>
-        <View><Text style={{fontSize:9,fontWeight:'900',letterSpacing:2.1,color:c.accent}}>STUDY WITH LOVE</Text><Text style={muted({fontSize:11,marginTop:5,textTransform:'capitalize'})}>{today}</Text></View>
-        <MotionTouchable onPress={()=>setTab('settings')} style={{width:43,height:43,borderRadius:22,borderWidth:1,borderColor:c.line,alignItems:'center',justifyContent:'center'}}><Ionicons name="options-outline" size={19} color={c.ink}/></MotionTouchable>
+      <View style={{paddingTop:8,flexDirection:'row',justifyContent:'space-between',alignItems:'center',marginBottom:25}}>
+        <View><Text style={{fontSize:9,fontWeight:'900',letterSpacing:2.1,color:c.accent}}>STUDY WITH LOVE</Text><Text style={muted({fontSize:10,marginTop:5,textTransform:'capitalize'})}>{today}</Text></View>
+        <MotionTouchable onPress={()=>setTab('settings')} style={{width:42,height:42,borderRadius:16,backgroundColor:c.card,borderWidth:1,borderColor:c.line,alignItems:'center',justifyContent:'center'}}><Ionicons name="settings-outline" size={18} color={c.ink}/></MotionTouchable>
       </View>
-      <View style={{marginBottom:26}}>
-        <Text style={{fontSize:11,fontWeight:'900',letterSpacing:2,color:c.accent}}>ТВОЙ ЛИЧНЫЙ ПРОГРЕСС</Text>
-        <Text style={{fontSize:43,lineHeight:46,fontWeight:'900',letterSpacing:-2.6,color:c.ink,marginTop:12}}>Сегодня —{ '\n' }хороший день{ '\n' }для нового.</Text>
+      <View style={{marginBottom:20}}>
+        <Text style={{fontSize:10,fontWeight:'900',letterSpacing:1.6,color:c.muted}}>ТВОЁ ПРОСТРАНСТВО ДЛЯ РОСТА</Text>
+        <Text style={{fontSize:35,lineHeight:40,fontWeight:'900',letterSpacing:-1.8,color:c.ink,marginTop:9}}>Учись в своём{'\n'}ритме.</Text>
+        <Text style={muted({fontSize:11,lineHeight:17,marginTop:8})}>Небольшие шаги сегодня — уверенность завтра.</Text>
       </View>
-      <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',marginBottom:10}}>
-        <Text style={{fontSize:10,fontWeight:'900',letterSpacing:1.4,color:c.muted}}>ЭТА НЕДЕЛЯ</Text><Text style={{fontSize:10,fontWeight:'900',color:c.accent}}>УРОВЕНЬ {Math.floor(xp/100)+1}</Text>
-      </View>
-      <View style={{flexDirection:'row',justifyContent:'space-between',paddingVertical:14,borderTopWidth:1,borderBottomWidth:1,borderColor:c.line,marginBottom:27}}>
-        {week.map((d,i)=><View key={i} style={{alignItems:'center',flex:1,gap:7}}><Text style={{fontSize:9,fontWeight:'800',textTransform:'uppercase',color:d.active?c.accent:c.muted}}>{d.day}</Text><View style={{width:34,height:34,borderRadius:17,backgroundColor:d.active?c.accent:'transparent',borderWidth:d.active?0:1,borderColor:c.line,alignItems:'center',justifyContent:'center'}}><Text style={{fontSize:11,fontWeight:'900',color:d.active?'#FFFFFF':c.ink}}>{d.date}</Text></View><View style={{width:4,height:4,borderRadius:2,backgroundColor:d.active?c.accent:'transparent'}}/></View>)}
-      </View>
-      <View style={{paddingVertical:20,borderTopWidth:1,borderBottomWidth:1,borderColor:c.line,marginBottom:26}}>
-        <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'flex-end'}}>
-          <View><Text style={{fontSize:10,fontWeight:'900',letterSpacing:1.4,color:c.muted}}>ПЛАН НА СЕГОДНЯ</Text><Text style={{fontSize:58,lineHeight:65,fontWeight:'900',letterSpacing:-3,color:c.ink,marginTop:3}}>{done}<Text style={{fontSize:23,color:c.muted}}> / 5</Text></Text></View>
-          <View style={{alignItems:'flex-end',paddingBottom:7}}><Text style={{fontSize:25,fontWeight:'900',color:c.accent}}>{Math.round(done/5*100)}%</Text><Text style={muted({fontSize:9,marginTop:3})}>выполнено</Text></View>
+      <LinearGradient colors={theme==='dark'?['#39334E','#29243A']:['#8874C5','#65518F']} start={{x:0,y:0}} end={{x:1,y:1}} style={{padding:18,borderRadius:27,marginBottom:20,overflow:'hidden'}}>
+        <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
+          <View style={{paddingHorizontal:10,paddingVertical:7,borderRadius:13,backgroundColor:'rgba(255,255,255,.15)'}}><Text style={{fontSize:8,fontWeight:'900',letterSpacing:1.2,color:'#FFFFFF'}}>ТВОЙ ДЕНЬ</Text></View>
+          <Ionicons name="sparkles-outline" size={20} color="#F2EDFF"/>
         </View>
-        <View style={{height:7,borderRadius:5,backgroundColor:c.line,overflow:'hidden',marginTop:13}}><View style={{height:7,width:(Math.min(100,done/5*100)+'%') as `${number}%`,backgroundColor:c.accent,borderRadius:5}}/></View>
-        <Text style={muted({fontSize:10,marginTop:9})}>{done===5?'Отлично. Сегодняшняя цель достигнута.':done===0?'Пять небольших шагов — без спешки.':`Осталось выполнить ещё ${5-done} ${5-done===1?'шаг':'шага'}.`}</Text>
-      </View>
-      <View style={{marginBottom:27}}>
-        <Text style={{fontSize:10,fontWeight:'900',letterSpacing:1.5,color:c.muted,marginBottom:12}}>ТВОЯ СТАТИСТИКА</Text>
-        <View style={{flexDirection:'row',gap:0}}>
-          {stats.map((item,i)=><View key={item.label} style={{flex:1,paddingLeft:i?12:0,borderLeftWidth:i?1:0,borderColor:c.line}}>
-            <Ionicons name={item.icon} size={16} color={c.accent}/><Text style={{fontSize:25,fontWeight:'900',letterSpacing:-1,color:c.ink,marginTop:8}}>{item.value}</Text><Text style={{fontSize:8,fontWeight:'900',letterSpacing:1,color:c.muted,marginTop:4}}>{item.label}</Text>
-          </View>)}
+        <View style={{flexDirection:'row',alignItems:'flex-end',justifyContent:'space-between',marginTop:20}}>
+          <View><Text style={{fontSize:9,fontWeight:'800',letterSpacing:1.2,color:'#E9E2FA'}}>ВЫПОЛНЕНО</Text><Text style={{fontSize:52,lineHeight:58,fontWeight:'900',letterSpacing:-2.5,color:'#FFFFFF',marginTop:3}}>{done}<Text style={{fontSize:22,color:'#E9E2FA'}}> / 5</Text></Text></View>
+          <View style={{width:66,height:66,borderRadius:23,backgroundColor:'rgba(255,255,255,.15)',alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:'rgba(255,255,255,.2)'}}><Text style={{fontSize:19,fontWeight:'900',color:'#FFFFFF'}}>{Math.round(Math.min(5,done)/5*100)}%</Text><Text style={{fontSize:7,fontWeight:'900',letterSpacing:.7,color:'#E9E2FA',marginTop:2}}>ПЛАНА</Text></View>
         </View>
+        <View style={{height:7,borderRadius:8,backgroundColor:'rgba(255,255,255,.2)',overflow:'hidden',marginTop:16}}><View style={{height:7,width:(Math.min(100,done/5*100)+'%') as any,backgroundColor:'#FFFFFF',borderRadius:8}}/></View>
+        <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',marginTop:10}}><Text style={{fontSize:9,fontWeight:'700',color:'#E9E2FA'}}>{done>=5?'Ты справился с планом!':'Осталось '+(5-done)+' небольших шагов'}</Text><Text style={{fontSize:9,fontWeight:'900',color:'#FFFFFF'}}>УРОВЕНЬ {Math.floor(xp/100)+1}</Text></View>
+      </LinearGradient>
+      <View style={{marginBottom:20}}>
+        <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:11}}><Text style={{fontSize:16,fontWeight:'900',letterSpacing:-.4,color:c.ink}}>Неделя</Text><Text style={{fontSize:8,fontWeight:'900',letterSpacing:1,color:c.muted}}>ТВОЙ КАЛЕНДАРЬ</Text></View>
+        <View style={{flexDirection:'row',gap:6}}>{week.map((d,i)=><View key={i} style={{flex:1,minHeight:72,borderRadius:17,backgroundColor:d.active?c.soft:c.card,borderWidth:1,borderColor:d.active?c.accent:c.line,alignItems:'center',justifyContent:'center',gap:8}}><Text style={{fontSize:8,fontWeight:'800',textTransform:'uppercase',color:d.active?c.accent:c.muted}}>{d.day}</Text><Text style={{fontSize:13,fontWeight:'900',color:d.active?c.accent:c.ink}}>{d.date}</Text><View style={{width:5,height:5,borderRadius:3,backgroundColor:d.active?c.accent:'transparent'}}/></View>)}</View>
       </View>
-      <View style={{paddingVertical:18,borderTopWidth:1,borderBottomWidth:1,borderColor:c.line,marginBottom:23}}>
-        <Text style={{fontSize:10,fontWeight:'900',letterSpacing:1.5,color:c.accent}}>СЛЕДУЮЩИЙ ШАГ</Text>
-        <View style={{flexDirection:'row',alignItems:'center',gap:13,marginTop:13}}>
-          <View style={{width:46,height:46,borderRadius:23,backgroundColor:c.soft,alignItems:'center',justifyContent:'center'}}><Ionicons name={next.icon} size={21} color={c.accent}/></View>
-          <View style={{flex:1}}><Text style={{fontSize:16,fontWeight:'900',color:c.ink}}>{next.title}</Text><Text style={muted({fontSize:10,lineHeight:16,marginTop:5})}>{next.sub}</Text></View>
-        </View>
-        <MotionTouchable onPress={()=>setTab(next.tab)} style={{marginTop:17,minHeight:47,borderRadius:24,backgroundColor:c.accent,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:9}}><Text style={{fontSize:11,fontWeight:'900',color:'#FFFFFF'}}>{next.action}</Text><Ionicons name="arrow-forward" size={15} color="#FFFFFF"/></MotionTouchable>
+      <View style={{marginBottom:20}}>
+        <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:10}}><Text style={{fontSize:16,fontWeight:'900',letterSpacing:-.4,color:c.ink}}>Твоя статистика</Text><Text style={{fontSize:8,fontWeight:'900',letterSpacing:1,color:c.muted}}>НАКОПЛЕНО</Text></View>
+        <View style={{flexDirection:'row',gap:8}}>{stats.map(item=><View key={item.label} style={{flex:1,minHeight:91,borderRadius:19,backgroundColor:c.card,borderWidth:1,borderColor:c.line,padding:12,justifyContent:'space-between'}}><View style={{width:29,height:29,borderRadius:11,backgroundColor:c.soft,alignItems:'center',justifyContent:'center'}}><Ionicons name={item.icon} size={15} color={c.accent}/></View><View><Text style={{fontSize:21,fontWeight:'900',letterSpacing:-.8,color:c.ink}}>{item.value}</Text><Text style={{fontSize:7,fontWeight:'900',letterSpacing:1,color:c.muted,marginTop:3}}>{item.label}</Text></View></View>)}</View>
       </View>
-      <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',marginBottom:11}}><Text style={{fontSize:18,fontWeight:'900',color:c.ink}}>Твоё пространство</Text><Text style={muted({fontSize:9})}>БЫСТРЫЙ ПЕРЕХОД</Text></View>
-      {[{name:'Учебный план',detail:'Предметы и темы',icon:'library-outline' as const,tab:'lessons' as Tab},{name:'Личный дневник',detail:'Мысли и заметки',icon:'book-outline' as const,tab:'diary' as Tab},{name:'Атмосфера',detail:'Настройка пространства',icon:'leaf-outline' as const,tab:'atmosphere' as Tab}].map((item,i)=><MotionTouchable key={item.tab} onPress={()=>setTab(item.tab)} style={{minHeight:61,flexDirection:'row',alignItems:'center',borderBottomWidth:1,borderColor:c.line,gap:12}}><Text style={{fontSize:10,fontWeight:'900',color:c.muted,width:19}}>0{i+1}</Text><Ionicons name={item.icon} size={18} color={c.accent}/><View style={{flex:1}}><Text style={{fontSize:12,fontWeight:'900',color:c.ink}}>{item.name}</Text><Text style={muted({fontSize:9,marginTop:3})}>{item.detail}</Text></View><Ionicons name="chevron-forward" size={15} color={c.muted}/></MotionTouchable>)}
+      <View style={{borderRadius:24,backgroundColor:c.card,borderWidth:1,borderColor:c.line,padding:16,marginBottom:20}}>
+        <View style={{flexDirection:'row',alignItems:'center',gap:8,marginBottom:11}}><View style={{width:30,height:30,borderRadius:11,backgroundColor:c.soft,alignItems:'center',justifyContent:'center'}}><Ionicons name="compass-outline" size={16} color={c.accent}/></View><Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.2,color:c.accent}}>СЛЕДУЮЩИЙ ШАГ</Text></View>
+        <Text style={{fontSize:18,fontWeight:'900',letterSpacing:-.5,color:c.ink}}>{next.title}</Text>
+        <Text style={muted({fontSize:10,lineHeight:16,marginTop:6})}>{next.sub}</Text>
+        <MotionTouchable onPress={()=>setTab(next.tab)} style={{marginTop:15,minHeight:47,borderRadius:17,backgroundColor:c.accent,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:9}}><Text style={{fontSize:10,fontWeight:'900',color:'#FFFFFF'}}>{next.action}</Text><Ionicons name="arrow-forward" size={15} color="#FFFFFF"/></MotionTouchable>
+      </View>
+      <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:9}}><Text style={{fontSize:16,fontWeight:'900',letterSpacing:-.4,color:c.ink}}>Продолжить</Text><Text style={{fontSize:8,fontWeight:'900',letterSpacing:1,color:c.muted}}>БЫСТРЫЙ ДОСТУП</Text></View>
+      {[{name:'Учебный план',detail:'Предметы и темы',icon:'library-outline' as const,tab:'lessons' as Tab},{name:'Викторина',detail:'Проверь знания',icon:'help-circle-outline' as const,tab:'quiz' as Tab},{name:'Дневник',detail:'Мысли и заметки',icon:'book-outline' as const,tab:'diary' as Tab},{name:'Фокус-таймер',detail:'Время для задачи',icon:'timer-outline' as const,tab:'timer' as Tab}].map(item=><MotionTouchable key={item.tab} onPress={()=>setTab(item.tab)} style={{minHeight:62,flexDirection:'row',alignItems:'center',backgroundColor:c.card,borderWidth:1,borderColor:c.line,borderRadius:17,paddingHorizontal:13,marginBottom:7,gap:12}}><View style={{width:35,height:35,borderRadius:13,backgroundColor:c.soft,alignItems:'center',justifyContent:'center'}}><Ionicons name={item.icon} size={17} color={c.accent}/></View><View style={{flex:1}}><Text style={{fontSize:11,fontWeight:'900',color:c.ink}}>{item.name}</Text><Text style={muted({fontSize:9,marginTop:3})}>{item.detail}</Text></View><Ionicons name="chevron-forward" size={15} color={c.muted}/></MotionTouchable>)}
     </>;
   };
 

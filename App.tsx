@@ -121,6 +121,7 @@ export default function App() {
   const [running,setRunning]=useState(false);
   const [noteDraft,setNoteDraft]=useState('');
   const [noteSearch,setNoteSearch]=useState('');
+  const [diaryFilter,setDiaryFilter]=useState<'Все'|'Короткие'|'Развёрнутые'>('Все');
   const [notes,setNotes]=useState<{id:string;text:string;date:string}[]>([]);
   const [subject,setSubject]=useState<'Математика'|'Английский'>('Математика');
   const [difficulty,setDifficulty]=useState('Лёгкий');
@@ -383,23 +384,89 @@ export default function App() {
   };
 
   const diary=()=>{
-    const visibleNotes=notes.filter(n=>n.text.toLowerCase().includes(noteSearch.trim().toLowerCase()));
-    const wordCount=noteDraft.trim()?noteDraft.trim().split(/\\s+/).length:0;
+    const searched=notes.filter(n=>n.text.toLowerCase().includes(noteSearch.trim().toLowerCase()));
+    const visibleNotes=searched.filter(n=>diaryFilter==='Все'||(diaryFilter==='Короткие'?n.text.trim().length<180:n.text.trim().length>=180));
+    const totalWords=notes.reduce((sum,n)=>sum+n.text.trim().split(/\\s+/).filter(Boolean).length,0);
+    const wordCount=noteDraft.trim()?noteDraft.trim().split(/\\s+/).filter(Boolean).length:0;
+    const prompts=['Что сегодня получилось?','Какая мысль не выходит из головы?','Что хочу сделать завтра?'];
     const removeNote=(id:string)=>Alert.alert('Удалить запись?','Эта запись будет удалена из дневника.',[{text:'Отмена',style:'cancel'},{text:'Удалить',style:'destructive',onPress:()=>setNotes(items=>items.filter(x=>x.id!==id))}]);
-    return <>{title('Дневник','Твои мысли, планы и маленькие победы — в одном месте.')}
-      <View style={[styles.diaryHeader,{backgroundColor:c.card,borderWidth:1,borderColor:c.line,borderRadius:10}]}>
-        <View style={{flex:1}}><Text style={muted({fontSize:9,fontWeight:'900',letterSpacing:1.1})}>ЛИЧНОЕ ПРОСТРАНСТВО</Text><Text style={text({fontSize:24,fontWeight:'900',marginTop:5})}>{notes.length} {notes.length===1?'запись':'записей'}</Text><Text style={muted({fontSize:10,marginTop:3})}>Сохраняй важное для себя</Text></View>
-        <View style={styles.diaryHeaderIcon}><Ionicons name="book" size={27} color={c.accent}/><Ionicons name="sparkles" size={13} color={c.accent} style={{position:'absolute',right:1,top:0}}/></View>
+    const filters:('Все'|'Короткие'|'Развёрнутые')[]=['Все','Короткие','Развёрнутые'];
+    return <>
+      {title('Дневник','Личное пространство для идей, наблюдений и небольших побед.')}
+      <View style={{backgroundColor:c.ink,padding:20,borderRadius:12,marginBottom:16,overflow:'hidden'}}>
+        <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
+          <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.8,color:'#C7B9FF'}}>ТВОЁ ПРОСТРАНСТВО</Text>
+          <Ionicons name="journal-outline" size={23} color="#C7B9FF"/>
+        </View>
+        <Text style={{fontSize:25,fontWeight:'900',letterSpacing:-.8,lineHeight:30,color:'#FFFFFF',marginTop:17}}>Мысли обретают форму, когда ты их записываешь.</Text>
+        <View style={{flexDirection:'row',gap:22,marginTop:21}}>
+          <View><Text style={{fontSize:22,fontWeight:'900',color:'#FFFFFF'}}>{notes.length}</Text><Text style={{fontSize:9,fontWeight:'700',color:'rgba(255,255,255,.62)',marginTop:3}}>ЗАПИСЕЙ</Text></View>
+          <View><Text style={{fontSize:22,fontWeight:'900',color:'#FFFFFF'}}>{totalWords}</Text><Text style={{fontSize:9,fontWeight:'700',color:'rgba(255,255,255,.62)',marginTop:3}}>СЛОВ СОХРАНЕНО</Text></View>
+          <View><Text style={{fontSize:22,fontWeight:'900',color:'#FFFFFF'}}>{notes.length?Math.max(...notes.map(n=>n.text.length)):0}</Text><Text style={{fontSize:9,fontWeight:'700',color:'rgba(255,255,255,.62)',marginTop:3}}>СИМВОЛОВ В МАКС.</Text></View>
+        </View>
       </View>
-      <View style={[styles.diaryComposer,{backgroundColor:c.bg,borderColor:c.line,borderRadius:10}]}>
-        <View style={styles.rowBetween}><View><Text style={text({fontSize:15,fontWeight:'900'})}>Новая заметка</Text><Text style={muted({fontSize:10,marginTop:4})}>Что хочется сохранить сегодня?</Text></View><View style={[styles.tileIcon,{backgroundColor:c.soft}]}><Ionicons name="create-outline" size={20} color={c.accent}/></View></View>
-        <TextInput value={noteDraft} onChangeText={setNoteDraft} multiline maxLength={1200} placeholder="Начни писать здесь..." placeholderTextColor={c.muted} textAlignVertical="top" style={[styles.diaryInput,{backgroundColor:c.bg,color:c.ink,borderColor:c.line}]}/>
-        <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginTop:9}}><Text style={muted({fontSize:9})}>{wordCount} слов</Text><Text style={muted({fontSize:9,fontWeight:'700'})}>{noteDraft.length}/1200</Text></View>
-        <MotionTouchable disabled={!noteDraft.trim()} onPress={saveNote} style={[styles.diarySave,{backgroundColor:c.accent,opacity:noteDraft.trim()?1:.42}]}><Ionicons name="checkmark-circle-outline" size={18} color="#fff"/><Text style={{color:'#fff',fontSize:12,fontWeight:'800'}}>Сохранить запись</Text></MotionTouchable>
+      <View style={{marginBottom:17}}>
+        <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:10}}>
+          <Text style={text({fontSize:16,fontWeight:'900'})}>С чего начать?</Text>
+          {label('ИДЕИ ДЛЯ ЗАПИСИ')}
+        </View>
+        <View style={{gap:8}}>
+          {prompts.map((prompt,i)=><MotionTouchable key={prompt} onPress={()=>setNoteDraft(v=>v.trim()?v+'\\n\\n'+prompt+'\\n':prompt+'\\n')} style={{flexDirection:'row',alignItems:'center',padding:12,backgroundColor:c.card,borderWidth:1,borderColor:c.line,borderRadius:8,gap:11}}>
+            <View style={{width:29,height:29,alignItems:'center',justifyContent:'center',backgroundColor:c.soft,borderRadius:8}}><Ionicons name={i===0?'sunny-outline':i===1?'bulb-outline':'calendar-outline'} size={16} color={c.accent}/></View>
+            <Text style={[text({fontSize:11,fontWeight:'700'}),{flex:1}]}>{prompt}</Text>
+            <Ionicons name="arrow-forward" size={15} color={c.muted}/>
+          </MotionTouchable>)}
+        </View>
       </View>
-      <View style={[styles.diaryListHeading,{marginTop:23}]}><View><Text style={text({fontSize:17,fontWeight:'900'})}>Мои записи</Text><Text style={muted({fontSize:10,marginTop:3})}>{noteSearch.trim()?visibleNotes.length+' результатов':'Твоя история по порядку'}</Text></View><View style={[styles.diaryCount,{backgroundColor:c.soft}]}><Text style={text({fontSize:12,fontWeight:'900'})}>{visibleNotes.length}</Text></View></View>
-      <View style={[styles.searchBox,{backgroundColor:c.card,borderColor:c.line,borderRadius:17,height:48}]}><Ionicons name="search-outline" size={18} color={c.muted}/><TextInput value={noteSearch} onChangeText={setNoteSearch} placeholder="Найти запись..." placeholderTextColor={c.muted} style={{flex:1,color:c.ink,fontSize:12,paddingVertical:8}}/>{!!noteSearch&&<MotionTouchable onPress={()=>setNoteSearch('')}><Ionicons name="close-circle" size={17} color={c.muted}/></MotionTouchable>}</View>
-      {visibleNotes.length===0?<View style={[styles.diaryEmpty,{backgroundColor:c.card,borderColor:c.line}]}><View style={[styles.tileIcon,{width:55,height:55,borderRadius:19,backgroundColor:c.soft}]}><Ionicons name={notes.length?'search-outline':'book-outline'} size={25} color={c.accent}/></View><Text style={text({fontSize:13,fontWeight:'800',marginTop:12})}>{notes.length?'Записи не найдены':'Твоя история начинается здесь'}</Text><Text style={muted({fontSize:11,lineHeight:17,textAlign:'center',marginTop:5})}>{notes.length?'Попробуй изменить запрос.':'Добавь первую заметку — она останется с тобой.'}</Text></View>:visibleNotes.map((n,index)=><AnimatedReveal key={n.id} delay={Math.min(index*35,180)}><View style={[styles.diaryEntry,{backgroundColor:c.card,borderColor:c.line}]}><View style={styles.diaryEntryTop}><View style={[styles.diaryDateIcon,{backgroundColor:c.soft}]}><Ionicons name="calendar-outline" size={15} color={c.accent}/></View><Text style={muted({fontSize:10,fontWeight:'700',flex:1})}>{n.date}</Text><MotionTouchable onPress={()=>Clipboard.setStringAsync(n.text)} style={styles.diaryAction}><Ionicons name="copy-outline" size={16} color={c.muted}/></MotionTouchable><MotionTouchable onPress={()=>removeNote(n.id)} style={styles.diaryAction}><Ionicons name="trash-outline" size={16} color={c.muted}/></MotionTouchable></View><Text style={text({fontSize:13,lineHeight:21})}>{n.text}</Text></View></AnimatedReveal>)}
+      <View style={{backgroundColor:c.card,borderWidth:1,borderColor:c.line,borderRadius:10,padding:15,marginBottom:19}}>
+        <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
+          <View><Text style={text({fontSize:16,fontWeight:'900'})}>Новая запись</Text><Text style={muted({fontSize:10,marginTop:4})}>Не нужно подбирать идеальные слова.</Text></View>
+          <View style={{width:35,height:35,alignItems:'center',justifyContent:'center',backgroundColor:c.soft,borderRadius:9}}><Ionicons name="create-outline" size={19} color={c.accent}/></View>
+        </View>
+        <TextInput value={noteDraft} onChangeText={setNoteDraft} multiline maxLength={1200} placeholder="Запиши мысль, план или событие..." placeholderTextColor={c.muted} textAlignVertical="top" style={{minHeight:142,marginTop:14,padding:13,borderWidth:1,borderColor:c.line,borderRadius:8,color:c.ink,backgroundColor:c.bg,fontSize:13,lineHeight:21}}/>
+        <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginTop:9}}>
+          <Text style={muted({fontSize:9})}>{wordCount} слов</Text>
+          <Text style={muted({fontSize:9,fontWeight:'700'})}>{noteDraft.length}/1200</Text>
+        </View>
+        <View style={{flexDirection:'row',gap:8,marginTop:13}}>
+          <MotionTouchable disabled={!noteDraft.trim()} onPress={saveNote} style={{flex:1,minHeight:46,backgroundColor:c.accent,opacity:noteDraft.trim()?1:.4,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:8,borderRadius:7}}>
+            <Ionicons name="checkmark-circle-outline" size={17} color="#FFFFFF"/><Text style={{color:'#FFFFFF',fontSize:11,fontWeight:'900'}}>Сохранить запись</Text>
+          </MotionTouchable>
+          <MotionTouchable onPress={()=>setNoteDraft('')} style={{width:47,minHeight:46,backgroundColor:c.soft,alignItems:'center',justifyContent:'center',borderRadius:7}}><Ionicons name="close-outline" size={20} color={c.accent}/></MotionTouchable>
+        </View>
+      </View>
+      <View style={{marginBottom:11}}>
+        <View style={{flexDirection:'row',alignItems:'flex-end',justifyContent:'space-between',marginBottom:11}}>
+          <View><Text style={text({fontSize:19,fontWeight:'900'})}>Архив мыслей</Text><Text style={muted({fontSize:10,marginTop:3})}>{visibleNotes.length} из {notes.length} записей</Text></View>
+          <Text style={muted({fontSize:9,fontWeight:'800',letterSpacing:1})}>МОЯ ИСТОРИЯ</Text>
+        </View>
+        <View style={{flexDirection:'row',gap:7,marginBottom:11}}>
+          {filters.map(filter=><MotionTouchable key={filter} onPress={()=>setDiaryFilter(filter)} style={{paddingHorizontal:13,paddingVertical:9,borderRadius:7,backgroundColor:diaryFilter===filter?c.soft:c.card,borderWidth:1,borderColor:diaryFilter===filter?c.accent:c.line}}>
+            <Text style={{fontSize:10,fontWeight:'800',color:diaryFilter===filter?c.accent:c.muted}}>{filter}</Text>
+          </MotionTouchable>)}
+        </View>
+        <View style={{height:46,flexDirection:'row',alignItems:'center',gap:9,paddingHorizontal:12,backgroundColor:c.card,borderWidth:1,borderColor:c.line,borderRadius:7}}>
+          <Ionicons name="search-outline" size={17} color={c.muted}/>
+          <TextInput value={noteSearch} onChangeText={setNoteSearch} placeholder="Поиск по тексту записей..." placeholderTextColor={c.muted} style={{flex:1,color:c.ink,fontSize:11,paddingVertical:7}}/>
+          {!!noteSearch&&<MotionTouchable onPress={()=>setNoteSearch('')}><Ionicons name="close-circle" size={17} color={c.muted}/></MotionTouchable>}
+        </View>
+      </View>
+      {visibleNotes.length===0?<View style={{padding:23,alignItems:'center',backgroundColor:c.card,borderWidth:1,borderColor:c.line,borderRadius:9,marginBottom:12}}>
+        <View style={{width:49,height:49,alignItems:'center',justifyContent:'center',backgroundColor:c.soft,borderRadius:14}}><Ionicons name={notes.length?'search-outline':'book-outline'} size={23} color={c.accent}/></View>
+        <Text style={text({fontSize:13,fontWeight:'900',marginTop:12})}>{notes.length?'Ничего не найдено':'Здесь пока тихо'}</Text>
+        <Text style={muted({fontSize:10,lineHeight:16,textAlign:'center',marginTop:5})}>{notes.length?'Измени запрос или выбери другой фильтр.':'Первая запись станет началом твоей личной истории.'}</Text>
+      </View>:visibleNotes.map((n,index)=><AnimatedReveal key={n.id} delay={Math.min(index*35,180)}>
+        <View style={{backgroundColor:c.card,borderWidth:1,borderColor:c.line,borderRadius:9,padding:14,marginBottom:9}}>
+          <View style={{flexDirection:'row',alignItems:'center',gap:8,marginBottom:11}}>
+            <View style={{width:28,height:28,alignItems:'center',justifyContent:'center',backgroundColor:c.soft,borderRadius:8}}><Ionicons name="calendar-outline" size={14} color={c.accent}/></View>
+            <Text style={[muted({fontSize:10,fontWeight:'800'}),{flex:1}]}>{n.date}</Text>
+            <Text style={muted({fontSize:9})}>{n.text.trim().split(/\\s+/).filter(Boolean).length} слов</Text>
+            <MotionTouchable onPress={()=>Clipboard.setStringAsync(n.text)} style={{padding:5}}><Ionicons name="copy-outline" size={15} color={c.muted}/></MotionTouchable>
+            <MotionTouchable onPress={()=>removeNote(n.id)} style={{padding:5}}><Ionicons name="trash-outline" size={15} color={c.muted}/></MotionTouchable>
+          </View>
+          <Text style={text({fontSize:12,lineHeight:20})}>{n.text}</Text>
+        </View>
+      </AnimatedReveal>)}
     </>;
   };
 

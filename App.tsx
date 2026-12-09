@@ -482,147 +482,106 @@ export default function App() {
 
   const achievements=()=>{
     const items=[
-      {icon:'checkmark-circle-outline',name:'Первый шаг',detail:'Выполни первое задание',unlocked:done>=1},
-      {icon:'book-outline',name:'Карта знаний',detail:'Заверши 5 учебных тем',unlocked:completedTopics.length>=5},
-      {icon:'sparkles-outline',name:'Любознательность',detail:'Дай первый верный ответ',unlocked:quizCorrect>=1},
-      {icon:'trophy-outline',name:'Знаток',detail:'Дай 10 верных ответов',unlocked:quizCorrect>=10},
-      {icon:'journal-outline',name:'Своя история',detail:'Создай первую запись',unlocked:notes.length>=1},
-      {icon:'timer-outline',name:'Первый фокус',detail:'Заверши сессию концентрации',unlocked:focusSessions>=1},
-      {icon:'time-outline',name:'Ритм учёбы',detail:'Заверши 5 сессий фокуса',unlocked:focusSessions>=5},
-      {icon:'flash-outline',name:'Сто XP',detail:'Набери 100 очков опыта',unlocked:xp>=100}
+      {icon:'checkmark-circle-outline',name:'Первый шаг',detail:'Выполни первое задание',unlocked:done>=1,progress:Math.min(done,1),target:1},
+      {icon:'book-outline',name:'Карта знаний',detail:'Заверши 5 учебных тем',unlocked:completedTopics.length>=5,progress:Math.min(completedTopics.length,5),target:5},
+      {icon:'sparkles-outline',name:'Любознательность',detail:'Дай первый верный ответ',unlocked:quizCorrect>=1,progress:Math.min(quizCorrect,1),target:1},
+      {icon:'trophy-outline',name:'Знаток',detail:'Дай 10 верных ответов',unlocked:quizCorrect>=10,progress:Math.min(quizCorrect,10),target:10},
+      {icon:'journal-outline',name:'Своя история',detail:'Создай первую запись',unlocked:notes.length>=1,progress:Math.min(notes.length,1),target:1},
+      {icon:'timer-outline',name:'Первый фокус',detail:'Заверши сессию концентрации',unlocked:focusSessions>=1,progress:Math.min(focusSessions,1),target:1},
+      {icon:'time-outline',name:'Ритм учёбы',detail:'Заверши 5 сессий фокуса',unlocked:focusSessions>=5,progress:Math.min(focusSessions,5),target:5},
+      {icon:'flash-outline',name:'Сто XP',detail:'Набери 100 очков опыта',unlocked:xp>=100,progress:Math.min(xp,100),target:100}
     ];
     const unlocked=items.filter(item=>item.unlocked).length;
     const progress=Math.round(unlocked/items.length*100);
-    const nextXp=100-(xp%100);
+    const next=items.find(item=>!item.unlocked);
     return <>
-      {title('Достижения','Каждый небольшой шаг становится частью твоего большого пути.')}
-      <LinearGradient colors={theme==='dark'?['#39334E','#252238']:['#7665D9','#5143A9']} start={{x:0,y:0}} end={{x:1,y:1}} style={{padding:20,borderRadius:26,marginBottom:21}}>
-        <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
-          <View style={{paddingHorizontal:11,paddingVertical:7,borderRadius:16,backgroundColor:'rgba(255,255,255,0.16)'}}>
-            <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1,color:'#F5F1FF'}}>ТВОЙ УРОВЕНЬ</Text>
-          </View>
-          <Ionicons name="trophy-outline" size={23} color="#E7DEFF"/>
+      {title('Твой путь','Прогресс складывается из небольших, регулярных действий.')}
+      <View style={{paddingTop:7,paddingBottom:22,borderBottomWidth:1,borderColor:c.line,marginBottom:21}}>
+        <Text style={muted({fontSize:10,fontWeight:'800',letterSpacing:2})}>УРОВЕНЬ {Math.floor(xp/100)+1}</Text>
+        <View style={{flexDirection:'row',alignItems:'flex-end',justifyContent:'space-between',marginTop:7}}>
+          <Text style={text({fontSize:57,lineHeight:62,fontWeight:'900',letterSpacing:-3})}>{xp}<Text style={muted({fontSize:15,fontWeight:'800',letterSpacing:0})}> XP</Text></Text>
+          <Text style={muted({fontSize:10,marginBottom:9})}>{xp%100}/100 до следующего уровня</Text>
         </View>
-        <View style={{flexDirection:'row',alignItems:'flex-end',justifyContent:'space-between',marginTop:20}}>
-          <View>
-            <Text style={{fontSize:43,lineHeight:48,fontWeight:'900',letterSpacing:-2,color:'#FFFFFF'}}>{Math.floor(xp/100)+1}</Text>
-            <Text style={{fontSize:10,fontWeight:'700',color:'#E4DDF9',marginTop:3}}>УРОВЕНЬ УЧЕНИКА</Text>
-          </View>
-          <View style={{alignItems:'flex-end'}}>
-            <Text style={{fontSize:25,fontWeight:'900',color:'#FFFFFF'}}>{xp} XP</Text>
-            <Text style={{fontSize:9,fontWeight:'800',color:'#E4DDF9',marginTop:3}}>ЕЩЁ {nextXp} XP ДО СЛЕДУЮЩЕГО</Text>
-          </View>
+        <View style={{height:5,borderRadius:5,backgroundColor:c.line,overflow:'hidden',marginTop:10}}>
+          <View style={{height:5,width:(xp%100+'%') as `${number}%`,backgroundColor:c.accent,borderRadius:5}}/>
         </View>
-        <View style={{height:7,borderRadius:8,backgroundColor:'rgba(255,255,255,0.2)',overflow:'hidden',marginTop:17}}>
-          <View style={{height:7,width:(xp%100+'%') as `${number}%`,borderRadius:8,backgroundColor:'#FFFFFF'}}/>
+        <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',marginTop:17}}>
+          <Text style={text({fontSize:12,fontWeight:'800'})}>Открыто достижений</Text>
+          <Text style={{fontSize:13,fontWeight:'900',color:c.accent}}>{unlocked}/{items.length} · {progress}%</Text>
         </View>
-      </LinearGradient>
-
-      <View style={{flexDirection:'row',alignItems:'flex-end',justifyContent:'space-between',marginBottom:12}}>
-        <View>
-          <Text style={text({fontSize:19,fontWeight:'900',letterSpacing:-.6})}>Коллекция наград</Text>
-          <Text style={muted({fontSize:10,marginTop:3})}>Открыто {unlocked} из {items.length}</Text>
-        </View>
-        <Text style={{fontSize:23,fontWeight:'900',color:c.accent}}>{progress}%</Text>
       </View>
-      <View style={{height:7,borderRadius:8,backgroundColor:c.line,overflow:'hidden',marginBottom:17}}>
-        <View style={{height:7,width:(progress+'%') as `${number}%`,borderRadius:8,backgroundColor:c.accent}}/>
-      </View>
-      <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',rowGap:10}}>
-        {items.map((item,index)=><AnimatedReveal key={item.name} delay={index*35}>
-          <View style={{width:'48.5%',minHeight:145,padding:14,borderRadius:21,backgroundColor:c.card,borderWidth:1,borderColor:item.unlocked?c.accent:c.line,opacity:item.unlocked?1:0.78}}>
-            <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
-              <View style={{width:42,height:42,borderRadius:15,backgroundColor:item.unlocked?c.soft:c.bg,alignItems:'center',justifyContent:'center'}}>
-                <Ionicons name={item.icon as any} size={21} color={item.unlocked?c.accent:c.muted}/>
-              </View>
-              <Ionicons name={item.unlocked?'checkmark-circle':'lock-closed-outline'} size={17} color={item.unlocked?c.accent:c.muted}/>
-            </View>
-            <Text style={text({fontSize:12,fontWeight:'900',marginTop:14})}>{item.name}</Text>
-            <Text style={muted({fontSize:9,lineHeight:14,marginTop:4})}>{item.detail}</Text>
-            <Text style={{fontSize:8,fontWeight:'900',letterSpacing:.7,color:item.unlocked?c.accent:c.muted,marginTop:9}}>{item.unlocked?'ПОЛУЧЕНО':'ЕЩЁ ВПЕРЕДИ'}</Text>
+      <Text style={muted({fontSize:9,fontWeight:'900',letterSpacing:2,marginBottom:8})}>ТВОИ РЕЗУЛЬТАТЫ</Text>
+      {items.map((item,index)=><AnimatedReveal key={item.name} delay={index*35}>
+        <View style={{paddingVertical:15,borderBottomWidth:1,borderColor:c.line,flexDirection:'row',alignItems:'center',gap:13}}>
+          <Text style={{width:22,fontSize:11,fontWeight:'800',color:c.muted}}>{String(index+1).padStart(2,'0')}</Text>
+          <View style={{width:39,height:39,borderRadius:14,backgroundColor:item.unlocked?c.soft:c.card,borderWidth:1,borderColor:item.unlocked?c.accent:c.line,alignItems:'center',justifyContent:'center'}}>
+            <Ionicons name={item.unlocked?'checkmark':item.icon as any} size={18} color={item.unlocked?c.accent:c.muted}/>
           </View>
-        </AnimatedReveal>)}
-      </View>
-      <View style={{padding:15,borderRadius:20,backgroundColor:c.soft,marginTop:19,flexDirection:'row',alignItems:'center',gap:12}}>
-        <Ionicons name="sparkles-outline" size={21} color={c.accent}/>
-        <Text style={muted({fontSize:10,lineHeight:16,flex:1})}>Награды открываются автоматически, когда ты учишься, записываешь мысли и завершаешь фокус-сессии.</Text>
-      </View>
+          <View style={{flex:1}}>
+            <Text style={text({fontSize:12,fontWeight:'900'})}>{item.name}</Text>
+            <Text style={muted({fontSize:9,marginTop:3})}>{item.detail}</Text>
+            {!item.unlocked&&<View style={{height:3,borderRadius:4,backgroundColor:c.line,overflow:'hidden',marginTop:8}}>
+              <View style={{height:3,width:(item.progress/item.target*100+'%') as `${number}%`,backgroundColor:c.accent}}/>
+            </View>}
+          </View>
+          <Text style={{fontSize:9,fontWeight:'900',color:item.unlocked?c.accent:c.muted}}>{item.unlocked?'ГОТОВО':item.progress+'/'+item.target}</Text>
+        </View>
+      </AnimatedReveal>)}
+      {next&&<View style={{marginTop:20,padding:16,borderRadius:18,backgroundColor:c.soft,flexDirection:'row',alignItems:'center',gap:11}}>
+        <Ionicons name="arrow-forward" size={18} color={c.accent}/>
+        <View style={{flex:1}}>
+          <Text style={text({fontSize:10,fontWeight:'900'})}>Следующая цель</Text>
+          <Text style={muted({fontSize:10,marginTop:3})}>{next.name} — {next.detail.toLowerCase()}</Text>
+        </View>
+      </View>}
     </>;
   };
 
-  const settings=()=> <>{title('Настройки','Настрой пространство под свой ритм и привычки.')}
-    <LinearGradient colors={theme==='dark'?['#39334E','#252238']:['#7665D9','#5143A9']} start={{x:0,y:0}} end={{x:1,y:1}} style={{padding:19,borderRadius:25,marginBottom:22}}>
-      <View style={{flexDirection:'row',alignItems:'center',gap:13}}>
-        <View style={{width:49,height:49,borderRadius:18,backgroundColor:'rgba(255,255,255,.16)',alignItems:'center',justifyContent:'center'}}>
-          <Ionicons name="options-outline" size={23} color="#FFFFFF"/>
-        </View>
-        <View style={{flex:1}}>
-          <Text style={{fontSize:16,fontWeight:'900',color:'#FFFFFF'}}>Твоя среда обучения</Text>
-          <Text style={{fontSize:10,color:'#E5DFFF',marginTop:4}}>Study with Love · версия {Constants.expoConfig?.version||'1.0.46'}</Text>
-        </View>
-      </View>
-      <View style={{height:1,backgroundColor:'rgba(255,255,255,.18)',marginVertical:16}}/>
-      <Text style={{fontSize:10,lineHeight:16,color:'#F0ECFF'}}>{updateStatus}</Text>
-      <MotionTouchable disabled={updating} onPress={checkAndInstallUpdate} style={{marginTop:13,minHeight:43,paddingHorizontal:16,backgroundColor:'#FFFFFF',alignSelf:'flex-start',borderRadius:22,flexDirection:'row',alignItems:'center',gap:8,opacity:updating?0.6:1}}>
-        <Ionicons name={updating?'time-outline':'download-outline'} size={16} color="#5143A9"/>
-        <Text style={{fontSize:11,fontWeight:'900',color:'#5143A9'}}>{updating?'Проверяем…':'Проверить обновления'}</Text>
-      </MotionTouchable>
-    </LinearGradient>
 
-    <View style={{marginBottom:23}}>
-      <View style={{marginBottom:11}}>
-        <Text style={text({fontSize:19,fontWeight:'900',letterSpacing:-.6})}>Внешний вид</Text>
-        <Text style={muted({fontSize:10,marginTop:4})}>Выбери цветовую атмосферу приложения</Text>
-      </View>
-      <View style={{gap:9}}>
-        {([{id:'lavender',name:'Лавандовая',desc:'Светлая и спокойная',col:'#8068D8',bg:'#F1EFE8'},{id:'dark',name:'Тёмная',desc:'Для вечерних занятий',col:'#B6A8FF',bg:'#242132'},{id:'gold',name:'Золотая',desc:'Тёплая нейтральная палитра',col:'#B58B45',bg:'#F3EFE5'},{id:'rose',name:'Розовая',desc:'Мягкие розовые акценты',col:'#C17BA4',bg:'#FCF5F8'}] as const).map(t=><MotionTouchable key={t.id} onPress={()=>setTheme(t.id)} style={{minHeight:67,paddingHorizontal:13,paddingVertical:10,borderRadius:19,backgroundColor:c.card,borderWidth:1.5,borderColor:theme===t.id?c.accent:c.line,flexDirection:'row',alignItems:'center',gap:12}}>
-          <View style={{width:42,height:42,borderRadius:16,backgroundColor:t.bg,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:c.line}}>
-            <View style={{width:21,height:21,borderRadius:12,backgroundColor:t.col}}/>
-          </View>
-          <View style={{flex:1}}>
-            <Text style={text({fontSize:12,fontWeight:'900'})}>{t.name}</Text>
-            <Text style={muted({fontSize:10,marginTop:3})}>{t.desc}</Text>
-          </View>
-          <View style={{width:23,height:23,borderRadius:12,borderWidth:1.5,borderColor:theme===t.id?c.accent:c.muted,alignItems:'center',justifyContent:'center'}}>
-            {theme===t.id&&<View style={{width:11,height:11,borderRadius:6,backgroundColor:c.accent}}/>}
-          </View>
+  const settings=()=> <>{title('Настройки','Ничего лишнего — только то, что помогает учиться.')}
+    <View style={{paddingTop:5,paddingBottom:20,borderBottomWidth:1,borderColor:c.line,marginBottom:23}}>
+      <Text style={muted({fontSize:9,fontWeight:'900',letterSpacing:2})}>STUDY WITH LOVE</Text>
+      <Text style={text({fontSize:23,fontWeight:'900',letterSpacing:-.8,marginTop:6})}>Твоё пространство.</Text>
+      <Text style={muted({fontSize:10,marginTop:5})}>Версия {Constants.expoConfig?.version||'1.0.49'}</Text>
+      <Text style={muted({fontSize:10,lineHeight:16,marginTop:13})}>{updateStatus}</Text>
+      <MotionTouchable disabled={updating} onPress={checkAndInstallUpdate} style={{alignSelf:'flex-start',marginTop:12,paddingHorizontal:15,paddingVertical:10,borderRadius:18,backgroundColor:c.soft,flexDirection:'row',alignItems:'center',gap:8,opacity:updating?0.6:1}}>
+        <Ionicons name={updating?'time-outline':'download-outline'} size={15} color={c.accent}/>
+        <Text style={{fontSize:10,fontWeight:'900',color:c.accent}}>{updating?'Проверяем…':'Проверить обновления'}</Text>
+      </MotionTouchable>
+    </View>
+    <View style={{marginBottom:25}}>
+      <Text style={muted({fontSize:9,fontWeight:'900',letterSpacing:2,marginBottom:13})}>ЦВЕТОВАЯ ТЕМА</Text>
+      <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>
+        {([{id:'lavender',name:'Лаванда',col:'#8068D8'},{id:'dark',name:'Ночь',col:'#B6A8FF'},{id:'gold',name:'Песок',col:'#B58B45'},{id:'rose',name:'Роза',col:'#C17BA4'}] as const).map(t=><MotionTouchable key={t.id} onPress={()=>setTheme(t.id)} style={{paddingHorizontal:13,paddingVertical:10,borderRadius:18,borderWidth:1.5,borderColor:theme===t.id?c.accent:c.line,backgroundColor:theme===t.id?c.soft:c.card,flexDirection:'row',alignItems:'center',gap:8}}>
+          <View style={{width:11,height:11,borderRadius:6,backgroundColor:t.col}}/>
+          <Text style={{fontSize:10,fontWeight:'800',color:theme===t.id?c.accent:c.ink}}>{t.name}</Text>
+          {theme===t.id&&<Ionicons name="checkmark" size={13} color={c.accent}/>}
         </MotionTouchable>)}
       </View>
     </View>
-
-    <View style={{marginBottom:23}}>
-      <View style={{marginBottom:10}}>
-        <Text style={text({fontSize:19,fontWeight:'900',letterSpacing:-.6})}>Предпочтения</Text>
-        <Text style={muted({fontSize:10,marginTop:4})}>Управляй уведомлениями и звуком</Text>
-      </View>
-      {[{name:'Уведомления',desc:'Напоминания о занятиях',icon:'notifications-outline' as const,value:notifications,toggle:()=>setNotifications(v=>!v)},{name:'Звуковые эффекты',desc:'Звуковое сопровождение приложения',icon:'volume-high-outline' as const,value:sound,toggle:()=>setSound(v=>!v)}].map(item=><MotionTouchable key={item.name} onPress={item.toggle} style={{minHeight:72,paddingHorizontal:13,borderRadius:19,backgroundColor:c.card,borderWidth:1,borderColor:c.line,flexDirection:'row',alignItems:'center',gap:12,marginBottom:8}}>
-        <View style={{width:40,height:40,borderRadius:15,backgroundColor:c.soft,alignItems:'center',justifyContent:'center'}}>
-          <Ionicons name={item.icon} size={19} color={c.accent}/>
-        </View>
+    <View style={{marginBottom:25}}>
+      <Text style={muted({fontSize:9,fontWeight:'900',letterSpacing:2,marginBottom:4})}>ПОВЕДЕНИЕ</Text>
+      {[{name:'Уведомления',desc:'Напоминания о занятиях',icon:'notifications-outline' as const,value:notifications,toggle:()=>setNotifications(v=>!v)},{name:'Звуковые эффекты',desc:'Звуковое сопровождение',icon:'volume-high-outline' as const,value:sound,toggle:()=>setSound(v=>!v)}].map(item=><MotionTouchable key={item.name} onPress={item.toggle} style={{minHeight:65,borderBottomWidth:1,borderColor:c.line,flexDirection:'row',alignItems:'center',gap:12}}>
+        <Ionicons name={item.icon} size={19} color={c.accent}/>
         <View style={{flex:1}}>
-          <Text style={text({fontSize:12,fontWeight:'900'})}>{item.name}</Text>
+          <Text style={text({fontSize:12,fontWeight:'800'})}>{item.name}</Text>
           <Text style={muted({fontSize:9,marginTop:3})}>{item.desc}</Text>
         </View>
-        <View style={{width:43,height:25,borderRadius:15,padding:3,backgroundColor:item.value?c.accent:c.line,justifyContent:item.value?'flex-end':'flex-start'}}>
-          <View style={{width:19,height:19,borderRadius:10,backgroundColor:'#FFFFFF'}}/>
+        <View style={{width:39,height:23,borderRadius:15,padding:3,backgroundColor:item.value?c.accent:c.line,justifyContent:item.value?'flex-end':'flex-start'}}>
+          <View style={{width:17,height:17,borderRadius:9,backgroundColor:'#FFFFFF'}}/>
         </View>
       </MotionTouchable>)}
     </View>
-
-    <View style={{marginBottom:18}}>
-      <View style={{marginBottom:10}}>
-        <Text style={text({fontSize:19,fontWeight:'900',letterSpacing:-.6})}>Разделы приложения</Text>
-        <Text style={muted({fontSize:10,marginTop:4})}>Быстрый переход к дополнительным возможностям</Text>
-      </View>
-      {[{name:'Достижения и прогресс',desc:'Твои награды и уровень',icon:'trophy-outline' as const,go:()=>setTab('achievements')},{name:'Атмосфера для занятий',desc:'Звуки для спокойной учёбы',icon:'leaf-outline' as const,go:()=>setTab('atmosphere')},{name:'Дата экзамена',desc:'Планирование подготовки',icon:'calendar-outline' as const,go:()=>setTab('exam')}].map(item=><MotionTouchable key={item.name} onPress={item.go} style={{minHeight:65,paddingHorizontal:13,borderRadius:18,backgroundColor:c.card,borderWidth:1,borderColor:c.line,flexDirection:'row',alignItems:'center',gap:11,marginBottom:8}}>
-        <View style={{width:39,height:39,borderRadius:15,backgroundColor:c.soft,alignItems:'center',justifyContent:'center'}}>
-          <Ionicons name={item.icon} size={18} color={c.accent}/>
-        </View>
+    <View style={{marginBottom:20}}>
+      <Text style={muted({fontSize:9,fontWeight:'900',letterSpacing:2,marginBottom:7})}>ДРУГИЕ РАЗДЕЛЫ</Text>
+      {[{name:'Достижения',desc:'Уровень и личные результаты',icon:'trophy-outline' as const,go:()=>setTab('achievements')},{name:'Атмосфера',desc:'Звуки для спокойной работы',icon:'leaf-outline' as const,go:()=>setTab('atmosphere')},{name:'Дата экзамена',desc:'План подготовки',icon:'calendar-outline' as const,go:()=>setTab('exam')}].map((item,index)=><MotionTouchable key={item.name} onPress={item.go} style={{minHeight:61,borderBottomWidth:1,borderColor:c.line,flexDirection:'row',alignItems:'center',gap:12}}>
+        <Text style={{fontSize:10,fontWeight:'900',color:c.muted,width:20}}>0{index+1}</Text>
         <View style={{flex:1}}>
-          <Text style={text({fontSize:11,fontWeight:'900'})}>{item.name}</Text>
+          <Text style={text({fontSize:12,fontWeight:'800'})}>{item.name}</Text>
           <Text style={muted({fontSize:9,marginTop:3})}>{item.desc}</Text>
         </View>
-        <Ionicons name="chevron-forward" size={16} color={c.muted}/>
+        <Ionicons name={item.icon} size={17} color={c.accent}/>
+        <Ionicons name="chevron-forward" size={14} color={c.muted}/>
       </MotionTouchable>)}
     </View>
   </>;

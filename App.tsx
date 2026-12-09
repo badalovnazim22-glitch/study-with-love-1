@@ -75,11 +75,25 @@ function MotionTouchable(props: React.ComponentProps<typeof TouchableOpacity>) {
     onPressOut={(event) => { Animated.spring(scale, { toValue: 1, speed: 24, bounciness: 6, useNativeDriver: true }).start(); onPressOut?.(event); }} />;
 }
 
+
+function AnimatedProgress({ progress, color, trackColor, style }: { progress: number; color: string; trackColor: string; style?: any }) {
+  const animated = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(animated, { toValue: Math.max(0, Math.min(100, progress)), duration: 650, useNativeDriver: false }).start();
+  }, [animated, progress]);
+  const width = animated.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] });
+  return <View style={[{ height: 7, borderRadius: 8, overflow: 'hidden', backgroundColor: trackColor }, style]}>
+    <Animated.View style={{ height: '100%', width, borderRadius: 8, backgroundColor: color }} />
+  </View>;
+}
+
 export default function App() {
   const [tab,setTab]=useState<Tab>('home');
   const screenFade = useRef(new Animated.Value(1)).current;
   const screenOffset = useRef(new Animated.Value(0)).current;
   const timerPulse = useRef(new Animated.Value(1)).current;
+  const quizFade = useRef(new Animated.Value(1)).current;
+  const quizOffset = useRef(new Animated.Value(0)).current;
   const [theme,setTheme]=useState<ThemeName>('lavender');
   const c=palettes[theme];
   const [tasks,setTasks]=useState([true,true,false,false,false]);
@@ -103,6 +117,7 @@ export default function App() {
   const done=tasks.filter(Boolean).length;
   const clock=useMemo(()=>String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0'),[seconds]);
   useEffect(()=>{ if(!running)return; const id=setInterval(()=>setSeconds(s=>s>0?s-1:0),1000); return ()=>clearInterval(id); },[running]);
+  useEffect(()=>{ quizFade.setValue(0); quizOffset.setValue(7); Animated.parallel([Animated.timing(quizFade,{toValue:1,duration:220,useNativeDriver:true}),Animated.timing(quizOffset,{toValue:0,duration:220,useNativeDriver:true})]).start(); },[questionIndex,subject,difficulty,quizFade,quizOffset]);
   useEffect(()=>{ screenFade.setValue(0); screenOffset.setValue(10); Animated.parallel([Animated.timing(screenFade,{toValue:1,duration:240,useNativeDriver:true}),Animated.spring(screenOffset,{toValue:0,speed:22,bounciness:3,useNativeDriver:true})]).start(); },[tab,screenFade,screenOffset]);
   useEffect(()=>{ if(!running){timerPulse.stopAnimation();timerPulse.setValue(1);return;} const pulse=Animated.loop(Animated.sequence([Animated.timing(timerPulse,{toValue:1.035,duration:1100,useNativeDriver:true}),Animated.timing(timerPulse,{toValue:1,duration:1100,useNativeDriver:true})])); pulse.start(); return ()=>pulse.stop(); },[running,timerPulse]);
   useEffect(()=>{ if(!running)return; activateKeepAwakeAsync('study-focus-timer').catch(()=>{}); return ()=>{ void deactivateKeepAwake('study-focus-timer').catch(()=>{}); }; },[running]);
@@ -175,7 +190,7 @@ export default function App() {
   const home=()=> <><LinearGradient colors={theme==='dark'?['#7660C5','#40345F']:['#8B75E4','#6D5AC5']} start={{x:0,y:0}} end={{x:1,y:1}} style={styles.hero}><View style={{flex:1}}><Text style={{color:'#EDE7FF',fontSize:9,fontWeight:'900',letterSpacing:1.35}}>ТВОЁ ПРОСТРАНСТВО РОСТА</Text><Text style={styles.heroTitle}>Учись в своём\nритме.</Text><Text style={styles.heroSub}>Маленькие шаги каждый день ведут к большим результатам.</Text></View><View style={styles.heroArt}><Ionicons name="book" size={38} color="#fff"/><Ionicons name="heart" size={18} color="#F9E9FF" style={{position:'absolute',top:8,right:8}}/><View style={styles.heroOrb}/></View></LinearGradient>
     <View style={styles.rowBetween}><Text style={text({fontSize:18,fontWeight:'800'})}>Твой прогресс</Text><Text style={muted({fontSize:10})}>За всё время</Text></View>
     <View style={styles.stats}>{[{n:String(done),s:'задач выполнено',i:'checkmark-circle-outline',co:'#E8A05D'},{n:String(quizScore),s:'баллов викторины',i:'book-outline',co:c.accent},{n:String(notes.length),s:'записей в дневнике',i:'journal-outline',co:'#D6A84C'}].map((x:any)=><View key={x.s} style={[styles.stat,{backgroundColor:c.card,borderColor:c.line}]}><View style={[styles.statIcon,{backgroundColor:c.soft}]}><Ionicons name={x.i} size={17} color={x.co}/></View><Text style={text({fontSize:24,fontWeight:'900',marginTop:9,letterSpacing:-.6})}>{x.n}</Text><Text style={muted({fontSize:10,marginTop:3,lineHeight:14})}>{x.s}</Text></View>)}</View>
-    <MotionTouchable activeOpacity={.88} onPress={()=>setTab('lessons')} style={[styles.dailyPlan,{backgroundColor:c.card,borderColor:c.line}]}><View style={styles.rowBetween}><View><Text style={text({fontSize:14,fontWeight:'900'})}>План на сегодня</Text><Text style={muted({fontSize:10,marginTop:4})}>{done===5?'Все задачи выполнены — отлично!':done===0?'Начни с одного небольшого шага.':'Ты уже на правильном пути.'}</Text></View><View style={[styles.planCount,{backgroundColor:c.soft}]}><Text style={text({fontSize:13,fontWeight:'900'})}>{done}/5</Text></View></View><View style={[styles.track,{backgroundColor:c.soft,marginTop:15}]}><View style={[styles.fill,{width:`${done/5*100}%`,backgroundColor:c.accent}]}/></View><View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginTop:12}}><Text style={muted({fontSize:10,fontWeight:'700'})}>{Math.round(done/5*100)}% выполнено</Text><View style={{flexDirection:'row',alignItems:'center',gap:5}}><Text style={{fontSize:10,fontWeight:'800',color:c.accent}}>Продолжить</Text><Ionicons name="arrow-forward" size={13} color={c.accent}/></View></View></MotionTouchable>
+    <MotionTouchable activeOpacity={.88} onPress={()=>setTab('lessons')} style={[styles.dailyPlan,{backgroundColor:c.card,borderColor:c.line}]}><View style={styles.rowBetween}><View><Text style={text({fontSize:14,fontWeight:'900'})}>План на сегодня</Text><Text style={muted({fontSize:10,marginTop:4})}>{done===5?'Все задачи выполнены — отлично!':done===0?'Начни с одного небольшого шага.':'Ты уже на правильном пути.'}</Text></View><View style={[styles.planCount,{backgroundColor:c.soft}]}><Text style={text({fontSize:13,fontWeight:'900'})}>{done}/5</Text></View></View><AnimatedProgress progress={done/5*100} color={c.accent} trackColor={c.soft} style={{marginTop:15}}/><View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginTop:12}}><Text style={muted({fontSize:10,fontWeight:'700'})}>{Math.round(done/5*100)}% выполнено</Text><View style={{flexDirection:'row',alignItems:'center',gap:5}}><Text style={{fontSize:10,fontWeight:'800',color:c.accent}}>Продолжить</Text><Ionicons name="arrow-forward" size={13} color={c.accent}/></View></View></MotionTouchable>
     <View style={styles.rowBetween}><Text style={text({fontSize:18,fontWeight:'800'})}>Твой учебный мир</Text><Text style={muted({fontSize:10})}>Выбери раздел</Text></View>
     <View style={styles.grid}>{tile('book-outline','Уроки','Учись и развивайся',()=>setTab('lessons'))}{tile('sparkles-outline','Викторина','Проверь знания',()=>setTab('quiz'),'#F4ECFF')}{tile('journal-outline','Дневник','Записывай мысли',()=>setTab('diary'),'#FCEEF4')}{tile('timer-outline','Таймер','Сосредоточься',()=>setTab('timer'),'#EAF5F0')}</View>
     <MotionTouchable onPress={()=>setTab('achievements')} style={[styles.achievementBanner,{backgroundColor:c.soft}]}><Ionicons name="ribbon-outline" size={27} color={c.accent}/><View style={{flex:1,marginLeft:12}}><Text style={text({fontWeight:'800',fontSize:13})}>Достижения</Text><Text style={muted({fontSize:10,marginTop:3})}>Открывай новые награды и серии</Text></View><Ionicons name="chevron-forward" size={17} color={c.muted}/></MotionTouchable>
@@ -202,9 +217,7 @@ export default function App() {
             <Ionicons name={done===5?'checkmark-done-circle-outline':'book-outline'} size={29} color="#fff"/>
           </View>
         </View>
-        <View style={{height:8,borderRadius:8,backgroundColor:'rgba(255,255,255,.22)',overflow:'hidden',marginTop:18}}>
-          <View style={{height:8,width:`${done/5*100}%`,borderRadius:8,backgroundColor:'#fff'}}/>
-        </View>
+        <AnimatedProgress progress={done/5*100} color="#FFFFFF" trackColor="rgba(255,255,255,.22)" style={{height:8,marginTop:18}}/>
         <View style={{flexDirection:'row',justifyContent:'space-between',marginTop:10}}>
           <Text style={{color:'rgba(255,255,255,.8)',fontSize:10,fontWeight:'700'}}>{done===5?'Отличная работа!':remaining+' '+(remaining===1?'задача осталась':'задачи осталось')}</Text>
           <Text style={{color:'#fff',fontSize:10,fontWeight:'800'}}>5 заданий</Text>
@@ -260,7 +273,7 @@ export default function App() {
       </View>
       <View style={styles.row}>{(['Математика','Английский'] as const).map(s=><MotionTouchable key={s} onPress={()=>{setSubject(s);setAnswer(null);setQuestionIndex(0);setQuizScore(0);setQuizAnswered(0)}} style={[pill(subject===s),{flex:1}]}><Text style={{color:subject===s?'#fff':c.ink,fontSize:11,fontWeight:'700'}}>{s}</Text></MotionTouchable>)}</View>
       <View style={styles.row}>{['Лёгкий','Средний','Сложный'].map(s=><MotionTouchable key={s} onPress={()=>{setDifficulty(s);setAnswer(null);setQuestionIndex(0);setQuizScore(0);setQuizAnswered(0)}} style={[pill(difficulty===s),{flex:1}]}><Text style={{color:difficulty===s?'#fff':c.ink,fontSize:10,fontWeight:'700'}}>{s}</Text></MotionTouchable>)}</View>
-      <View style={card({padding:19,marginTop:5})}>
+      <Animated.View style={[card({padding:19,marginTop:5}),{opacity:quizFade,transform:[{translateY:quizOffset}]}]}>
         <View style={styles.rowBetween}>
           <View style={{flexDirection:'row',alignItems:'center',gap:8}}>
             <View style={[styles.tileIcon,{backgroundColor:c.soft,width:38,height:38}]}><Ionicons name={subject==='Математика'?'calculator-outline':'language-outline'} size={20} color={c.accent}/></View>
@@ -268,7 +281,7 @@ export default function App() {
           </View>
           <Text style={muted({fontSize:11,fontWeight:'800'})}>{(questionIndex%questions.length)+1} / {questions.length}</Text>
         </View>
-        <View style={[styles.track,{backgroundColor:c.soft,marginTop:2,marginBottom:19}]}><View style={[styles.fill,{width:`${((questionIndex%questions.length)+1)/questions.length*100}%`,backgroundColor:c.accent}]}/></View>
+        <AnimatedProgress progress={((questionIndex%questions.length)+1)/questions.length*100} color={c.accent} trackColor={c.soft} style={{marginTop:2,marginBottom:19}}/>
         <Text style={text({fontSize:21,fontWeight:'900',lineHeight:29,marginBottom:17})}>{currentQuestion.q}</Text>
         {currentQuestion.options.map((option,i)=>{
           const isCorrect=i===currentQuestion.correct;
@@ -289,7 +302,7 @@ export default function App() {
           <View style={{flex:1}}><Text style={{fontSize:12,fontWeight:'800',color:correct?'#287A53':c.ink}}>{correct?'Правильно! +10 баллов':'Пока неверно — запомни ответ'}</Text><Text style={{fontSize:10,color:correct?'#478765':c.muted,marginTop:3,lineHeight:15}}>{currentQuestion.hint}</Text></View>
         </View>}
         {answer!==null&&button('Следующий вопрос',nextQuestion,'arrow-forward')}
-      </View>
+      </Animated.View>
       <Text style={muted({fontSize:10,textAlign:'center',marginTop:13})}>За каждый правильный ответ начисляется 10 баллов.</Text>
     </>;
   };

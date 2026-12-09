@@ -247,68 +247,58 @@ export default function App() {
     const totalTopics=subjects.reduce((sum,item)=>sum+item.topics.length,0);
     const addSubject=()=>{const name=subjectDraft.trim();if(!name)return;const id=String(Date.now());setSubjects(items=>[...items,{id,name,topics:[]}]);setSelectedSubject(id);setSubjectDraft('');};
     const addTopic=()=>{const name=topicDraft.trim();if(!name||!active)return;setSubjects(items=>items.map(item=>item.id===active.id?{...item,topics:[...item.topics,name]}:item));setTopicDraft('');setXp(v=>v+5);};
-    return <>{title('Мои уроки','Все предметы и темы собраны в одном спокойном учебном пространстве.')}
-      <View style={[styles.quizScore,{backgroundColor:c.soft,marginBottom:18}]}>
-        <View style={{flex:1}}>
-          <Text style={muted({fontSize:9,fontWeight:'900',letterSpacing:1})}>ТВОЯ УЧЕБНАЯ БИБЛИОТЕКА</Text>
-          <Text style={text({fontSize:23,fontWeight:'900',marginTop:5})}>{subjects.length} предмета</Text>
-          <Text style={muted({fontSize:10,marginTop:3})}>{totalTopics} {totalTopics===1?'тема':'тем'} добавлено</Text>
-        </View>
-        <View style={[styles.tileIcon,{width:54,height:54,borderRadius:18,backgroundColor:c.card}]}>
-          <Ionicons name="library-outline" size={27} color={c.accent}/>
-        </View>
+    return <>
+      <View style={{paddingTop:8,marginBottom:24}}>
+        <Text style={{fontSize:9,fontWeight:'900',letterSpacing:2,color:c.accent}}>LEARNING / LIBRARY</Text>
+        <Text style={text({fontSize:35,fontWeight:'900',letterSpacing:-1.8,lineHeight:39,marginTop:12})}>Учись{ '\n' }с интересом.</Text>
+        <Text style={muted({fontSize:12,lineHeight:19,marginTop:9,maxWidth:285})}>Твоя личная система знаний. Предметы, темы и идеи — в одном месте.</Text>
       </View>
-      <View style={styles.rowBetween}>
-        <View><Text style={text({fontSize:16,fontWeight:'900'})}>Мои предметы</Text><Text style={muted({fontSize:10,marginTop:3})}>Нажми, чтобы открыть темы</Text></View>
-        <View style={[styles.diaryCount,{backgroundColor:c.soft}]}><Text style={text({fontSize:12,fontWeight:'900'})}>{subjects.length}</Text></View>
+      <View style={{flexDirection:'row',alignItems:'flex-end',justifyContent:'space-between',paddingVertical:15,borderTopWidth:1,borderBottomWidth:1,borderColor:c.line,marginBottom:22}}>
+        <View><Text style={muted({fontSize:9,fontWeight:'900',letterSpacing:1.5})}>БИБЛИОТЕКА</Text><Text style={text({fontSize:29,fontWeight:'900',letterSpacing:-1,marginTop:3})}>{String(subjects.length).padStart(2,'0')} <Text style={muted({fontSize:12,fontWeight:'600'})}>предмета</Text></Text></View>
+        <View style={{alignItems:'flex-end'}}><Text style={muted({fontSize:9,fontWeight:'900',letterSpacing:1})}>ТЕМЫ</Text><Text style={text({fontSize:20,fontWeight:'900',marginTop:4})}>{totalTopics}</Text></View>
       </View>
-      <View style={{gap:9,marginBottom:16}}>
-        {subjects.map((item,index)=><AnimatedReveal key={item.id} delay={Math.min(index*45,180)}>
-          <MotionTouchable onPress={()=>{setSelectedSubject(item.id);setTopicDraft('');}} style={[styles.task,{minHeight:69,marginBottom:0,paddingHorizontal:13,backgroundColor:selectedSubject===item.id?c.soft:c.card,borderColor:selectedSubject===item.id?c.accent:c.line}]}>
-            <View style={[styles.tileIcon,{backgroundColor:selectedSubject===item.id?c.card:c.soft,width:43,height:43}]}>
-              <Ionicons name="book-outline" size={21} color={c.accent}/>
-            </View>
-            <View style={{flex:1}}>
-              <Text numberOfLines={1} style={text({fontSize:13,fontWeight:'900'})}>{item.name}</Text>
-              <Text style={muted({fontSize:10,marginTop:4})}>{item.topics.length} {item.topics.length===1?'тема':'тем'}</Text>
-            </View>
-            {selectedSubject===item.id?<Ionicons name="checkmark-circle" size={21} color={c.accent}/>:<Ionicons name="chevron-forward" size={17} color={c.muted}/>}
-          </MotionTouchable>
-        </AnimatedReveal>)}
+      <View style={{marginBottom:22}}>
+        <View style={styles.rowBetween}><Text style={text({fontSize:16,fontWeight:'900'})}>Предметы</Text><Text style={muted({fontSize:9,fontWeight:'800',letterSpacing:1})}>ВЫБЕРИ РАЗДЕЛ</Text></View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:8,paddingBottom:5}}>
+          {subjects.map((item,index)=><MotionTouchable key={item.id} onPress={()=>{setSelectedSubject(item.id);setTopicDraft('');}} style={{minWidth:112,padding:13,borderWidth:1,borderColor:selectedSubject===item.id?c.accent:c.line,backgroundColor:selectedSubject===item.id?c.soft:c.card,borderRadius:8}}>
+            <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1,color:selectedSubject===item.id?c.accent:c.muted}}>0{index+1}</Text>
+            <Text numberOfLines={1} style={text({fontSize:12,fontWeight:'900',marginTop:10})}>{item.name}</Text>
+            <Text style={muted({fontSize:9,marginTop:4})}>{item.topics.length} тем</Text>
+          </MotionTouchable>)}
+        </ScrollView>
       </View>
-      <View style={card({padding:15,marginTop:2})}>
-        <View style={{flexDirection:'row',alignItems:'center',gap:9,marginBottom:9}}>
-          <View style={[styles.tileIcon,{backgroundColor:c.soft,width:35,height:35,borderRadius:12}]}><Ionicons name="add-circle-outline" size={19} color={c.accent}/></View>
-          <Text style={text({fontSize:13,fontWeight:'900'})}>Новый предмет</Text>
-        </View>
-        <View style={{flexDirection:'row',gap:8,alignItems:'center'}}>
-          <TextInput value={subjectDraft} onChangeText={setSubjectDraft} placeholder="Например, физика" placeholderTextColor={c.muted} returnKeyType="done" onSubmitEditing={addSubject} style={{flex:1,backgroundColor:c.soft,borderRadius:13,paddingHorizontal:12,paddingVertical:11,color:c.ink,fontSize:12}}/>
-          <MotionTouchable disabled={!subjectDraft.trim()} onPress={addSubject} style={[styles.tileIcon,{backgroundColor:c.accent,width:44,height:44,opacity:subjectDraft.trim()?1:.45}]}><Ionicons name="add" size={22} color="#fff"/></MotionTouchable>
-        </View>
-      </View>
-      {active&&<AnimatedReveal><View style={card({padding:16,marginTop:15})}>
-        <View style={styles.rowBetween}>
-          <View style={{flex:1}}>
-            <Text style={muted({fontSize:9,fontWeight:'900',letterSpacing:1})}>ОТКРЫТЫЙ ПРЕДМЕТ</Text>
-            <Text numberOfLines={1} style={text({fontSize:19,fontWeight:'900',marginTop:5})}>{active.name}</Text>
-            <Text style={muted({fontSize:10,marginTop:4})}>Добавляй сюда отдельные темы</Text>
+      {active&&<AnimatedReveal>
+        <View style={{backgroundColor:theme==='dark'?'#29243B':'#25213A',padding:19,borderRadius:9,marginBottom:18,overflow:'hidden'}}>
+          <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.6,color:'#BDB0F4'}}>ТЕКУЩИЙ ПРЕДМЕТ</Text>
+          <Text style={{fontSize:25,fontWeight:'900',letterSpacing:-.8,color:'#fff',marginTop:13}}>{active.name}</Text>
+          <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginTop:20}}>
+            <Text style={{fontSize:10,color:'#C8C1DB'}}>{active.topics.length} {active.topics.length===1?'тема':'тем'} в разделе</Text>
+            <Ionicons name="book-open-outline" size={25} color="#B9A8FF"/>
           </View>
-          <View style={[styles.tileIcon,{width:48,height:48,borderRadius:16,backgroundColor:c.soft}]}><Ionicons name="folder-open-outline" size={23} color={c.accent}/></View>
         </View>
-        <View style={{flexDirection:'row',gap:8,alignItems:'center',marginBottom:13}}>
-          <TextInput value={topicDraft} onChangeText={setTopicDraft} placeholder="Например, алгебра" placeholderTextColor={c.muted} returnKeyType="done" onSubmitEditing={addTopic} style={{flex:1,backgroundColor:c.soft,borderRadius:13,paddingHorizontal:12,paddingVertical:11,color:c.ink,fontSize:12}}/>
-          <MotionTouchable disabled={!topicDraft.trim()} onPress={addTopic} style={[styles.tileIcon,{backgroundColor:c.accent,width:44,height:44,opacity:topicDraft.trim()?1:.45}]}><Ionicons name="add" size={22} color="#fff"/></MotionTouchable>
+        <View style={{marginBottom:21}}>
+          <View style={styles.rowBetween}><Text style={text({fontSize:16,fontWeight:'900'})}>Содержание</Text><Text style={muted({fontSize:9,fontWeight:'800'})}>{active.topics.length} ЭЛЕМЕНТОВ</Text></View>
+          {active.topics.length?active.topics.map((topic,index)=><View key={active.id+'-'+index} style={{minHeight:62,flexDirection:'row',alignItems:'center',borderBottomWidth:1,borderColor:c.line,paddingVertical:10,gap:13}}>
+            <Text style={{fontSize:12,fontWeight:'900',color:c.accent,width:25}}>{String(index+1).padStart(2,'0')}</Text>
+            <View style={{flex:1}}><Text style={text({fontSize:12,fontWeight:'800'})}>{topic}</Text><Text style={muted({fontSize:9,marginTop:3})}>Учебная тема</Text></View>
+            <Ionicons name="arrow-up-right" size={17} color={c.muted}/>
+          </View>):<View style={{paddingVertical:24,borderBottomWidth:1,borderColor:c.line,alignItems:'center'}}><Ionicons name="documents-outline" size={26} color={c.muted}/><Text style={text({fontSize:12,fontWeight:'800',marginTop:9})}>Раздел пока пуст</Text><Text style={muted({fontSize:10,marginTop:4})}>Добавь первую тему ниже.</Text></View>}
         </View>
-        {active.topics.length?active.topics.map((topic,index)=><View key={active.id+'-'+index} style={[styles.task,{backgroundColor:c.bg,borderColor:c.line,minHeight:53,marginBottom:8}]}>
-          <View style={[styles.answerLetter,{backgroundColor:c.soft}]}><Text style={{fontSize:10,fontWeight:'900',color:c.accent}}>{String(index+1).padStart(2,'0')}</Text></View>
-          <Text numberOfLines={2} style={text({fontSize:12,fontWeight:'700',flex:1})}>{topic}</Text>
-          <Ionicons name="document-text-outline" size={17} color={c.muted}/>
-        </View>):<View style={[styles.diaryEmpty,{backgroundColor:c.bg,borderColor:c.line,padding:19}]}>
-          <Ionicons name="documents-outline" size={25} color={c.accent}/>
-          <Text style={text({fontSize:12,fontWeight:'800',marginTop:9})}>Пока нет тем</Text>
-          <Text style={muted({fontSize:10,marginTop:4,textAlign:'center'})}>Добавь первую тему в поле выше.</Text>
-        </View>}
-      </View></AnimatedReveal>}
+        <View style={{paddingTop:4,marginBottom:18}}>
+          <Text style={text({fontSize:14,fontWeight:'900',marginBottom:10})}>Добавить тему</Text>
+          <View style={{flexDirection:'row',gap:8,alignItems:'center'}}>
+            <TextInput value={topicDraft} onChangeText={setTopicDraft} placeholder="Название новой темы" placeholderTextColor={c.muted} returnKeyType="done" onSubmitEditing={addTopic} style={{flex:1,backgroundColor:c.card,borderBottomWidth:1,borderColor:c.line,paddingHorizontal:11,paddingVertical:13,color:c.ink,fontSize:12}}/>
+            <MotionTouchable disabled={!topicDraft.trim()} onPress={addTopic} style={{width:45,height:45,backgroundColor:c.accent,alignItems:'center',justifyContent:'center',borderRadius:7,opacity:topicDraft.trim()?1:.4}}><Ionicons name="add" size={22} color="#fff"/></MotionTouchable>
+          </View>
+        </View>
+      </AnimatedReveal>}
+      <View style={{paddingTop:16,borderTopWidth:1,borderColor:c.line,marginBottom:15}}>
+        <Text style={text({fontSize:14,fontWeight:'900',marginBottom:9})}>Новый предмет</Text>
+        <View style={{flexDirection:'row',gap:8,alignItems:'center'}}>
+          <TextInput value={subjectDraft} onChangeText={setSubjectDraft} placeholder="Например, физика" placeholderTextColor={c.muted} returnKeyType="done" onSubmitEditing={addSubject} style={{flex:1,backgroundColor:c.card,borderBottomWidth:1,borderColor:c.line,paddingHorizontal:11,paddingVertical:13,color:c.ink,fontSize:12}}/>
+          <MotionTouchable disabled={!subjectDraft.trim()} onPress={addSubject} style={{width:45,height:45,backgroundColor:c.soft,alignItems:'center',justifyContent:'center',borderRadius:7,opacity:subjectDraft.trim()?1:.4}}><Ionicons name="add" size={22} color={c.accent}/></MotionTouchable>
+        </View>
+      </View>
     </>;
   };
 

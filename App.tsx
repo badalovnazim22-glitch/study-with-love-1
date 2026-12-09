@@ -13,10 +13,10 @@ import * as Clipboard from 'expo-clipboard';
 type Tab = 'home' | 'lessons' | 'quiz' | 'diary' | 'timer' | 'settings' | 'achievements' | 'atmosphere' | 'exam';
 type ThemeName = 'lavender' | 'dark' | 'gold' | 'rose';
 const palettes = {
-  lavender: { bg:'#F1EFE8', card:'#FFFEFA', ink:'#191A22', muted:'#777985', accent:'#6654D9', soft:'#E7E2F8', line:'#DCD9D0' },
-  dark: { bg:'#15161B', card:'#202127', ink:'#F7F5EF', muted:'#A4A3AD', accent:'#B6A8FF', soft:'#302C42', line:'#373741' },
-  gold: { bg:'#F3EFE5', card:'#FFFDF7', ink:'#252018', muted:'#847B6C', accent:'#A77932', soft:'#EDE2CD', line:'#DED5C5' },
-  rose: { bg:'#FCF5F8', card:'#FFFFFF', ink:'#342631', muted:'#9B8794', accent:'#C17BA4', soft:'#F7E7F0', line:'#F2E8EE' }
+  lavender: { bg:'#F4F3EE', card:'#FFFFFF', ink:'#20231F', muted:'#777C73', accent:'#536B58', soft:'#E5EBE3', line:'#DCE1D9' },
+  dark: { bg:'#171B19', card:'#222925', ink:'#F3F4EF', muted:'#A6B0A7', accent:'#B7C9A8', soft:'#303C33', line:'#3A463D' },
+  gold: { bg:'#F4F0E7', card:'#FFFEFA', ink:'#29251E', muted:'#827969', accent:'#94703B', soft:'#ECE4D3', line:'#E0D8C8' },
+  rose: { bg:'#F7F1EF', card:'#FFFCFA', ink:'#302522', muted:'#917F79', accent:'#A66E67', soft:'#F0E2DE', line:'#E8DAD5' }
 };
 const nav: {id:Tab; icon:keyof typeof Ionicons.glyphMap; label:string}[] = [
   {id:'home',icon:'home-outline',label:'Главная'},
@@ -300,8 +300,12 @@ export default function App() {
       <Text style={{fontSize:10,fontWeight:'900',letterSpacing:1.5,color:c.muted,marginBottom:10}}>ПРЕДМЕТЫ</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:8,paddingBottom:17}}>
         {subjects.map((item,index)=>{const count=item.topics.filter(t=>completedTopics.includes(item.id+':'+t)).length;const selected=selectedSubject===item.id;return <MotionTouchable key={item.id} onPress={()=>{setSelectedSubject(item.id);setTopicDraft('');setTopicSearch('');}} style={{paddingVertical:11,paddingHorizontal:14,borderRadius:20,backgroundColor:selected?c.accent:c.soft,borderWidth:1,borderColor:selected?c.accent:c.line,minWidth:112}}><Text style={{fontSize:9,fontWeight:'900',color:selected?'#FFFFFF':c.muted}}>{String(index+1).padStart(2,'0')}  ·  {count}/{item.topics.length}</Text><Text numberOfLines={1} style={{fontSize:12,fontWeight:'900',color:selected?'#FFFFFF':c.ink,marginTop:6}}>{item.name}</Text></MotionTouchable>;})}
-        <MotionTouchable onPress={()=>Alert.prompt?Alert.prompt('Новый предмет','Название предмета',value=>{if(value?.trim()){const id=String(Date.now());setSubjects(items=>[...items,{id,name:value.trim(),topics:[]}]);setSelectedSubject(id);}}):Alert.alert('Добавление предмета','Используй поле ниже, чтобы создать предмет.')} style={{width:48,borderRadius:20,backgroundColor:c.soft,alignItems:'center',justifyContent:'center'}}><Ionicons name="add" size={21} color={c.accent}/></MotionTouchable>
+        <View style={{width:48,borderRadius:20,backgroundColor:c.soft,alignItems:'center',justifyContent:'center'}}><Ionicons name="add" size={21} color={c.accent}/></View>
       </ScrollView>
+      <View style={{flexDirection:'row',alignItems:'center',gap:8,borderBottomWidth:1,borderColor:c.line,marginBottom:18}}>
+        <TextInput value={subjectDraft} onChangeText={setSubjectDraft} placeholder="Добавить свой предмет..." placeholderTextColor={c.muted} onSubmitEditing={()=>{const name=subjectDraft.trim();if(name){const id=String(Date.now());setSubjects(items=>[...items,{id,name,topics:[]}]);setSelectedSubject(id);setSubjectDraft('');}}} style={{flex:1,paddingVertical:11,color:c.ink,fontSize:11}}/>
+        <MotionTouchable disabled={!subjectDraft.trim()} onPress={()=>{const name=subjectDraft.trim();if(name){const id=String(Date.now());setSubjects(items=>[...items,{id,name,topics:[]}]);setSelectedSubject(id);setSubjectDraft('');}}} style={{width:34,height:34,borderRadius:17,backgroundColor:c.accent,alignItems:'center',justifyContent:'center',opacity:subjectDraft.trim()?1:.4}}><Ionicons name="add" size={18} color="#FFFFFF"/></MotionTouchable>
+      </View>
       {active&&<>
         <View style={{paddingVertical:17,borderTopWidth:1,borderBottomWidth:1,borderColor:c.line,marginBottom:19}}>
           <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'flex-end'}}><View style={{flex:1}}><Text style={{fontSize:10,fontWeight:'900',letterSpacing:1.4,color:c.muted}}>ТЕКУЩИЙ ПРЕДМЕТ</Text><Text style={{fontSize:25,fontWeight:'900',letterSpacing:-.8,color:c.ink,marginTop:6}}>{active.name}</Text></View><Text style={{fontSize:27,fontWeight:'900',color:c.accent}}>{progress}%</Text></View>
@@ -526,7 +530,7 @@ export default function App() {
         </View>
         <View style={{flex:1}}>
           <Text style={{fontSize:16,fontWeight:'900',color:'#FFFFFF'}}>Твоя среда обучения</Text>
-          <Text style={{fontSize:10,color:'#E5DFFF',marginTop:4}}>Study with Love · версия {Constants.expoConfig?.version||'1.0.39'}</Text>
+          <Text style={{fontSize:10,color:'#E5DFFF',marginTop:4}}>Study with Love · версия {Constants.expoConfig?.version||'1.0.46'}</Text>
         </View>
       </View>
       <View style={{height:1,backgroundColor:'rgba(255,255,255,.18)',marginVertical:16}}/>
@@ -702,7 +706,7 @@ export default function App() {
 
   const current=tab==='home'?home():tab==='lessons'?lessons():tab==='quiz'?quiz():tab==='diary'?diary():tab==='timer'?timer():tab==='settings'?settings():tab==='atmosphere'?atmosphere():tab==='exam'?exam():achievements();
 
-  return <SafeAreaView style={[styles.safe,{backgroundColor:c.bg}]}><StatusBar barStyle={theme==='dark'?'light-content':'dark-content'} backgroundColor={c.bg}/><Animated.View style={{flex:1,opacity:screenFade,transform:[{translateY:screenOffset}]}}><ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>{current}</ScrollView></Animated.View><View style={styles.navOuter}><BlurView intensity={theme==='dark'?34:38} tint={theme==='dark'?'dark':'default'} experimentalBlurMethod="dimezisBlurView" style={[styles.nav,{borderColor:theme==='dark'?'rgba(190,176,230,.20)':'rgba(128,104,216,.18)',backgroundColor:theme==='dark'?'rgba(35,31,51,.48)':'rgba(255,255,255,.34)'}]}>{nav.map(t=><MotionTouchable key={t.id} onPress={()=>setTab(t.id)} activeOpacity={.75} style={styles.navItem}><View style={[styles.navIcon,{backgroundColor:tab===t.id?(theme==='dark'?'rgba(169,147,255,.2)':'rgba(128,104,216,.13)'):'transparent'}]}><Ionicons name={t.icon} size={22} color={tab===t.id?c.accent:(theme==='dark'?'rgba(220,214,239,.62)':'rgba(83,75,110,.55)')}/>{tab===t.id&&<View style={[styles.navDot,{backgroundColor:c.accent}]}/>}</View></MotionTouchable>)}</BlurView></View></SafeAreaView>;
+  return <SafeAreaView style={[styles.safe,{backgroundColor:c.bg}]}><StatusBar barStyle={theme==='dark'?'light-content':'dark-content'} backgroundColor={c.bg}/><Animated.View style={{flex:1,opacity:screenFade,transform:[{translateY:screenOffset}]}}><ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>{current}</ScrollView></Animated.View><View style={styles.navOuter}><BlurView intensity={theme==='dark'?34:38} tint={theme==='dark'?'dark':'default'} experimentalBlurMethod="dimezisBlurView" style={[styles.nav,{borderColor:theme==='dark'?'#3A463D':'#20231F',backgroundColor:theme==='dark'?'rgba(34,41,37,.96)':'rgba(32,35,31,.96)'}]}>{nav.map(t=><MotionTouchable key={t.id} onPress={()=>setTab(t.id)} activeOpacity={.75} style={styles.navItem}><View style={[styles.navIcon,{backgroundColor:tab===t.id?(theme==='dark'?'rgba(183,201,168,.2)':'rgba(183,201,168,.18)'):'transparent'}]}><Ionicons name={t.icon} size={22} color={tab===t.id?(theme==='dark'?'#B7C9A8':'#B7C9A8'):(theme==='dark'?'rgba(243,244,239,.58)':'rgba(255,255,255,.62)')}/>{tab===t.id&&<View style={[styles.navDot,{backgroundColor:c.accent}]}/>}</View></MotionTouchable>)}</BlurView></View></SafeAreaView>;
 }
 
 const styles=StyleSheet.create({

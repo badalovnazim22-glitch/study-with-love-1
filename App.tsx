@@ -76,6 +76,22 @@ function MotionTouchable(props: React.ComponentProps<typeof TouchableOpacity>) {
 }
 
 
+function AnimatedReveal({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
+  const opacity = useRef(new Animated.Value(0)).current;
+  const offset = useRef(new Animated.Value(10)).current;
+  const scale = useRef(new Animated.Value(0.98)).current;
+  useEffect(() => {
+    const animation = Animated.parallel([
+      Animated.timing(opacity, { toValue: 1, duration: 360, delay, useNativeDriver: true }),
+      Animated.spring(offset, { toValue: 0, speed: 20, bounciness: 3, delay, useNativeDriver: true }),
+      Animated.spring(scale, { toValue: 1, speed: 20, bounciness: 3, delay, useNativeDriver: true })
+    ]);
+    animation.start();
+    return () => animation.stop();
+  }, [delay, opacity, offset, scale]);
+  return <Animated.View style={{ opacity, transform: [{ translateY: offset }, { scale }] }}>{children}</Animated.View>;
+}
+
 function AnimatedProgress({ progress, color, trackColor, style }: { progress: number; color: string; trackColor: string; style?: any }) {
   const animated = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -404,19 +420,19 @@ export default function App() {
       {icon:'timer-outline',name:'Время фокуса',detail:'Запусти первую сессию',unlocked:seconds<session*60}
     ];
     return <>{title('Твои достижения','Награды открываются за реальные действия в приложении.')}
-      <View style={[styles.achievementHero,{backgroundColor:c.soft}]}>
+      <AnimatedReveal><View style={[styles.achievementHero,{backgroundColor:c.soft}]}>
         <View style={styles.achievementProgress}>
           <Text style={text({fontSize:28,fontWeight:'900'})}>{progress}%</Text>
           <Text style={muted({fontSize:9,fontWeight:'800',letterSpacing:1})}>ПРОГРЕСС</Text>
         </View>
-        <View style={{flex:1}}><Text style={text({fontSize:14,fontWeight:'900'})}>Продолжай в своём темпе</Text><Text style={muted({fontSize:10,lineHeight:16,marginTop:5})}>Каждая выполненная задача приближает к новой награде.</Text></View>
-      </View>
-      <View style={styles.grid}>{items.map(item=><View key={item.name} style={[styles.badgeCard,{backgroundColor:c.card,borderColor:item.unlocked?c.accent:c.line,opacity:item.unlocked?1:.65}]}>
+        <View style={{flex:1}}><Text style={text({fontSize:14,fontWeight:'900'})}>Продолжай в своём темпе</Text><Text style={muted({fontSize:10,lineHeight:16,marginTop:5})}>Каждая выполненная задача приближает к новой награде.</Text><AnimatedProgress progress={progress} color={c.accent} trackColor={c.card} style={{marginTop:10,height:6}}/><Text style={muted({fontSize:9,marginTop:5}}>{items.filter(item=>item.unlocked).length} из {items.length} наград открыто</Text></View>
+      </View></AnimatedReveal>
+      <View style={styles.grid}>{items.map((item,index)=><AnimatedReveal key={item.name} delay={index*55}><View style={[styles.badgeCard,{backgroundColor:c.card,borderColor:item.unlocked?c.accent:c.line,opacity:item.unlocked?1:.65}]}>
         <View style={[styles.tileIcon,{backgroundColor:item.unlocked?c.soft:c.bg}]}><Ionicons name={item.icon as any} size={24} color={item.unlocked?c.accent:c.muted}/></View>
         <Text style={text({fontSize:11,fontWeight:'800',marginTop:8,textAlign:'center'})}>{item.name}</Text>
         <Text style={muted({fontSize:9,marginTop:4,textAlign:'center'})}>{item.detail}</Text>
         <Text style={{fontSize:8,fontWeight:'900',color:item.unlocked?'#39956A':c.muted,marginTop:6}}>{item.unlocked?'ОТКРЫТО':'ЕЩЁ ВПЕРЕДИ'}</Text>
-      </View>)}</View>
+      </View></AnimatedReveal>)}</View>
     </>;
   };
 

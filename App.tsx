@@ -98,8 +98,8 @@ function AnimatedProgress({ progress, color, trackColor, style }: { progress: nu
     Animated.timing(animated, { toValue: Math.max(0, Math.min(100, progress)), duration: 650, useNativeDriver: false }).start();
   }, [animated, progress]);
   const width = animated.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] });
-  return <View style={[{ height: 7, borderRadius: 8, overflow: 'hidden', backgroundColor: trackColor }, style]}>
-    <Animated.View style={{ height: '100%', width, borderRadius: 8, backgroundColor: color }} />
+  return <View style={[{ height: 7, borderRadius:15, overflow: 'hidden', backgroundColor: trackColor }, style]}>
+    <Animated.View style={{ height: '100%', width, borderRadius:15, backgroundColor: color }} />
   </View>;
 }
 
@@ -237,7 +237,7 @@ export default function App() {
       <View style={{paddingTop:7,marginBottom:25}}>
         <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
           <View><Text style={{fontSize:9,fontWeight:'900',letterSpacing:2,color:c.accent}}>STUDY WITH LOVE</Text><Text style={muted({fontSize:10,marginTop:5})}>{today}</Text></View>
-          <MotionTouchable onPress={()=>setTab('settings')} style={{width:42,height:42,borderRadius:8,borderWidth:1,borderColor:c.line,alignItems:'center',justifyContent:'center',backgroundColor:c.card}}><Ionicons name="settings-outline" size={18} color={c.ink}/></MotionTouchable>
+          <MotionTouchable onPress={()=>setTab('settings')} style={{width:42,height:42,borderRadius:15,borderWidth:1,borderColor:c.line,alignItems:'center',justifyContent:'center',backgroundColor:c.card}}><Ionicons name="settings-outline" size={18} color={c.ink}/></MotionTouchable>
         </View>
         <Text style={text({fontSize:36,fontWeight:'900',letterSpacing:-1.9,lineHeight:40,marginTop:21})}>День за днём.{ '\\n' }Шаг за шагом.</Text>
         <Text style={muted({fontSize:12,lineHeight:19,marginTop:9,maxWidth:285})}>Твоё пространство для знаний, концентрации и личного прогресса.</Text>
@@ -299,7 +299,7 @@ export default function App() {
         <Text style={text({fontSize:35,fontWeight:'900',letterSpacing:-1.8,lineHeight:39,marginTop:12})}>Твоя карта{ '\\n' }знаний.</Text>
         <Text style={muted({fontSize:12,lineHeight:19,marginTop:9,maxWidth:300})}>Собирай предметы, разбивай большие цели на темы и отмечай каждый пройденный шаг.</Text>
       </View>
-      <View style={{backgroundColor:c.ink,padding:18,borderRadius:10,marginBottom:21}}>
+      <View style={{backgroundColor:c.ink,padding:18,borderRadius:17,marginBottom:21}}>
         <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.7,color:'#C7B9FF'}}>УЧЕБНАЯ БИБЛИОТЕКА</Text>
         <View style={{flexDirection:'row',alignItems:'flex-end',justifyContent:'space-between',marginTop:15}}>
           <View><Text style={{fontSize:30,fontWeight:'900',color:'#FFFFFF'}}>{subjects.length}</Text><Text style={{fontSize:9,fontWeight:'800',letterSpacing:1,color:'rgba(255,255,255,.65)',marginTop:3}}>ПРЕДМЕТОВ</Text></View>
@@ -316,7 +316,7 @@ export default function App() {
             const count=item.topics.filter(t=>completedTopics.includes(item.id+':'+t)).length;
             const percent=item.topics.length?Math.round(count/item.topics.length*100):0;
             const selected=selectedSubject===item.id;
-            return <MotionTouchable key={item.id} onPress={()=>{setSelectedSubject(item.id);setTopicDraft('');setTopicSearch('');}} style={{width:145,padding:13,borderWidth:1,borderColor:selected?c.accent:c.line,backgroundColor:selected?c.soft:c.card,borderRadius:8}}>
+            return <MotionTouchable key={item.id} onPress={()=>{setSelectedSubject(item.id);setTopicDraft('');setTopicSearch('');}} style={{width:145,padding:13,borderWidth:1,borderColor:selected?c.accent:c.line,backgroundColor:selected?c.soft:c.card,borderRadius:15}}>
               <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}><Text style={{fontSize:9,fontWeight:'900',letterSpacing:1,color:selected?c.accent:c.muted}}>{String(index+1).padStart(2,'0')}</Text><Ionicons name={selected?'bookmark':'bookmark-outline'} size={15} color={selected?c.accent:c.muted}/></View>
               <Text numberOfLines={1} style={text({fontSize:12,fontWeight:'900',marginTop:13})}>{item.name}</Text>
               <Text style={muted({fontSize:9,marginTop:4})}>{count} из {item.topics.length} тем</Text>
@@ -326,7 +326,7 @@ export default function App() {
         </ScrollView>
       </View>
       {active&&<AnimatedReveal>
-        <View style={{backgroundColor:theme==='dark'?'#29243B':'#25213A',padding:18,borderRadius:10,marginBottom:17}}>
+        <View style={{backgroundColor:theme==='dark'?'#29243B':'#25213A',padding:18,borderRadius:17,marginBottom:17}}>
           <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
             <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.6,color:'#BDB0F4'}}>ТЕКУЩИЙ ПРЕДМЕТ</Text>
             <View style={{flexDirection:'row',alignItems:'center',gap:6}}><Ionicons name="checkmark-circle-outline" size={14} color="#BDB0F4"/><Text style={{fontSize:9,fontWeight:'800',color:'#D8D1EC'}}>{progress}% ЗАВЕРШЕНО</Text></View>
@@ -339,7 +339,7 @@ export default function App() {
           <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:10}}>
             <Text style={text({fontSize:17,fontWeight:'900'})}>План изучения</Text><Text style={muted({fontSize:9,fontWeight:'800'})}>{active.topics.length} ТЕМ</Text>
           </View>
-          <View style={{height:44,flexDirection:'row',alignItems:'center',gap:9,paddingHorizontal:12,backgroundColor:c.card,borderWidth:1,borderColor:c.line,borderRadius:7,marginBottom:10}}>
+          <View style={{height:44,flexDirection:'row',alignItems:'center',gap:9,paddingHorizontal:12,backgroundColor:c.card,borderWidth:1,borderColor:c.line,borderRadius:14,marginBottom:10}}>
             <Ionicons name="search-outline" size={17} color={c.muted}/><TextInput value={topicSearch} onChangeText={setTopicSearch} placeholder="Найти тему в предмете..." placeholderTextColor={c.muted} style={{flex:1,color:c.ink,fontSize:11,paddingVertical:7}}/>
             {!!topicSearch&&<MotionTouchable onPress={()=>setTopicSearch('')}><Ionicons name="close-circle" size={16} color={c.muted}/></MotionTouchable>}
           </View>
@@ -348,26 +348,26 @@ export default function App() {
             return <View key={active.id+'-'+index} style={{minHeight:66,flexDirection:'row',alignItems:'center',borderBottomWidth:1,borderColor:c.line,paddingVertical:10,gap:11}}>
               <Text style={{fontSize:11,fontWeight:'900',color:c.accent,width:24}}>{String(index+1).padStart(2,'0')}</Text>
               <View style={{flex:1}}><Text style={[text({fontSize:12,fontWeight:'800'}),done?{textDecorationLine:'line-through',opacity:.58}:{}]}>{topic}</Text><Text style={muted({fontSize:9,marginTop:3})}>{done?'Тема пройдена':'Отметь, когда закончишь изучение'}</Text></View>
-              <MotionTouchable onPress={()=>toggleTopic(topic)} style={{minWidth:38,minHeight:38,alignItems:'center',justifyContent:'center',backgroundColor:done?c.soft:c.card,borderRadius:7,borderWidth:1,borderColor:done?c.accent:c.line}}><Ionicons name={done?'checkmark-circle':'ellipse-outline'} size={20} color={done?c.accent:c.muted}/></MotionTouchable>
+              <MotionTouchable onPress={()=>toggleTopic(topic)} style={{minWidth:38,minHeight:38,alignItems:'center',justifyContent:'center',backgroundColor:done?c.soft:c.card,borderRadius:14,borderWidth:1,borderColor:done?c.accent:c.line}}><Ionicons name={done?'checkmark-circle':'ellipse-outline'} size={20} color={done?c.accent:c.muted}/></MotionTouchable>
             </View>;
           }):<View style={{paddingVertical:22,alignItems:'center',borderBottomWidth:1,borderColor:c.line}}><Ionicons name="search-outline" size={24} color={c.muted}/><Text style={text({fontSize:12,fontWeight:'800',marginTop:8})}>{active.topics.length?'Темы не найдены':'Пока нет тем'}</Text><Text style={muted({fontSize:10,marginTop:4})}>{active.topics.length?'Попробуй изменить запрос.':'Добавь первую тему в свой учебный план.'}</Text></View>}
         </View>
-        <View style={{backgroundColor:c.card,borderWidth:1,borderColor:c.line,borderRadius:9,padding:14,marginBottom:17}}>
+        <View style={{backgroundColor:c.card,borderWidth:1,borderColor:c.line,borderRadius:16,padding:14,marginBottom:17}}>
           <Text style={text({fontSize:14,fontWeight:'900'})}>Добавить тему</Text>
           <Text style={muted({fontSize:10,marginTop:4,marginBottom:10})}>Раздели предмет на понятные шаги.</Text>
           <View style={{flexDirection:'row',gap:8,alignItems:'center'}}>
-            <TextInput value={topicDraft} onChangeText={setTopicDraft} placeholder="Название новой темы" placeholderTextColor={c.muted} returnKeyType="done" onSubmitEditing={addTopic} style={{flex:1,backgroundColor:c.bg,borderWidth:1,borderColor:c.line,borderRadius:7,paddingHorizontal:11,paddingVertical:12,color:c.ink,fontSize:11}}/>
-            <MotionTouchable disabled={!topicDraft.trim()} onPress={addTopic} style={{width:44,height:44,backgroundColor:c.accent,alignItems:'center',justifyContent:'center',borderRadius:7,opacity:topicDraft.trim()?1:.4}}><Ionicons name="add" size={22} color="#fff"/></MotionTouchable>
+            <TextInput value={topicDraft} onChangeText={setTopicDraft} placeholder="Название новой темы" placeholderTextColor={c.muted} returnKeyType="done" onSubmitEditing={addTopic} style={{flex:1,backgroundColor:c.bg,borderWidth:1,borderColor:c.line,borderRadius:14,paddingHorizontal:11,paddingVertical:12,color:c.ink,fontSize:11}}/>
+            <MotionTouchable disabled={!topicDraft.trim()} onPress={addTopic} style={{width:44,height:44,backgroundColor:c.accent,alignItems:'center',justifyContent:'center',borderRadius:14,opacity:topicDraft.trim()?1:.4}}><Ionicons name="add" size={22} color="#fff"/></MotionTouchable>
           </View>
           {topicDraft.trim()&&active.topics.some(t=>t.toLowerCase()===topicDraft.trim().toLowerCase())&&<Text style={{fontSize:9,color:'#C17B45',marginTop:7}}>Такая тема уже есть в этом предмете.</Text>}
         </View>
       </AnimatedReveal>}
-      <View style={{padding:15,backgroundColor:c.card,borderWidth:1,borderColor:c.line,borderRadius:9,marginBottom:14}}>
+      <View style={{padding:15,backgroundColor:c.card,borderWidth:1,borderColor:c.line,borderRadius:16,marginBottom:14}}>
         <Text style={text({fontSize:14,fontWeight:'900'})}>Добавить предмет</Text>
         <Text style={muted({fontSize:10,marginTop:4,marginBottom:10})}>Создай отдельный раздел для нового направления.</Text>
         <View style={{flexDirection:'row',gap:8,alignItems:'center'}}>
-          <TextInput value={subjectDraft} onChangeText={setSubjectDraft} placeholder="Например, физика" placeholderTextColor={c.muted} returnKeyType="done" onSubmitEditing={addSubject} style={{flex:1,backgroundColor:c.bg,borderWidth:1,borderColor:c.line,borderRadius:7,paddingHorizontal:11,paddingVertical:12,color:c.ink,fontSize:11}}/>
-          <MotionTouchable disabled={!subjectDraft.trim()} onPress={addSubject} style={{width:44,height:44,backgroundColor:c.soft,alignItems:'center',justifyContent:'center',borderRadius:7,opacity:subjectDraft.trim()?1:.4}}><Ionicons name="add" size={22} color={c.accent}/></MotionTouchable>
+          <TextInput value={subjectDraft} onChangeText={setSubjectDraft} placeholder="Например, физика" placeholderTextColor={c.muted} returnKeyType="done" onSubmitEditing={addSubject} style={{flex:1,backgroundColor:c.bg,borderWidth:1,borderColor:c.line,borderRadius:14,paddingHorizontal:11,paddingVertical:12,color:c.ink,fontSize:11}}/>
+          <MotionTouchable disabled={!subjectDraft.trim()} onPress={addSubject} style={{width:44,height:44,backgroundColor:c.soft,alignItems:'center',justifyContent:'center',borderRadius:14,opacity:subjectDraft.trim()?1:.4}}><Ionicons name="add" size={22} color={c.accent}/></MotionTouchable>
         </View>
       </View>
       {active&&active.id!=='math'&&active.id!=='english'&&<MotionTouchable onPress={removeSubject} style={{minHeight:42,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:7,marginBottom:14}}><Ionicons name="trash-outline" size={15} color={c.muted}/><Text style={muted({fontSize:10,fontWeight:'800'})}>Удалить выбранный предмет</Text></MotionTouchable>}
@@ -476,7 +476,7 @@ export default function App() {
     const filters:('Все'|'Короткие'|'Развёрнутые')[]=['Все','Короткие','Развёрнутые'];
     return <>
       {title('Дневник','Личное пространство для идей, наблюдений и небольших побед.')}
-      <View style={{backgroundColor:c.ink,padding:20,borderRadius:12,marginBottom:16,overflow:'hidden'}}>
+      <View style={{backgroundColor:c.ink,padding:20,borderRadius:18,marginBottom:16,overflow:'hidden'}}>
         <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
           <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.8,color:'#C7B9FF'}}>ТВОЁ ПРОСТРАНСТВО</Text>
           <Ionicons name="journal-outline" size={23} color="#C7B9FF"/>
@@ -494,28 +494,28 @@ export default function App() {
           {label('ИДЕИ ДЛЯ ЗАПИСИ')}
         </View>
         <View style={{gap:8}}>
-          {prompts.map((prompt,i)=><MotionTouchable key={prompt} onPress={()=>setNoteDraft(v=>v.trim()?v+'\\n\\n'+prompt+'\\n':prompt+'\\n')} style={{flexDirection:'row',alignItems:'center',padding:12,backgroundColor:c.card,borderWidth:1,borderColor:c.line,borderRadius:8,gap:11}}>
-            <View style={{width:29,height:29,alignItems:'center',justifyContent:'center',backgroundColor:c.soft,borderRadius:8}}><Ionicons name={i===0?'sunny-outline':i===1?'bulb-outline':'calendar-outline'} size={16} color={c.accent}/></View>
+          {prompts.map((prompt,i)=><MotionTouchable key={prompt} onPress={()=>setNoteDraft(v=>v.trim()?v+'\\n\\n'+prompt+'\\n':prompt+'\\n')} style={{flexDirection:'row',alignItems:'center',padding:12,backgroundColor:c.card,borderWidth:1,borderColor:c.line,borderRadius:15,gap:11}}>
+            <View style={{width:29,height:29,alignItems:'center',justifyContent:'center',backgroundColor:c.soft,borderRadius:15}}><Ionicons name={i===0?'sunny-outline':i===1?'bulb-outline':'calendar-outline'} size={16} color={c.accent}/></View>
             <Text style={[text({fontSize:11,fontWeight:'700'}),{flex:1}]}>{prompt}</Text>
             <Ionicons name="arrow-forward" size={15} color={c.muted}/>
           </MotionTouchable>)}
         </View>
       </View>
-      <View style={{backgroundColor:c.card,borderWidth:1,borderColor:c.line,borderRadius:10,padding:15,marginBottom:19}}>
+      <View style={{backgroundColor:c.card,borderWidth:1,borderColor:c.line,borderRadius:17,padding:15,marginBottom:19}}>
         <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
           <View><Text style={text({fontSize:16,fontWeight:'900'})}>Новая запись</Text><Text style={muted({fontSize:10,marginTop:4})}>Не нужно подбирать идеальные слова.</Text></View>
-          <View style={{width:35,height:35,alignItems:'center',justifyContent:'center',backgroundColor:c.soft,borderRadius:9}}><Ionicons name="create-outline" size={19} color={c.accent}/></View>
+          <View style={{width:35,height:35,alignItems:'center',justifyContent:'center',backgroundColor:c.soft,borderRadius:16}}><Ionicons name="create-outline" size={19} color={c.accent}/></View>
         </View>
-        <TextInput value={noteDraft} onChangeText={setNoteDraft} multiline maxLength={1200} placeholder="Запиши мысль, план или событие..." placeholderTextColor={c.muted} textAlignVertical="top" style={{minHeight:142,marginTop:14,padding:13,borderWidth:1,borderColor:c.line,borderRadius:8,color:c.ink,backgroundColor:c.bg,fontSize:13,lineHeight:21}}/>
+        <TextInput value={noteDraft} onChangeText={setNoteDraft} multiline maxLength={1200} placeholder="Запиши мысль, план или событие..." placeholderTextColor={c.muted} textAlignVertical="top" style={{minHeight:142,marginTop:14,padding:13,borderWidth:1,borderColor:c.line,borderRadius:15,color:c.ink,backgroundColor:c.bg,fontSize:13,lineHeight:21}}/>
         <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginTop:9}}>
           <Text style={muted({fontSize:9})}>{wordCount} слов</Text>
           <Text style={muted({fontSize:9,fontWeight:'700'})}>{noteDraft.length}/1200</Text>
         </View>
         <View style={{flexDirection:'row',gap:8,marginTop:13}}>
-          <MotionTouchable disabled={!noteDraft.trim()} onPress={saveNote} style={{flex:1,minHeight:46,backgroundColor:c.accent,opacity:noteDraft.trim()?1:.4,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:8,borderRadius:7}}>
+          <MotionTouchable disabled={!noteDraft.trim()} onPress={saveNote} style={{flex:1,minHeight:46,backgroundColor:c.accent,opacity:noteDraft.trim()?1:.4,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:8,borderRadius:14}}>
             <Ionicons name="checkmark-circle-outline" size={17} color="#FFFFFF"/><Text style={{color:'#FFFFFF',fontSize:11,fontWeight:'900'}}>Сохранить запись</Text>
           </MotionTouchable>
-          <MotionTouchable onPress={()=>setNoteDraft('')} style={{width:47,minHeight:46,backgroundColor:c.soft,alignItems:'center',justifyContent:'center',borderRadius:7}}><Ionicons name="close-outline" size={20} color={c.accent}/></MotionTouchable>
+          <MotionTouchable onPress={()=>setNoteDraft('')} style={{width:47,minHeight:46,backgroundColor:c.soft,alignItems:'center',justifyContent:'center',borderRadius:14}}><Ionicons name="close-outline" size={20} color={c.accent}/></MotionTouchable>
         </View>
       </View>
       <View style={{marginBottom:11}}>
@@ -524,24 +524,24 @@ export default function App() {
           <Text style={muted({fontSize:9,fontWeight:'800',letterSpacing:1})}>МОЯ ИСТОРИЯ</Text>
         </View>
         <View style={{flexDirection:'row',gap:7,marginBottom:11}}>
-          {filters.map(filter=><MotionTouchable key={filter} onPress={()=>setDiaryFilter(filter)} style={{paddingHorizontal:13,paddingVertical:9,borderRadius:7,backgroundColor:diaryFilter===filter?c.soft:c.card,borderWidth:1,borderColor:diaryFilter===filter?c.accent:c.line}}>
+          {filters.map(filter=><MotionTouchable key={filter} onPress={()=>setDiaryFilter(filter)} style={{paddingHorizontal:13,paddingVertical:9,borderRadius:14,backgroundColor:diaryFilter===filter?c.soft:c.card,borderWidth:1,borderColor:diaryFilter===filter?c.accent:c.line}}>
             <Text style={{fontSize:10,fontWeight:'800',color:diaryFilter===filter?c.accent:c.muted}}>{filter}</Text>
           </MotionTouchable>)}
         </View>
-        <View style={{height:46,flexDirection:'row',alignItems:'center',gap:9,paddingHorizontal:12,backgroundColor:c.card,borderWidth:1,borderColor:c.line,borderRadius:7}}>
+        <View style={{height:46,flexDirection:'row',alignItems:'center',gap:9,paddingHorizontal:12,backgroundColor:c.card,borderWidth:1,borderColor:c.line,borderRadius:14}}>
           <Ionicons name="search-outline" size={17} color={c.muted}/>
           <TextInput value={noteSearch} onChangeText={setNoteSearch} placeholder="Поиск по тексту записей..." placeholderTextColor={c.muted} style={{flex:1,color:c.ink,fontSize:11,paddingVertical:7}}/>
           {!!noteSearch&&<MotionTouchable onPress={()=>setNoteSearch('')}><Ionicons name="close-circle" size={17} color={c.muted}/></MotionTouchable>}
         </View>
       </View>
-      {visibleNotes.length===0?<View style={{padding:23,alignItems:'center',backgroundColor:c.card,borderWidth:1,borderColor:c.line,borderRadius:9,marginBottom:12}}>
+      {visibleNotes.length===0?<View style={{padding:23,alignItems:'center',backgroundColor:c.card,borderWidth:1,borderColor:c.line,borderRadius:16,marginBottom:12}}>
         <View style={{width:49,height:49,alignItems:'center',justifyContent:'center',backgroundColor:c.soft,borderRadius:14}}><Ionicons name={notes.length?'search-outline':'book-outline'} size={23} color={c.accent}/></View>
         <Text style={text({fontSize:13,fontWeight:'900',marginTop:12})}>{notes.length?'Ничего не найдено':'Здесь пока тихо'}</Text>
         <Text style={muted({fontSize:10,lineHeight:16,textAlign:'center',marginTop:5})}>{notes.length?'Измени запрос или выбери другой фильтр.':'Первая запись станет началом твоей личной истории.'}</Text>
       </View>:visibleNotes.map((n,index)=><AnimatedReveal key={n.id} delay={Math.min(index*35,180)}>
-        <View style={{backgroundColor:c.card,borderWidth:1,borderColor:c.line,borderRadius:9,padding:14,marginBottom:9}}>
+        <View style={{backgroundColor:c.card,borderWidth:1,borderColor:c.line,borderRadius:16,padding:14,marginBottom:9}}>
           <View style={{flexDirection:'row',alignItems:'center',gap:8,marginBottom:11}}>
-            <View style={{width:28,height:28,alignItems:'center',justifyContent:'center',backgroundColor:c.soft,borderRadius:8}}><Ionicons name="calendar-outline" size={14} color={c.accent}/></View>
+            <View style={{width:28,height:28,alignItems:'center',justifyContent:'center',backgroundColor:c.soft,borderRadius:15}}><Ionicons name="calendar-outline" size={14} color={c.accent}/></View>
             <Text style={[muted({fontSize:10,fontWeight:'800'}),{flex:1}]}>{n.date}</Text>
             <Text style={muted({fontSize:9})}>{n.text.trim().split(/\s+/).filter(Boolean).length} слов</Text>
             <MotionTouchable onPress={()=>Clipboard.setStringAsync(n.text)} style={{padding:5}}><Ionicons name="copy-outline" size={15} color={c.muted}/></MotionTouchable>
@@ -628,7 +628,7 @@ export default function App() {
     const unlocked=items.filter(item=>item.unlocked).length;
     return <>
       {title('Достижения','Отмечай маленькие победы. Они складываются в большой результат.')}
-      <View style={{backgroundColor:c.ink,borderRadius:12,padding:20,marginBottom:17}}>
+      <View style={{backgroundColor:c.ink,borderRadius:18,padding:20,marginBottom:17}}>
         <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.8,color:theme==='dark'?'#B6A8FF':'#C7B9FF'}}>ТВОЙ УЧЕБНЫЙ ПУТЬ</Text>
         <View style={{flexDirection:'row',alignItems:'flex-end',justifyContent:'space-between',marginTop:18}}>
           <View>
@@ -656,7 +656,7 @@ export default function App() {
       </View>
       {items.map((item,index)=><AnimatedReveal key={item.name} delay={index*45}>
         <View style={{minHeight:78,backgroundColor:c.card,borderBottomWidth:1,borderBottomColor:c.line,paddingVertical:13,flexDirection:'row',alignItems:'center',gap:13}}>
-          <View style={{width:46,height:46,borderRadius:10,backgroundColor:item.unlocked?c.soft:c.bg,alignItems:'center',justifyContent:'center'}}>
+          <View style={{width:46,height:46,borderRadius:17,backgroundColor:item.unlocked?c.soft:c.bg,alignItems:'center',justifyContent:'center'}}>
             <Ionicons name={item.icon as any} size={22} color={item.unlocked?c.accent:c.muted}/>
           </View>
           <View style={{flex:1}}>
@@ -674,7 +674,7 @@ export default function App() {
   };
 
   const settings=()=> <>{title('Настройки','Твоё пространство — твои правила.')}
-    <View style={{padding:19,backgroundColor:theme==='dark'?'#29243B':'#25213A',borderRadius:8,marginBottom:24}}>
+    <View style={{padding:19,backgroundColor:theme==='dark'?'#29243B':'#25213A',borderRadius:15,marginBottom:24}}>
       <Text style={{fontSize:9,fontWeight:'900',letterSpacing:2,color:'#BDB0F4'}}>STUDY WITH LOVE / ПАРАМЕТРЫ</Text>
       <View style={{flexDirection:'row',alignItems:'center',marginTop:17,gap:13}}>
         <View style={{width:52,height:52,backgroundColor:'rgba(185,168,255,.16)',alignItems:'center',justifyContent:'center',borderRadius:16}}><Ionicons name="options-outline" size={25} color="#C9BCFF"/></View>
@@ -682,7 +682,7 @@ export default function App() {
       </View>
       <View style={{height:1,backgroundColor:'rgba(255,255,255,.15)',marginTop:18,marginBottom:14}}/>
       <Text style={{fontSize:10,color:'#C8C1DB',lineHeight:16}}>{updateStatus}</Text>
-      <MotionTouchable disabled={updating} onPress={checkAndInstallUpdate} style={{marginTop:13,minHeight:43,paddingHorizontal:15,backgroundColor:'#B9A8FF',alignSelf:'flex-start',borderRadius:5,flexDirection:'row',alignItems:'center',gap:8,opacity:updating ? 0.6 : 1}}>
+      <MotionTouchable disabled={updating} onPress={checkAndInstallUpdate} style={{marginTop:13,minHeight:43,paddingHorizontal:15,backgroundColor:'#B9A8FF',alignSelf:'flex-start',borderRadius:12,flexDirection:'row',alignItems:'center',gap:8,opacity:updating ? 0.6 : 1}}>
         <Ionicons name={updating?'time-outline':'download-outline'} size={16} color="#211B35"/><Text style={{fontSize:11,fontWeight:'900',color:'#211B35'}}>{updating?'Проверяем…':'Проверить обновления'}</Text>
       </MotionTouchable>
     </View>
@@ -690,18 +690,18 @@ export default function App() {
       <View style={{flexDirection:'row',alignItems:'flex-end',justifyContent:'space-between',marginBottom:13}}><View><Text style={text({fontSize:19,fontWeight:'900',letterSpacing:-.5})}>Визуальная тема</Text><Text style={muted({fontSize:10,marginTop:4})}>Выбери настроение интерфейса</Text></View><Text style={{fontSize:9,fontWeight:'900',letterSpacing:1,color:c.accent}}>01 / 03</Text></View>
       <View style={{gap:0}}>
         {([{id:'lavender',name:'Лавандовая',desc:'Светлая и спокойная',col:'#8068D8',bg:'#F1EFE8'},{id:'dark',name:'Тёмная',desc:'Для вечерних занятий',col:'#B6A8FF',bg:'#242132'},{id:'gold',name:'Золотая',desc:'Тёплая нейтральная палитра',col:'#B58B45',bg:'#F3EFE5'},{id:'rose',name:'Розовая',desc:'Мягкие розовые акценты',col:'#C17BA4',bg:'#FCF5F8'}] as const).map((t,index)=><MotionTouchable key={t.id} onPress={()=>setTheme(t.id)} style={{minHeight:68,flexDirection:'row',alignItems:'center',paddingVertical:10,borderBottomWidth:1,borderColor:c.line,gap:12}}>
-          <View style={{width:42,height:42,backgroundColor:t.bg,borderRadius:8,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:c.line}}><View style={{width:20,height:20,borderRadius:10,backgroundColor:t.col}}/></View>
+          <View style={{width:42,height:42,backgroundColor:t.bg,borderRadius:15,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:c.line}}><View style={{width:20,height:20,borderRadius:17,backgroundColor:t.col}}/></View>
           <View style={{flex:1}}><Text style={text({fontSize:12,fontWeight:'800'})}>{t.name}</Text><Text style={muted({fontSize:10,marginTop:3})}>{t.desc}</Text></View>
-          <View style={{width:22,height:22,borderRadius:11,borderWidth:1.5,borderColor:theme===t.id?c.accent:c.muted,alignItems:'center',justifyContent:'center'}}>{theme===t.id&&<View style={{width:11,height:11,borderRadius:6,backgroundColor:c.accent}}/>}</View>
+          <View style={{width:22,height:22,borderRadius:17,borderWidth:1.5,borderColor:theme===t.id?c.accent:c.muted,alignItems:'center',justifyContent:'center'}}>{theme===t.id&&<View style={{width:11,height:11,borderRadius:12,backgroundColor:c.accent}}/>}</View>
         </MotionTouchable>)}
       </View>
     </View>
     <View style={{marginBottom:22}}>
       <View style={{marginBottom:8}}><Text style={text({fontSize:19,fontWeight:'900',letterSpacing:-.5})}>Поведение</Text><Text style={muted({fontSize:10,marginTop:4})}>Настройки приложения на устройстве</Text></View>
       {[{name:'Уведомления',desc:'Переключатель предпочтения уведомлений',icon:'notifications-outline' as const,value:notifications,toggle:()=>setNotifications(v=>!v)},{name:'Звуковые эффекты',desc:'Предпочтение звукового сопровождения',icon:'volume-high-outline' as const,value:sound,toggle:()=>setSound(v=>!v)}].map(item=><MotionTouchable key={item.name} onPress={item.toggle} style={{minHeight:72,flexDirection:'row',alignItems:'center',borderBottomWidth:1,borderColor:c.line,gap:12}}>
-        <View style={{width:38,height:38,backgroundColor:c.soft,borderRadius:8,alignItems:'center',justifyContent:'center'}}><Ionicons name={item.icon} size={19} color={c.accent}/></View>
+        <View style={{width:38,height:38,backgroundColor:c.soft,borderRadius:15,alignItems:'center',justifyContent:'center'}}><Ionicons name={item.icon} size={19} color={c.accent}/></View>
         <View style={{flex:1}}><Text style={text({fontSize:12,fontWeight:'800'})}>{item.name}</Text><Text style={muted({fontSize:9,marginTop:3})}>{item.desc}</Text></View>
-        <View style={{width:40,height:23,borderRadius:13,padding:3,backgroundColor:item.value?c.accent:c.line,justifyContent:item.value?'flex-end':'flex-start'}}><View style={{width:17,height:17,borderRadius:9,backgroundColor:'#fff'}}/></View>
+        <View style={{width:40,height:23,borderRadius:18,padding:3,backgroundColor:item.value?c.accent:c.line,justifyContent:item.value?'flex-end':'flex-start'}}><View style={{width:17,height:17,borderRadius:16,backgroundColor:'#fff'}}/></View>
       </MotionTouchable>)}
     </View>
     <View style={{borderTopWidth:1,borderColor:c.line,paddingTop:17}}>
@@ -717,7 +717,7 @@ export default function App() {
     const selected=sounds.find(item=>item.id===atmosphereChoice)||sounds[0];
     return <>
       {title('Атмосфера','Создай спокойное пространство для занятий.')}
-      <View style={{backgroundColor:c.soft,borderRadius:12,padding:20,marginBottom:22,overflow:'hidden'}}>
+      <View style={{backgroundColor:c.soft,borderRadius:18,padding:20,marginBottom:22,overflow:'hidden'}}>
         <Text style={muted({fontSize:9,fontWeight:'900',letterSpacing:1.7})}>ТВОЁ ПРОСТРАНСТВО</Text>
         <View style={{flexDirection:'row',alignItems:'center',marginTop:22,marginBottom:20}}>
           <View style={{width:88,height:88,borderRadius:44,backgroundColor:c.card,alignItems:'center',justifyContent:'center'}}>
@@ -737,7 +737,7 @@ export default function App() {
         {label('4 РЕЖИМА')}
       </View>
       <View style={{flexDirection:'row',flexWrap:'wrap',gap:10,marginBottom:16}}>
-        {sounds.map((item,index)=><MotionTouchable key={item.id} onPress={()=>setAtmosphereChoice(item.id)} style={{width:'48%',minHeight:126,backgroundColor:c.card,borderWidth:1,borderColor:atmosphereChoice===item.id?c.accent:c.line,borderRadius:9,padding:13,justifyContent:'space-between'}}>
+        {sounds.map((item,index)=><MotionTouchable key={item.id} onPress={()=>setAtmosphereChoice(item.id)} style={{width:'48%',minHeight:126,backgroundColor:c.card,borderWidth:1,borderColor:atmosphereChoice===item.id?c.accent:c.line,borderRadius:16,padding:13,justifyContent:'space-between'}}>
           <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
             <Ionicons name={item.icon} size={23} color={atmosphereChoice===item.id?c.accent:c.muted}/>
             {atmosphereChoice===item.id&&<Ionicons name="checkmark-circle" size={17} color={c.accent}/>}
@@ -748,7 +748,7 @@ export default function App() {
           </View>
         </MotionTouchable>)}
       </View>
-      <View style={{padding:14,backgroundColor:c.card,borderRadius:9,flexDirection:'row',gap:10,alignItems:'flex-start'}}>
+      <View style={{padding:14,backgroundColor:c.card,borderRadius:16,flexDirection:'row',gap:10,alignItems:'flex-start'}}>
         <Ionicons name="information-circle-outline" size={18} color={c.accent}/>
         <Text style={muted({fontSize:10,flex:1,lineHeight:16})}>Сейчас переключается визуальный режим. Звуковые дорожки пока не подключены — не буду показывать выбор как работающий аудиоплеер.</Text>
       </View>
@@ -761,5 +761,5 @@ export default function App() {
 }
 
 const styles=StyleSheet.create({
- safe:{flex:1},topbar:{paddingHorizontal:21,paddingTop:10,paddingBottom:13,flexDirection:'row',justifyContent:'space-between',alignItems:'center'},gear:{width:42,height:42,borderRadius:15,alignItems:'center',justifyContent:'center'},scroll:{paddingHorizontal:19,paddingBottom:112},text:{},muted:{},card:{borderRadius:10,borderWidth:0,padding:18},hero:{borderRadius:27,padding:22,minHeight:202,flexDirection:'row',alignItems:'center',overflow:'hidden',marginBottom:25,elevation:5,shadowColor:'#7560C5',shadowOpacity:.2,shadowRadius:18,shadowOffset:{width:0,height:9}},heroTitle:{fontSize:32,lineHeight:36,fontWeight:'900',color:'#fff',letterSpacing:-1.15,marginTop:13},heroSub:{fontSize:11,lineHeight:17,color:'#F0EBFF',marginTop:9,maxWidth:205},heroArt:{width:82,height:82,borderRadius:28,backgroundColor:'rgba(255,255,255,.18)',alignItems:'center',justifyContent:'center',transform:[{rotate:'-8deg'}],borderWidth:1,borderColor:'rgba(255,255,255,.24)'},heroOrb:{position:'absolute',width:16,height:16,borderRadius:8,backgroundColor:'#F8DDF5',right:-7,bottom:1},rowBetween:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:13},stats:{flexDirection:'row',gap:7,marginBottom:15},stat:{flex:1,minHeight:76,borderRadius:17,borderWidth:1,paddingHorizontal:8,paddingVertical:9,flexDirection:'row',alignItems:'center',gap:7},statIcon:{width:29,height:29,borderRadius:10,alignItems:'center',justifyContent:'center'},dailyPlan:{borderWidth:1,borderRadius:21,padding:16,marginBottom:24},planCount:{minWidth:46,height:38,borderRadius:13,alignItems:'center',justifyContent:'center',paddingHorizontal:8},grid:{flexDirection:'row',flexWrap:'wrap',gap:10,marginBottom:12},tile:{width:'48%',minHeight:104,borderRadius:20,borderWidth:1,padding:13,flexDirection:'row',alignItems:'center',justifyContent:'space-between'},tileIcon:{width:42,height:42,borderRadius:14,alignItems:'center',justifyContent:'center'},achievementBanner:{borderRadius:18,padding:15,flexDirection:'row',alignItems:'center',marginTop:7},primary:{width:'100%',minHeight:49,borderRadius:9,overflow:'hidden',marginTop:14},primaryGradient:{minHeight:49,borderRadius:9,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:8},primaryText:{color:'#fff',fontSize:12,fontWeight:'800'},track:{height:7,borderRadius:8,overflow:'hidden',marginTop:13},fill:{height:7,borderRadius:8},task:{minHeight:59,borderRadius:9,borderWidth:1,paddingHorizontal:14,marginBottom:9,flexDirection:'row',alignItems:'center',gap:12},checkbox:{width:22,height:22,borderRadius:8,borderWidth:1.5,alignItems:'center',justifyContent:'center'},row:{flexDirection:'row',gap:8,marginBottom:13},pill:{minHeight:39,borderWidth:1,borderRadius:9,alignItems:'center',justifyContent:'center',paddingHorizontal:8},answer:{minHeight:54,borderWidth:1,borderRadius:9,marginTop:9,paddingHorizontal:12,flexDirection:'row',alignItems:'center',justifyContent:'space-between'},answerLetter:{width:27,height:27,borderRadius:9,alignItems:'center',justifyContent:'center'},quizScore:{borderRadius:9,padding:15,flexDirection:'row',alignItems:'center',marginBottom:17},scoreDivider:{width:1,height:38,backgroundColor:'rgba(120,105,150,.2)',marginHorizontal:20},quizFeedback:{borderRadius:14,padding:12,marginTop:13,flexDirection:'row',alignItems:'center',gap:10},tip:{padding:16,borderRadius:17,flexDirection:'row',alignItems:'center',gap:12},timerRing:{width:220,height:220,borderRadius:110,borderWidth:10,alignItems:'center',justifyContent:'center',marginVertical:12},timerProgress:{position:'absolute',width:220,height:220,borderRadius:110,borderWidth:10,borderLeftColor:'transparent',borderBottomColor:'transparent',transform:[{rotate:'-45deg'}]},badgeCard:{width:'48%',minHeight:142,borderWidth:1,borderRadius:19,alignItems:'center',justifyContent:'center',padding:12},achievementHero:{borderRadius:22,padding:17,flexDirection:'row',alignItems:'center',gap:16,marginBottom:17},achievementProgress:{width:82,height:82,borderRadius:41,backgroundColor:'rgba(255,255,255,.7)',alignItems:'center',justifyContent:'center'},profile:{borderRadius:20,borderWidth:1,padding:14,flexDirection:'row',alignItems:'center',gap:13},themeGrid:{flexDirection:'row',flexWrap:'wrap',gap:10},searchBox:{minHeight:45,borderRadius:14,borderWidth:1,paddingHorizontal:13,flexDirection:'row',alignItems:'center',gap:9,marginBottom:13},diarySummary:{borderRadius:21,padding:17,flexDirection:'row',alignItems:'center',marginBottom:17},diarySummaryIcon:{width:58,height:58,borderRadius:20,alignItems:'center',justifyContent:'center'},themeChoice:{width:'48%',borderWidth:1,borderRadius:9,padding:10,position:'relative'},settingRow:{minHeight:57,borderRadius:9,borderWidth:1,paddingHorizontal:14,marginBottom:9,flexDirection:'row',alignItems:'center'},switch:{width:39,height:23,borderRadius:15,padding:3,flexDirection:'row',alignItems:'center'},switchDot:{width:17,height:17,borderRadius:9,backgroundColor:'#fff'},navOuter:{position:'absolute',left:0,right:0,bottom:8,zIndex:30,elevation:30,paddingHorizontal:19,paddingTop:5,paddingBottom:0,backgroundColor:'transparent'},nav:{height:66,borderWidth:1,borderRadius:18,overflow:'hidden',flexDirection:'row',justifyContent:'space-around',alignItems:'center',paddingHorizontal:7,elevation:12,shadowColor:'#514477',shadowOpacity:.16,shadowRadius:18,shadowOffset:{width:0,height:7}},navDot:{position:'absolute',width:4,height:4,borderRadius:2,bottom:1},navItem:{flex:1,alignItems:'center',justifyContent:'center',height:'100%'},navIcon:{width:48,height:43,borderRadius:23,alignItems:'center',justifyContent:'center'},diaryHeader:{borderRadius:9,padding:19,flexDirection:'row',alignItems:'center',marginBottom:15},diaryHeaderIcon:{width:66,height:66,borderRadius:23,backgroundColor:'rgba(255,255,255,.65)',alignItems:'center',justifyContent:'center'},diaryComposer:{borderRadius:9,borderWidth:1,padding:16},diaryInput:{minHeight:118,borderRadius:17,borderWidth:1,padding:14,fontSize:13,lineHeight:21,marginTop:13},diarySave:{height:46,borderRadius:15,marginTop:13,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8},diaryListHeading:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:11},diaryCount:{width:37,height:37,borderRadius:13,alignItems:'center',justifyContent:'center'},diaryEmpty:{borderWidth:1,borderRadius:21,padding:24,alignItems:'center',marginTop:5},diaryEntry:{borderWidth:1,borderRadius:9,padding:15,marginBottom:10},diaryEntryTop:{flexDirection:'row',alignItems:'center',gap:9,marginBottom:11},diaryDateIcon:{width:29,height:29,borderRadius:10,alignItems:'center',justifyContent:'center'},diaryAction:{width:30,height:30,borderRadius:10,alignItems:'center',justifyContent:'center'}
+ safe:{flex:1},topbar:{paddingHorizontal:21,paddingTop:10,paddingBottom:13,flexDirection:'row',justifyContent:'space-between',alignItems:'center'},gear:{width:42,height:42,borderRadius:15,alignItems:'center',justifyContent:'center'},scroll:{paddingHorizontal:19,paddingBottom:112},text:{},muted:{},card:{borderRadius:17,borderWidth:0,padding:18},hero:{borderRadius:27,padding:22,minHeight:202,flexDirection:'row',alignItems:'center',overflow:'hidden',marginBottom:25,elevation:5,shadowColor:'#7560C5',shadowOpacity:.2,shadowRadius:18,shadowOffset:{width:0,height:9}},heroTitle:{fontSize:32,lineHeight:36,fontWeight:'900',color:'#fff',letterSpacing:-1.15,marginTop:13},heroSub:{fontSize:11,lineHeight:17,color:'#F0EBFF',marginTop:9,maxWidth:205},heroArt:{width:82,height:82,borderRadius:28,backgroundColor:'rgba(255,255,255,.18)',alignItems:'center',justifyContent:'center',transform:[{rotate:'-8deg'}],borderWidth:1,borderColor:'rgba(255,255,255,.24)'},heroOrb:{position:'absolute',width:16,height:16,borderRadius:15,backgroundColor:'#F8DDF5',right:-7,bottom:1},rowBetween:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:13},stats:{flexDirection:'row',gap:7,marginBottom:15},stat:{flex:1,minHeight:76,borderRadius:17,borderWidth:1,paddingHorizontal:8,paddingVertical:9,flexDirection:'row',alignItems:'center',gap:7},statIcon:{width:29,height:29,borderRadius:17,alignItems:'center',justifyContent:'center'},dailyPlan:{borderWidth:1,borderRadius:21,padding:16,marginBottom:24},planCount:{minWidth:46,height:38,borderRadius:18,alignItems:'center',justifyContent:'center',paddingHorizontal:8},grid:{flexDirection:'row',flexWrap:'wrap',gap:10,marginBottom:12},tile:{width:'48%',minHeight:104,borderRadius:20,borderWidth:1,padding:13,flexDirection:'row',alignItems:'center',justifyContent:'space-between'},tileIcon:{width:42,height:42,borderRadius:14,alignItems:'center',justifyContent:'center'},achievementBanner:{borderRadius:18,padding:15,flexDirection:'row',alignItems:'center',marginTop:7},primary:{width:'100%',minHeight:49,borderRadius:16,overflow:'hidden',marginTop:14},primaryGradient:{minHeight:49,borderRadius:16,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:8},primaryText:{color:'#fff',fontSize:12,fontWeight:'800'},track:{height:7,borderRadius:15,overflow:'hidden',marginTop:13},fill:{height:7,borderRadius:15},task:{minHeight:59,borderRadius:16,borderWidth:1,paddingHorizontal:14,marginBottom:9,flexDirection:'row',alignItems:'center',gap:12},checkbox:{width:22,height:22,borderRadius:15,borderWidth:1.5,alignItems:'center',justifyContent:'center'},row:{flexDirection:'row',gap:8,marginBottom:13},pill:{minHeight:39,borderWidth:1,borderRadius:16,alignItems:'center',justifyContent:'center',paddingHorizontal:8},answer:{minHeight:54,borderWidth:1,borderRadius:16,marginTop:9,paddingHorizontal:12,flexDirection:'row',alignItems:'center',justifyContent:'space-between'},answerLetter:{width:27,height:27,borderRadius:16,alignItems:'center',justifyContent:'center'},quizScore:{borderRadius:16,padding:15,flexDirection:'row',alignItems:'center',marginBottom:17},scoreDivider:{width:1,height:38,backgroundColor:'rgba(120,105,150,.2)',marginHorizontal:20},quizFeedback:{borderRadius:14,padding:12,marginTop:13,flexDirection:'row',alignItems:'center',gap:10},tip:{padding:16,borderRadius:17,flexDirection:'row',alignItems:'center',gap:12},timerRing:{width:220,height:220,borderRadius:110,borderWidth:10,alignItems:'center',justifyContent:'center',marginVertical:12},timerProgress:{position:'absolute',width:220,height:220,borderRadius:110,borderWidth:10,borderLeftColor:'transparent',borderBottomColor:'transparent',transform:[{rotate:'-45deg'}]},badgeCard:{width:'48%',minHeight:142,borderWidth:1,borderRadius:19,alignItems:'center',justifyContent:'center',padding:12},achievementHero:{borderRadius:22,padding:17,flexDirection:'row',alignItems:'center',gap:16,marginBottom:17},achievementProgress:{width:82,height:82,borderRadius:41,backgroundColor:'rgba(255,255,255,.7)',alignItems:'center',justifyContent:'center'},profile:{borderRadius:20,borderWidth:1,padding:14,flexDirection:'row',alignItems:'center',gap:13},themeGrid:{flexDirection:'row',flexWrap:'wrap',gap:10},searchBox:{minHeight:45,borderRadius:14,borderWidth:1,paddingHorizontal:13,flexDirection:'row',alignItems:'center',gap:9,marginBottom:13},diarySummary:{borderRadius:21,padding:17,flexDirection:'row',alignItems:'center',marginBottom:17},diarySummaryIcon:{width:58,height:58,borderRadius:20,alignItems:'center',justifyContent:'center'},themeChoice:{width:'48%',borderWidth:1,borderRadius:16,padding:10,position:'relative'},settingRow:{minHeight:57,borderRadius:16,borderWidth:1,paddingHorizontal:14,marginBottom:9,flexDirection:'row',alignItems:'center'},switch:{width:39,height:23,borderRadius:15,padding:3,flexDirection:'row',alignItems:'center'},switchDot:{width:17,height:17,borderRadius:16,backgroundColor:'#fff'},navOuter:{position:'absolute',left:0,right:0,bottom:8,zIndex:30,elevation:30,paddingHorizontal:19,paddingTop:5,paddingBottom:0,backgroundColor:'transparent'},nav:{height:66,borderWidth:1,borderRadius:18,overflow:'hidden',flexDirection:'row',justifyContent:'space-around',alignItems:'center',paddingHorizontal:7,elevation:12,shadowColor:'#514477',shadowOpacity:.16,shadowRadius:18,shadowOffset:{width:0,height:7}},navDot:{position:'absolute',width:4,height:4,borderRadius:2,bottom:1},navItem:{flex:1,alignItems:'center',justifyContent:'center',height:'100%'},navIcon:{width:48,height:43,borderRadius:23,alignItems:'center',justifyContent:'center'},diaryHeader:{borderRadius:16,padding:19,flexDirection:'row',alignItems:'center',marginBottom:15},diaryHeaderIcon:{width:66,height:66,borderRadius:23,backgroundColor:'rgba(255,255,255,.65)',alignItems:'center',justifyContent:'center'},diaryComposer:{borderRadius:16,borderWidth:1,padding:16},diaryInput:{minHeight:118,borderRadius:17,borderWidth:1,padding:14,fontSize:13,lineHeight:21,marginTop:13},diarySave:{height:46,borderRadius:15,marginTop:13,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8},diaryListHeading:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:11},diaryCount:{width:37,height:37,borderRadius:18,alignItems:'center',justifyContent:'center'},diaryEmpty:{borderWidth:1,borderRadius:21,padding:24,alignItems:'center',marginTop:5},diaryEntry:{borderWidth:1,borderRadius:16,padding:15,marginBottom:10},diaryEntryTop:{flexDirection:'row',alignItems:'center',gap:9,marginBottom:11},diaryDateIcon:{width:29,height:29,borderRadius:17,alignItems:'center',justifyContent:'center'},diaryAction:{width:30,height:30,borderRadius:17,alignItems:'center',justifyContent:'center'}
 });

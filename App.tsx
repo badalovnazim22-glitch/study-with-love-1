@@ -320,7 +320,8 @@ export default function App() {
       setQuestionIndex(index=>(index+1)%questions.length);
       setAnswer(null);
     };
-    return <>{title('Викторина','Небольшая практика каждый день помогает знаниям закрепиться.')}
+    return <>{title('Викторина','Проверяй знания короткими раундами. Ошибки — часть обучения.')}
+      <View style={{flexDirection:'row',alignItems:'flex-end',justifyContent:'space-between',paddingVertical:17,borderBottomWidth:1,borderColor:c.line,marginBottom:18}}><View><Text style={{fontSize:9,fontWeight:'900',letterSpacing:2,color:c.muted}}>ТВОЙ СЧЁТ</Text><Text style={text({fontSize:38,fontWeight:'900',letterSpacing:-2,marginTop:3})}>{quizScore}<Text style={{fontSize:13,color:c.muted}}> XP</Text></Text></View><View style={{alignItems:'flex-end'}}><Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.5,color:c.muted}}>ОТВЕТОВ</Text><Text style={text({fontSize:23,fontWeight:'900',marginTop:4})}>{quizAnswered}</Text></View></View>
       <View style={[styles.quizScore,{backgroundColor:c.soft}]}>
         <View style={{flex:1}}>
           {label('ТВОЙ РЕЗУЛЬТАТ')}
@@ -332,9 +333,9 @@ export default function App() {
           <Text style={text({fontSize:22,fontWeight:'900',marginTop:5})}>{quizAnswered}</Text>
         </View>
       </View>
-      <View style={styles.row}>{(['Математика','Английский'] as const).map(s=><MotionTouchable key={s} onPress={()=>{setSubject(s);setAnswer(null);setQuestionIndex(0);setQuizScore(0);setQuizAnswered(0)}} style={[pill(subject===s),{flex:1}]}><Text style={{color:subject===s?'#fff':c.ink,fontSize:11,fontWeight:'700'}}>{s}</Text></MotionTouchable>)}</View>
-      <View style={styles.row}>{['Лёгкий','Средний','Сложный'].map(s=><MotionTouchable key={s} onPress={()=>{setDifficulty(s);setAnswer(null);setQuestionIndex(0);setQuizScore(0);setQuizAnswered(0)}} style={[pill(difficulty===s),{flex:1}]}><Text style={{color:difficulty===s?'#fff':c.ink,fontSize:10,fontWeight:'700'}}>{s}</Text></MotionTouchable>)}</View>
-      <Animated.View style={[card({padding:19,marginTop:5}),{opacity:quizFade,transform:[{translateY:quizOffset}]}]}>
+      <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.8,color:c.muted,marginBottom:8}}>ВЫБЕРИ ПРЕДМЕТ</Text><View style={styles.row}>{(['Математика','Английский'] as const).map(s=><MotionTouchable key={s} onPress={()=>{setSubject(s);setAnswer(null);setQuestionIndex(0);setQuizScore(0);setQuizAnswered(0)}} style={[pill(subject===s),{flex:1}]}><Text style={{color:subject===s?'#fff':c.ink,fontSize:11,fontWeight:'700'}}>{s}</Text></MotionTouchable>)}</View>
+      <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.8,color:c.muted,marginTop:4,marginBottom:8}}>УРОВЕНЬ СЛОЖНОСТИ</Text><View style={styles.row}>{['Лёгкий','Средний','Сложный'].map(s=><MotionTouchable key={s} onPress={()=>{setDifficulty(s);setAnswer(null);setQuestionIndex(0);setQuizScore(0);setQuizAnswered(0)}} style={[pill(difficulty===s),{flex:1}]}><Text style={{color:difficulty===s?'#fff':c.ink,fontSize:10,fontWeight:'700'}}>{s}</Text></MotionTouchable>)}</View>
+      <Animated.View style={[{backgroundColor:c.card,borderRadius:12,padding:18,marginTop:5,borderWidth:1,borderColor:c.line},{opacity:quizFade,transform:[{translateY:quizOffset}]}]}>
         <View style={styles.rowBetween}>
           <View style={{flexDirection:'row',alignItems:'center',gap:8}}>
             <View style={[styles.tileIcon,{backgroundColor:c.soft,width:38,height:38}]}><Ionicons name={subject==='Математика'?'calculator-outline':'language-outline'} size={20} color={c.accent}/></View>
@@ -343,7 +344,7 @@ export default function App() {
           <Text style={muted({fontSize:11,fontWeight:'800'})}>{(questionIndex%questions.length)+1} / {questions.length}</Text>
         </View>
         <AnimatedProgress progress={((questionIndex%questions.length)+1)/questions.length*100} color={c.accent} trackColor={c.soft} style={{marginTop:2,marginBottom:19}}/>
-        <Text style={text({fontSize:21,fontWeight:'900',lineHeight:29,marginBottom:17})}>{currentQuestion.q}</Text>
+        <View style={{height:1,backgroundColor:c.line,marginTop:15,marginBottom:19}}/><Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.7,color:c.accent,marginBottom:9}}>ВОПРОС  {(questionIndex%questions.length)+1}</Text><Text style={text({fontSize:25,fontWeight:'900',lineHeight:32,letterSpacing:-.7,marginBottom:19})}>{currentQuestion.q}</Text>
         {currentQuestion.options.map((option,i)=>{
           const isCorrect=i===currentQuestion.correct;
           const selected=answer===i;
@@ -373,11 +374,11 @@ export default function App() {
     const wordCount=noteDraft.trim()?noteDraft.trim().split(/\\s+/).length:0;
     const removeNote=(id:string)=>Alert.alert('Удалить запись?','Эта запись будет удалена из дневника.',[{text:'Отмена',style:'cancel'},{text:'Удалить',style:'destructive',onPress:()=>setNotes(items=>items.filter(x=>x.id!==id))}]);
     return <>{title('Дневник','Твои мысли, планы и маленькие победы — в одном месте.')}
-      <View style={[styles.diaryHeader,{backgroundColor:c.soft}]}>
+      <View style={[styles.diaryHeader,{backgroundColor:c.card,borderWidth:1,borderColor:c.line,borderRadius:10}]}>
         <View style={{flex:1}}><Text style={muted({fontSize:9,fontWeight:'900',letterSpacing:1.1})}>ЛИЧНОЕ ПРОСТРАНСТВО</Text><Text style={text({fontSize:24,fontWeight:'900',marginTop:5})}>{notes.length} {notes.length===1?'запись':'записей'}</Text><Text style={muted({fontSize:10,marginTop:3})}>Сохраняй важное для себя</Text></View>
         <View style={styles.diaryHeaderIcon}><Ionicons name="book" size={27} color={c.accent}/><Ionicons name="sparkles" size={13} color={c.accent} style={{position:'absolute',right:1,top:0}}/></View>
       </View>
-      <View style={[styles.diaryComposer,{backgroundColor:c.card,borderColor:c.line}]}>
+      <View style={[styles.diaryComposer,{backgroundColor:c.bg,borderColor:c.line,borderRadius:10}]}>
         <View style={styles.rowBetween}><View><Text style={text({fontSize:15,fontWeight:'900'})}>Новая заметка</Text><Text style={muted({fontSize:10,marginTop:4})}>Что хочется сохранить сегодня?</Text></View><View style={[styles.tileIcon,{backgroundColor:c.soft}]}><Ionicons name="create-outline" size={20} color={c.accent}/></View></View>
         <TextInput value={noteDraft} onChangeText={setNoteDraft} multiline maxLength={1200} placeholder="Начни писать здесь..." placeholderTextColor={c.muted} textAlignVertical="top" style={[styles.diaryInput,{backgroundColor:c.bg,color:c.ink,borderColor:c.line}]}/>
         <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginTop:9}}><Text style={muted({fontSize:9})}>{wordCount} слов</Text><Text style={muted({fontSize:9,fontWeight:'700'})}>{noteDraft.length}/1200</Text></View>

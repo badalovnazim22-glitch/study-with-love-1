@@ -98,7 +98,7 @@ export default function App() {
   useEffect(()=>{ if(storageReady)AsyncStorage.setItem('swl.notes',JSON.stringify(notes)).catch(()=>{}); },[notes,storageReady]);
   useEffect(()=>{ if(storageReady)AsyncStorage.setItem('swl.sound',String(sound)).catch(()=>{}); },[sound,storageReady]);
   useEffect(()=>{ if(storageReady)AsyncStorage.setItem('swl.notifications',String(notifications)).catch(()=>{}); },[notifications,storageReady]);
-  const saveNote=()=>{ const value=noteDraft.trim(); if(!value)return; setNotes(items=>[{id:String(Date.now()),text:value,date:new Date().toLocaleDateString('ru-RU')},...items]); setNoteDraft(''); };
+  const saveNote=()=>{ const value=noteDraft.trim(); if(!value)return; setNotes(items=>[{id:String(Date.now()),text:value,date:new Date().toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})},...items]); setNoteDraft(''); };
   const checkAndInstallUpdate=async()=>{
     if(updating)return;
     setUpdating(true);
@@ -281,41 +281,83 @@ export default function App() {
 
   const diary=()=>{
     const visibleNotes=notes.filter(n=>n.text.toLowerCase().includes(noteSearch.trim().toLowerCase()));
-    return <>{title('Твой дневник','Сохраняй важные мысли, идеи и маленькие победы.')}
+    const wordCount=noteDraft.trim()?noteDraft.trim().split(/\\s+/).length:0;
+    const removeNote=(id:string)=>{
+      Alert.alert('Удалить запись?','Эта запись будет удалена из дневника.',[
+        {text:'Отмена',style:'cancel'},
+        {text:'Удалить',style:'destructive',onPress:()=>setNotes(items=>items.filter(x=>x.id!==id))}
+      ]);
+    };
+    return <>{title('Твой дневник','Место для мыслей, идей и маленьких побед.')}
+      <View style={[styles.diarySummary,{backgroundColor:c.soft}]}>
+        <View style={{flex:1}}>
+          <Text style={muted({fontSize:9,fontWeight:'900',letterSpacing:1})}>ТВОЯ ИСТОРИЯ</Text>
+          <Text style={text({fontSize:25,fontWeight:'900',marginTop:4})}>{notes.length}</Text>
+          <Text style={muted({fontSize:10,marginTop:1})}>{notes.length===1?'сохранённая запись':'сохранённых записей'}</Text>
+        </View>
+        <View style={[styles.diarySummaryIcon,{backgroundColor:c.card}]}>
+          <Ionicons name="journal-outline" size={27} color={c.accent}/>
+        </View>
+      </View>
       <View style={card({padding:16,marginBottom:18})}>
         <View style={styles.rowBetween}>
-          <Text style={text({fontSize:14,fontWeight:'800'})}>Новая запись</Text>
-          <View style={[styles.tileIcon,{width:34,height:34,backgroundColor:c.soft}]}><Ionicons name="create-outline" size={18} color={c.accent}/></View>
+          <View>
+            <Text style={text({fontSize:14,fontWeight:'900'})}>Новая запись</Text>
+            <Text style={muted({fontSize:10,marginTop:4})}>Запиши то, что важно сегодня.</Text>
+          </View>
+          <View style={[styles.tileIcon,{width:38,height:38,backgroundColor:c.soft}]}><Ionicons name="create-outline" size={19} color={c.accent}/></View>
         </View>
-        <TextInput value={noteDraft} onChangeText={setNoteDraft} multiline placeholder="О чём ты сегодня хочешь записать?" placeholderTextColor={c.muted} textAlignVertical="top" style={{minHeight:112,borderRadius:15,backgroundColor:c.soft,padding:13,color:c.ink,fontSize:13,lineHeight:20}}/>
-        {button('Сохранить запись',saveNote,'save-outline')}
+        <TextInput value={noteDraft} onChangeText={setNoteDraft} multiline maxLength={1200} placeholder="О чём ты сегодня думаешь?" placeholderTextColor={c.muted} textAlignVertical="top" style={{minHeight:132,borderRadius:16,backgroundColor:c.soft,padding:14,color:c.ink,fontSize:13,lineHeight:21}}/>
+        <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',marginTop:9}}>
+          <Text style={muted({fontSize:9})}>{wordCount} {wordCount===1?'слово':'слов'}</Text>
+          <Text style={muted({fontSize:9, fontWeight:'700'})}>{noteDraft.length}/1200</Text>
+        </View>
+        <TouchableOpacity disabled={!noteDraft.trim()} onPress={saveNote} activeOpacity={.84} style={[styles.primary,{opacity:noteDraft.trim()?1:.45}]}>
+          <LinearGradient colors={[c.accent,theme==='dark'?'#7059C6':'#A18AEF']} start={{x:0,y:0}} end={{x:1,y:1}} style={styles.primaryGradient}>
+            <Ionicons name="save-outline" size={17} color="#fff"/>
+            <Text style={styles.primaryText}>Сохранить запись</Text>
+          </LinearGradient>
+        </TouchableOpacity>
       </View>
       <View style={styles.rowBetween}>
-        <Text style={text({fontSize:17,fontWeight:'900'})}>Мои записи</Text>
-        <Text style={muted({fontSize:10})}>{notes.length} всего</Text>
+        <View>
+          <Text style={text({fontSize:17,fontWeight:'900'})}>Мои записи</Text>
+          <Text style={muted({fontSize:10,marginTop:3})}>{noteSearch.trim()?visibleNotes.length+' найдено':'Все твои заметки в одном месте'}</Text>
+        </View>
+        <View style={[styles.planCount,{backgroundColor:c.soft}]}>
+          <Text style={text({fontSize:12,fontWeight:'900'})}>{visibleNotes.length}</Text>
+        </View>
       </View>
       <View style={[styles.searchBox,{backgroundColor:c.card,borderColor:c.line}]}>
         <Ionicons name="search-outline" size={18} color={c.muted}/>
-        <TextInput value={noteSearch} onChangeText={setNoteSearch} placeholder="Найти запись..." placeholderTextColor={c.muted} style={{flex:1,color:c.ink,fontSize:12,paddingVertical:8}}/>
+        <TextInput value={noteSearch} onChangeText={setNoteSearch} placeholder="Поиск по записям..." placeholderTextColor={c.muted} style={{flex:1,color:c.ink,fontSize:12,paddingVertical:8}}/>
         {!!noteSearch&&<TouchableOpacity onPress={()=>setNoteSearch('')}><Ionicons name="close-circle" size={17} color={c.muted}/></TouchableOpacity>}
       </View>
       {visibleNotes.length===0?<View style={card({alignItems:'center',padding:25,marginTop:5})}>
         <View style={[styles.tileIcon,{width:54,height:54,borderRadius:18,backgroundColor:c.soft}]}><Ionicons name={notes.length?'search-outline':'journal-outline'} size={26} color={c.accent}/></View>
-        <Text style={text({fontSize:13,fontWeight:'800',marginTop:12})}>{notes.length?'Ничего не найдено':'Пока записей нет'}</Text>
-        <Text style={muted({fontSize:11,marginTop:5,textAlign:'center'})}>{notes.length?'Попробуй изменить запрос.':'Создай первую запись — она сохранится на устройстве.'}</Text>
-      </View>:visibleNotes.map(n=><View key={n.id} style={card({padding:15,marginBottom:9})}>
-        <View style={styles.rowBetween}>
-          <View style={{flexDirection:'row',alignItems:'center',gap:7}}><View style={{width:7,height:7,borderRadius:4,backgroundColor:c.accent}}/><Text style={muted({fontSize:10,fontWeight:'700'})}>{n.date}</Text></View>
-          <View style={{flexDirection:'row',alignItems:'center',gap:16}}>
-            <TouchableOpacity onPress={()=>Clipboard.setStringAsync(n.text)}><Ionicons name="copy-outline" size={17} color={c.muted}/></TouchableOpacity>
-            <TouchableOpacity onPress={()=>setNotes(items=>items.filter(x=>x.id!==n.id))}><Ionicons name="trash-outline" size={17} color={c.muted}/></TouchableOpacity>
+        <Text style={text({fontSize:13,fontWeight:'800',marginTop:12})}>{notes.length?'Ничего не найдено':'Здесь пока пусто'}</Text>
+        <Text style={muted({fontSize:11,marginTop:5,textAlign:'center',lineHeight:17})}>{notes.length?'Попробуй другое слово для поиска.':'Первая запись станет началом твоей личной истории.'}</Text>
+      </View>:visibleNotes.map(n=><View key={n.id} style={[card({padding:0,marginBottom:10}),{overflow:'hidden'}]}>
+        <View style={{flexDirection:'row'}}>
+          <View style={{width:4,backgroundColor:c.accent}}/>
+          <View style={{flex:1,padding:15}}>
+            <View style={styles.rowBetween}>
+              <View style={{flexDirection:'row',alignItems:'center',gap:7,flex:1}}>
+                <Ionicons name="calendar-outline" size={14} color={c.accent}/>
+                <Text style={muted({fontSize:10,fontWeight:'700'})}>{n.date}</Text>
+              </View>
+              <View style={{flexDirection:'row',alignItems:'center',gap:17}}>
+                <TouchableOpacity onPress={()=>Clipboard.setStringAsync(n.text)} accessibilityLabel="Скопировать запись"><Ionicons name="copy-outline" size={17} color={c.muted}/></TouchableOpacity>
+                <TouchableOpacity onPress={()=>removeNote(n.id)} accessibilityLabel="Удалить запись"><Ionicons name="trash-outline" size={17} color={c.muted}/></TouchableOpacity>
+              </View>
+            </View>
+            <Text style={text({fontSize:13,lineHeight:21})}>{n.text}</Text>
           </View>
         </View>
-        <Text style={text({fontSize:13,lineHeight:20})}>{n.text}</Text>
       </View>)}
-      <View style={[styles.tip,{backgroundColor:c.soft,marginTop:15}]}>
+      <View style={[styles.tip,{backgroundColor:c.soft,marginTop:12}]}>
         <Ionicons name="leaf-outline" size={20} color={c.accent}/>
-        <View style={{flex:1}}><Text style={text({fontSize:11,fontWeight:'800',marginBottom:3})}>Подсказка дня</Text><Text style={muted({fontSize:11,lineHeight:17})}>Что нового ты сегодня узнал и чем можешь гордиться?</Text></View>
+        <View style={{flex:1}}><Text style={text({fontSize:11,fontWeight:'900',marginBottom:3})}>Подсказка дня</Text><Text style={muted({fontSize:11,lineHeight:17})}>Какой маленький шаг сегодня приблизил тебя к твоей цели?</Text></View>
       </View>
     </>;
   };

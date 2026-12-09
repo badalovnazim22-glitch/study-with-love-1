@@ -656,9 +656,6 @@ export default function App() {
           <Text style={{fontSize:68,lineHeight:74,fontWeight:'900',letterSpacing:-4,color:c.accent}}>{remaining===null?'—':Math.max(0,remaining)}</Text>
           <Text style={muted({fontSize:11,fontWeight:'800',marginBottom:12})}>{remaining===null?'дней до старта':remaining<0?'дней с даты экзамена':remaining===0?'экзамен сегодня':remaining===1?'день остался':'дней осталось'}</Text>
         </View>
-        <View style={{height:5,borderRadius:5,backgroundColor:c.line,overflow:'hidden',marginTop:7}}>
-          <View style={{height:5,width:(remaining===null?0:remaining<=0?100:Math.max(4,Math.min(100,100-remaining/90*100)))+'%',backgroundColor:c.accent,borderRadius:5}}/>
-        </View>
         <Text style={muted({fontSize:10,lineHeight:16,marginTop:12})}>{remaining===null?'Добавь дату ниже, и здесь появится обратный отсчёт.':remaining<0?'Дата прошла. Если готовишься к другому экзамену, укажи новую.':remaining===0?'Сегодня важный день. Доверься своей подготовке.':remaining<=7?'Финальный этап: повторяй ключевые темы и оставляй время на отдых.':'Есть время распределить темы и заниматься регулярно, без спешки.'}</Text>
       </View>
       <View style={{marginBottom:23}}>

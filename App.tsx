@@ -19,7 +19,46 @@ const nav: {id:Tab; icon:keyof typeof Ionicons.glyphMap; label:string}[] = [
   {id:'quiz',icon:'trophy-outline',label:'Викторина'},
   {id:'diary',icon:'journal-outline',label:'Дневник'},
   {id:'timer',icon:'timer-outline',label:'Таймер'}
-];
+];;
+type QuizQuestion = { q:string; options:string[]; correct:number; hint:string };
+const quizBank: Record<string, QuizQuestion[]> = {
+  'Математика-Лёгкий': [
+    {q:'Сколько будет 7 + 5?',options:['10','11','12','13'],correct:2,hint:'Сложи семь и пять.'},
+    {q:'Сколько будет 9 − 4?',options:['3','4','5','6'],correct:2,hint:'От девяти отними четыре.'},
+    {q:'Сколько будет 3 × 4?',options:['7','10','12','14'],correct:2,hint:'Три раза по четыре.'},
+    {q:'Чему равна половина 18?',options:['6','8','9','12'],correct:2,hint:'Раздели 18 на две равные части.'}
+  ],
+  'Математика-Средний': [
+    {q:'Сколько будет 12 × 8?',options:['86','92','96','108'],correct:2,hint:'Умножь 10 на 8 и 2 на 8.'},
+    {q:'Реши: 144 ÷ 12',options:['10','11','12','14'],correct:2,hint:'Какое число при умножении на 12 даёт 144?'},
+    {q:'Сколько градусов в прямом угле?',options:['45°','90°','120°','180°'],correct:1,hint:'Прямой угол — половина развёрнутого.'},
+    {q:'Найди 25% от 80',options:['10','15','20','25'],correct:2,hint:'25% — это четверть числа.'}
+  ],
+  'Математика-Сложный': [
+    {q:'Реши уравнение: 3x + 7 = 22',options:['3','4','5','6'],correct:2,hint:'Сначала вычти 7, затем раздели на 3.'},
+    {q:'Площадь квадрата со стороной 9 см?',options:['18 см²','36 см²','72 см²','81 см²'],correct:3,hint:'Площадь квадрата — сторона умножить на себя.'},
+    {q:'Чему равен √169?',options:['11','12','13','14'],correct:2,hint:'13 × 13 = ?'},
+    {q:'Если x/5 = 7, чему равен x?',options:['30','35','40','45'],correct:1,hint:'Умножь обе части равенства на 5.'}
+  ],
+  'Английский-Лёгкий': [
+    {q:'Как переводится слово “Книга”?',options:['Apple','Book','House','Water'],correct:1,hint:'Это слово начинается на B.'},
+    {q:'Выбери перевод слова “Кошка”',options:['Dog','Bird','Cat','Fish'],correct:2,hint:'Домашнее животное, которое говорит meow.'},
+    {q:'Что означает “Apple”?',options:['Яблоко','Апельсин','Груша','Слива'],correct:0,hint:'Фрукт, часто красный или зелёный.'},
+    {q:'Как сказать “Спасибо”?',options:['Please','Sorry','Hello','Thank you'],correct:3,hint:'Вежливая фраза благодарности.'}
+  ],
+  'Английский-Средний': [
+    {q:'Выбери правильный перевод “Careful”',options:['Осторожный','Весёлый','Уставший','Громкий'],correct:0,hint:'Так говорят, когда нужно быть внимательным.'},
+    {q:'Что означает “Improve”?',options:['Забывать','Улучшать','Объяснять','Сравнивать'],correct:1,hint:'Сделать что-то лучше.'},
+    {q:'Выбери прошедшую форму “Go”',options:['Goed','Gone','Went','Going'],correct:2,hint:'Неправильный глагол.'},
+    {q:'Что означает “Although”?',options:['Потому что','Хотя','Поэтому','Пока'],correct:1,hint:'Союз, выражающий противопоставление.'}
+  ],
+  'Английский-Сложный': [
+    {q:'Выбери синоним слова “Reliable”',options:['Dependable','Ordinary','Curious','Narrow'],correct:0,hint:'Тот, на кого можно положиться.'},
+    {q:'Что означает “To postpone”?',options:['Отменить','Перенести на позже','Ускорить','Предупредить'],correct:1,hint:'Отложить событие на другое время.'},
+    {q:'Выбери правильную форму: “If I ___ you…”',options:['am','was','were','be'],correct:2,hint:'Условное предложение второго типа.'},
+    {q:'Что означает “Nevertheless”?',options:['Кроме того','Тем не менее','Например','В итоге'],correct:1,hint:'Синоним “however”.'}
+  ]
+};
 
 export default function App() {
   const [tab,setTab]=useState<Tab>('home');
@@ -27,6 +66,9 @@ export default function App() {
   const c=palettes[theme];
   const [tasks,setTasks]=useState([true,true,false,false,false]);
   const [answer,setAnswer]=useState<number|null>(null);
+  const [questionIndex,setQuestionIndex]=useState(0);
+  const [quizScore,setQuizScore]=useState(0);
+  const [quizAnswered,setQuizAnswered]=useState(0);
   const [seconds,setSeconds]=useState(1500);
   const [running,setRunning]=useState(false);
   const [noteDraft,setNoteDraft]=useState('');
@@ -65,7 +107,61 @@ export default function App() {
 
   const lessons=()=> <>{title('Твои уроки','Планируй занятия и отмечай каждый маленький успех.')}<View style={card({padding:17,marginBottom:16})}>{label('ОБЩИЙ ПРОГРЕСС')}<View style={styles.rowBetween}><Text style={text({fontSize:23,fontWeight:'800',marginTop:8})}>{Math.round(done/5*100)}%</Text><Text style={muted({fontSize:11})}>{done} из 5 задач</Text></View><View style={[styles.track,{backgroundColor:c.soft}]}><View style={[styles.fill,{width:`${done/5*100}%`,backgroundColor:c.accent}]}/></View></View>{['Повторить английские слова','Решить задачи по математике','Прочитать 10 страниц','Сделать конспект','Повторить материал'].map((s,i)=><TouchableOpacity key={s} onPress={()=>setTasks(a=>a.map((v,j)=>j===i?!v:v))} style={[styles.task,{backgroundColor:c.card,borderColor:c.line}]}><View style={[styles.checkbox,{borderColor:tasks[i]?c.accent:c.muted,backgroundColor:tasks[i]?c.accent:'transparent'}]}>{tasks[i]&&<Ionicons name="checkmark" size={14} color="#fff"/>}</View><Text style={text({fontSize:12,fontWeight:'600',flex:1,textDecorationLine:tasks[i]?'line-through':'none',opacity: tasks[i] ? 0.55 : 1})}>{s}</Text><Ionicons name="chevron-forward" size={16} color={c.muted}/></TouchableOpacity>)}</>;
 
-  const quiz=()=> <>{title('Викторина','Выбери предмет и уровень сложности.')}<View style={styles.row}>{(['Математика','Английский'] as const).map(s=><TouchableOpacity key={s} onPress={()=>{setSubject(s);setAnswer(null)}} style={[pill(subject===s),{flex:1}]}><Text style={{color:subject===s?'#fff':c.ink,fontSize:11,fontWeight:'700'}}>{s}</Text></TouchableOpacity>)}</View><View style={styles.row}>{['Лёгкий','Средний','Сложный'].map(s=><TouchableOpacity key={s} onPress={()=>{setDifficulty(s);setAnswer(null)}} style={[pill(difficulty===s),{flex:1}]}><Text style={{color:difficulty===s?'#fff':c.ink,fontSize:10,fontWeight:'700'}}>{s}</Text></TouchableOpacity>)}</View><View style={card({padding:20,marginTop:8})}><View style={[styles.tileIcon,{backgroundColor:c.soft,marginBottom:18}]}><Ionicons name={subject==='Математика'?'calculator-outline':'language-outline'} size={23} color={c.accent}/></View>{label(subject.toUpperCase()+' · '+difficulty.toUpperCase())}<Text style={text({fontSize:24,fontWeight:'800',marginTop:14,marginBottom:18})}>{subject==='Математика'?'Сколько будет 7 + 5?':'Choose the correct word: “Книга”'}</Text>{(subject==='Математика'?['10','11','12','13']:['Apple','Book','House','Water']).map((v,i)=><TouchableOpacity key={v} onPress={()=>setAnswer(i)} style={[styles.answer,{backgroundColor:answer===i?(i===(subject==='Математика'?2:1)?'#E6F6ED':'#FCEBED'):c.soft,borderColor:answer===i?(i===(subject==='Математика'?2:1)?'#A9D9BD':'#E8B9C1'):c.line}]}><Text style={text({fontWeight:'700',fontSize:14})}>{v}</Text>{answer===i&&<Ionicons name={i===(subject==='Математика'?2:1)?'checkmark-circle':'close-circle'} size={19} color={i===(subject==='Математика'?2:1)?'#39956A':'#CA6574'}/>}</TouchableOpacity>)}{answer!==null&&<Text style={muted({fontSize:11,marginTop:8})}>{answer===(subject==='Математика'?2:1)?'Верно! Отличная работа.':'Попробуй ещё раз — у тебя получится.'}</Text>}{button('Следующий вопрос',()=>setAnswer(null),'arrow-forward')}</View></>;
+  const quiz=()=>{
+    const questions=quizBank[`${subject}-${difficulty}`] || quizBank['Математика-Лёгкий'];
+    const currentQuestion=questions[questionIndex % questions.length];
+    const correct=answer===currentQuestion.correct;
+    const nextQuestion=()=>{
+      setQuestionIndex(index=>(index+1)%questions.length);
+      setAnswer(null);
+    };
+    return <>{title('Викторина','Небольшая практика каждый день помогает знаниям закрепиться.')}
+      <View style={[styles.quizScore,{backgroundColor:c.soft}]}>
+        <View style={{flex:1}}>
+          {label('ТВОЙ РЕЗУЛЬТАТ')}
+          <Text style={text({fontSize:22,fontWeight:'900',marginTop:5})}>{quizScore} <Text style={muted({fontSize:12,fontWeight:'600'})}>баллов</Text></Text>
+        </View>
+        <View style={styles.scoreDivider}/>
+        <View style={{alignItems:'flex-end'}}>
+          {label('ОТВЕЧЕНО')}
+          <Text style={text({fontSize:22,fontWeight:'900',marginTop:5})}>{quizAnswered}</Text>
+        </View>
+      </View>
+      <View style={styles.row}>{(['Математика','Английский'] as const).map(s=><TouchableOpacity key={s} onPress={()=>{setSubject(s);setAnswer(null);setQuestionIndex(0);setQuizScore(0);setQuizAnswered(0)}} style={[pill(subject===s),{flex:1}]}><Text style={{color:subject===s?'#fff':c.ink,fontSize:11,fontWeight:'700'}}>{s}</Text></TouchableOpacity>)}</View>
+      <View style={styles.row}>{['Лёгкий','Средний','Сложный'].map(s=><TouchableOpacity key={s} onPress={()=>{setDifficulty(s);setAnswer(null);setQuestionIndex(0);setQuizScore(0);setQuizAnswered(0)}} style={[pill(difficulty===s),{flex:1}]}><Text style={{color:difficulty===s?'#fff':c.ink,fontSize:10,fontWeight:'700'}}>{s}</Text></TouchableOpacity>)}</View>
+      <View style={card({padding:19,marginTop:5})}>
+        <View style={styles.rowBetween}>
+          <View style={{flexDirection:'row',alignItems:'center',gap:8}}>
+            <View style={[styles.tileIcon,{backgroundColor:c.soft,width:38,height:38}]}><Ionicons name={subject==='Математика'?'calculator-outline':'language-outline'} size={20} color={c.accent}/></View>
+            <View>{label(subject.toUpperCase())}<Text style={muted({fontSize:10,marginTop:3})}>{difficulty} уровень</Text></View>
+          </View>
+          <Text style={muted({fontSize:11,fontWeight:'800'})}>{(questionIndex%questions.length)+1} / {questions.length}</Text>
+        </View>
+        <View style={[styles.track,{backgroundColor:c.soft,marginTop:2,marginBottom:19}]}><View style={[styles.fill,{width:`${((questionIndex%questions.length)+1)/questions.length*100}%`,backgroundColor:c.accent}]}/></View>
+        <Text style={text({fontSize:21,fontWeight:'900',lineHeight:29,marginBottom:17})}>{currentQuestion.q}</Text>
+        {currentQuestion.options.map((option,i)=>{
+          const isCorrect=i===currentQuestion.correct;
+          const selected=answer===i;
+          const bg=answer===null?c.soft:selected?(isCorrect?'#E4F5EC':'#FBEAEC'):answer!==null&&isCorrect?'#E4F5EC':c.soft;
+          const border=answer===null?c.line:selected?(isCorrect?'#9ED5B5':'#E6B3BC'):answer!==null&&isCorrect?'#9ED5B5':c.line;
+          return <TouchableOpacity key={option} disabled={answer!==null} onPress={()=>{setAnswer(i);setQuizAnswered(v=>v+1);if(isCorrect)setQuizScore(v=>v+10)}} activeOpacity={.8} style={[styles.answer,{backgroundColor:bg,borderColor:border,opacity:answer!==null&&!isCorrect&&!selected?0.65:1}]}>
+            <View style={{flexDirection:'row',alignItems:'center',gap:11,flex:1}}>
+              <View style={[styles.answerLetter,{backgroundColor:selected||answer!==null&&isCorrect?'rgba(255,255,255,.7)':c.card}]}><Text style={muted({fontSize:11,fontWeight:'800'})}>{String.fromCharCode(65+i)}</Text></View>
+              <Text style={text({fontWeight:'700',fontSize:13,flex:1})}>{option}</Text>
+            </View>
+            {answer!==null&&isCorrect&&<Ionicons name="checkmark-circle" size={20} color="#39956A"/>}
+            {selected&&!isCorrect&&<Ionicons name="close-circle" size={20} color="#CA6574"/>}
+          </TouchableOpacity>;
+        })}
+        {answer!==null&&<View style={[styles.quizFeedback,{backgroundColor:correct?'#E4F5EC':c.soft}]}>
+          <Ionicons name={correct?'checkmark-circle':'information-circle'} size={19} color={correct?'#39956A':c.accent}/>
+          <View style={{flex:1}}><Text style={{fontSize:12,fontWeight:'800',color:correct?'#287A53':c.ink}}>{correct?'Правильно! +10 баллов':'Пока неверно — запомни ответ'}</Text><Text style={{fontSize:10,color:correct?'#478765':c.muted,marginTop:3,lineHeight:15}}>{currentQuestion.hint}</Text></View>
+        </View>}
+        {button(answer===null?'Выбери вариант':'Следующий вопрос',answer===null?()=>{}:nextQuestion,answer===null?'checkmark':'arrow-forward')}
+      </View>
+      <Text style={muted({fontSize:10,textAlign:'center',marginTop:13})}>За каждый правильный ответ начисляется 10 баллов.</Text>
+    </>;
+  };
 
   const diary=()=> <>{title('Твой дневник','Сохраняй мысли и возвращайся к ним в любое время.')}<View style={card({padding:16})}><Text style={text({fontSize:14,fontWeight:'800',marginBottom:10})}>Новая запись</Text><TextInput value={noteDraft} onChangeText={setNoteDraft} multiline placeholder="О чём ты сегодня хочешь записать?" placeholderTextColor={c.muted} textAlignVertical="top" style={{minHeight:115,borderRadius:14,backgroundColor:c.soft,padding:13,color:c.ink,fontSize:13,lineHeight:20}}/>{button('Сохранить запись',saveNote,'save-outline')}</View><View style={styles.rowBetween}><Text style={text({fontSize:16,fontWeight:'800',marginTop:22})}>Мои записи</Text><Text style={muted({fontSize:10,marginTop:22})}>{notes.length} шт.</Text></View>{notes.length===0?<View style={card({alignItems:'center',padding:24})}><Ionicons name="journal-outline" size={34} color={c.accent}/><Text style={muted({fontSize:12,marginTop:9})}>Пока записей нет. Создай первую!</Text></View>:notes.map(n=><View key={n.id} style={card({padding:15,marginBottom:9})}><View style={styles.rowBetween}><Text style={muted({fontSize:10})}>{n.date}</Text><TouchableOpacity onPress={()=>setNotes(items=>items.filter(x=>x.id!==n.id))}><Ionicons name="trash-outline" size={17} color={c.muted}/></TouchableOpacity></View><Text style={text({fontSize:13,lineHeight:20})}>{n.text}</Text></View>)}<Text style={text({fontWeight:'800',fontSize:16,marginTop:22,marginBottom:10})}>Подсказка дня</Text><View style={[styles.tip,{backgroundColor:c.soft}]}><Ionicons name="leaf-outline" size={20} color={c.accent}/><Text style={text({fontSize:12,flex:1,lineHeight:19})}>Что нового ты сегодня узнал и чем можешь гордиться?</Text></View></>;
 
@@ -80,5 +176,5 @@ export default function App() {
 }
 
 const styles=StyleSheet.create({
- safe:{flex:1},topbar:{paddingHorizontal:21,paddingTop:10,paddingBottom:13,flexDirection:'row',justifyContent:'space-between',alignItems:'center'},gear:{width:42,height:42,borderRadius:15,alignItems:'center',justifyContent:'center'},scroll:{paddingHorizontal:19,paddingBottom:24},text:{},muted:{},card:{borderRadius:23,borderWidth:1,padding:18},hero:{borderRadius:27,padding:21,minHeight:188,flexDirection:'row',alignItems:'center',overflow:'hidden',marginBottom:25,elevation:5,shadowColor:'#7560C5',shadowOpacity:.18,shadowRadius:16,shadowOffset:{width:0,height:8}},heroTitle:{fontSize:30,lineHeight:34,fontWeight:'900',color:'#fff',letterSpacing:-1,marginTop:12},heroSub:{fontSize:11,lineHeight:17,color:'#F0EBFF',marginTop:9,maxWidth:205},heroArt:{width:82,height:82,borderRadius:28,backgroundColor:'rgba(255,255,255,.18)',alignItems:'center',justifyContent:'center',transform:[{rotate:'-8deg'}],borderWidth:1,borderColor:'rgba(255,255,255,.24)'},heroOrb:{position:'absolute',width:16,height:16,borderRadius:8,backgroundColor:'#F8DDF5',right:-7,bottom:1},rowBetween:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:13},stats:{flexDirection:'row',gap:9,marginBottom:25},stat:{flex:1,minHeight:108,borderRadius:19,borderWidth:1,padding:13,justifyContent:'center'},grid:{flexDirection:'row',flexWrap:'wrap',gap:10,marginBottom:12},tile:{width:'48%',minHeight:104,borderRadius:20,borderWidth:1,padding:13,flexDirection:'row',alignItems:'center',justifyContent:'space-between'},tileIcon:{width:42,height:42,borderRadius:14,alignItems:'center',justifyContent:'center'},achievementBanner:{borderRadius:18,padding:15,flexDirection:'row',alignItems:'center',marginTop:7},primary:{width:'100%',minHeight:49,borderRadius:16,overflow:'hidden',marginTop:14},primaryGradient:{minHeight:49,borderRadius:16,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:8},primaryText:{color:'#fff',fontSize:12,fontWeight:'800'},track:{height:7,borderRadius:8,overflow:'hidden',marginTop:13},fill:{height:7,borderRadius:8},task:{minHeight:59,borderRadius:16,borderWidth:1,paddingHorizontal:14,marginBottom:9,flexDirection:'row',alignItems:'center',gap:12},checkbox:{width:22,height:22,borderRadius:8,borderWidth:1.5,alignItems:'center',justifyContent:'center'},row:{flexDirection:'row',gap:8,marginBottom:13},pill:{minHeight:39,borderWidth:1,borderRadius:14,alignItems:'center',justifyContent:'center',paddingHorizontal:8},answer:{minHeight:49,borderWidth:1,borderRadius:15,marginTop:9,paddingHorizontal:15,flexDirection:'row',alignItems:'center',justifyContent:'space-between'},tip:{padding:16,borderRadius:17,flexDirection:'row',alignItems:'center',gap:12},timerRing:{width:220,height:220,borderRadius:110,borderWidth:10,alignItems:'center',justifyContent:'center',marginVertical:12},timerProgress:{position:'absolute',width:220,height:220,borderRadius:110,borderWidth:10,borderLeftColor:'transparent',borderBottomColor:'transparent',transform:[{rotate:'-45deg'}]},badgeCard:{width:'31.5%',minHeight:112,borderWidth:1,borderRadius:18,alignItems:'center',justifyContent:'center'},profile:{borderRadius:20,borderWidth:1,padding:14,flexDirection:'row',alignItems:'center',gap:13},themeGrid:{flexDirection:'row',flexWrap:'wrap',gap:10},themeChoice:{width:'48%',borderWidth:1,borderRadius:17,padding:10,position:'relative'},settingRow:{minHeight:57,borderRadius:15,borderWidth:1,paddingHorizontal:14,marginBottom:9,flexDirection:'row',alignItems:'center'},switch:{width:39,height:23,borderRadius:15,padding:3,flexDirection:'row',alignItems:'center'},switchDot:{width:17,height:17,borderRadius:9,backgroundColor:'#fff'},nav:{height:69,borderTopWidth:1,flexDirection:'row',justifyContent:'space-around',alignItems:'center',paddingHorizontal:8,backgroundColor:'rgba(255,255,255,.72)'},navDot:{position:'absolute',width:4,height:4,borderRadius:2,bottom:1},navItem:{flex:1,alignItems:'center',justifyContent:'center',height:'100%'},navIcon:{width:48,height:41,borderRadius:15,alignItems:'center',justifyContent:'center'}
+ safe:{flex:1},topbar:{paddingHorizontal:21,paddingTop:10,paddingBottom:13,flexDirection:'row',justifyContent:'space-between',alignItems:'center'},gear:{width:42,height:42,borderRadius:15,alignItems:'center',justifyContent:'center'},scroll:{paddingHorizontal:19,paddingBottom:24},text:{},muted:{},card:{borderRadius:23,borderWidth:1,padding:18},hero:{borderRadius:27,padding:21,minHeight:188,flexDirection:'row',alignItems:'center',overflow:'hidden',marginBottom:25,elevation:5,shadowColor:'#7560C5',shadowOpacity:.18,shadowRadius:16,shadowOffset:{width:0,height:8}},heroTitle:{fontSize:30,lineHeight:34,fontWeight:'900',color:'#fff',letterSpacing:-1,marginTop:12},heroSub:{fontSize:11,lineHeight:17,color:'#F0EBFF',marginTop:9,maxWidth:205},heroArt:{width:82,height:82,borderRadius:28,backgroundColor:'rgba(255,255,255,.18)',alignItems:'center',justifyContent:'center',transform:[{rotate:'-8deg'}],borderWidth:1,borderColor:'rgba(255,255,255,.24)'},heroOrb:{position:'absolute',width:16,height:16,borderRadius:8,backgroundColor:'#F8DDF5',right:-7,bottom:1},rowBetween:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:13},stats:{flexDirection:'row',gap:9,marginBottom:25},stat:{flex:1,minHeight:108,borderRadius:19,borderWidth:1,padding:13,justifyContent:'center'},grid:{flexDirection:'row',flexWrap:'wrap',gap:10,marginBottom:12},tile:{width:'48%',minHeight:104,borderRadius:20,borderWidth:1,padding:13,flexDirection:'row',alignItems:'center',justifyContent:'space-between'},tileIcon:{width:42,height:42,borderRadius:14,alignItems:'center',justifyContent:'center'},achievementBanner:{borderRadius:18,padding:15,flexDirection:'row',alignItems:'center',marginTop:7},primary:{width:'100%',minHeight:49,borderRadius:16,overflow:'hidden',marginTop:14},primaryGradient:{minHeight:49,borderRadius:16,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:8},primaryText:{color:'#fff',fontSize:12,fontWeight:'800'},track:{height:7,borderRadius:8,overflow:'hidden',marginTop:13},fill:{height:7,borderRadius:8},task:{minHeight:59,borderRadius:16,borderWidth:1,paddingHorizontal:14,marginBottom:9,flexDirection:'row',alignItems:'center',gap:12},checkbox:{width:22,height:22,borderRadius:8,borderWidth:1.5,alignItems:'center',justifyContent:'center'},row:{flexDirection:'row',gap:8,marginBottom:13},pill:{minHeight:39,borderWidth:1,borderRadius:14,alignItems:'center',justifyContent:'center',paddingHorizontal:8},answer:{minHeight:54,borderWidth:1,borderRadius:16,marginTop:9,paddingHorizontal:12,flexDirection:'row',alignItems:'center',justifyContent:'space-between'},answerLetter:{width:27,height:27,borderRadius:9,alignItems:'center',justifyContent:'center'},quizScore:{borderRadius:18,padding:15,flexDirection:'row',alignItems:'center',marginBottom:17},scoreDivider:{width:1,height:38,backgroundColor:'rgba(120,105,150,.2)',marginHorizontal:20},quizFeedback:{borderRadius:14,padding:12,marginTop:13,flexDirection:'row',alignItems:'center',gap:10},tip:{padding:16,borderRadius:17,flexDirection:'row',alignItems:'center',gap:12},timerRing:{width:220,height:220,borderRadius:110,borderWidth:10,alignItems:'center',justifyContent:'center',marginVertical:12},timerProgress:{position:'absolute',width:220,height:220,borderRadius:110,borderWidth:10,borderLeftColor:'transparent',borderBottomColor:'transparent',transform:[{rotate:'-45deg'}]},badgeCard:{width:'31.5%',minHeight:112,borderWidth:1,borderRadius:18,alignItems:'center',justifyContent:'center'},profile:{borderRadius:20,borderWidth:1,padding:14,flexDirection:'row',alignItems:'center',gap:13},themeGrid:{flexDirection:'row',flexWrap:'wrap',gap:10},themeChoice:{width:'48%',borderWidth:1,borderRadius:17,padding:10,position:'relative'},settingRow:{minHeight:57,borderRadius:15,borderWidth:1,paddingHorizontal:14,marginBottom:9,flexDirection:'row',alignItems:'center'},switch:{width:39,height:23,borderRadius:15,padding:3,flexDirection:'row',alignItems:'center'},switchDot:{width:17,height:17,borderRadius:9,backgroundColor:'#fff'},nav:{height:69,borderTopWidth:1,flexDirection:'row',justifyContent:'space-around',alignItems:'center',paddingHorizontal:8,backgroundColor:'rgba(255,255,255,.72)'},navDot:{position:'absolute',width:4,height:4,borderRadius:2,bottom:1},navItem:{flex:1,alignItems:'center',justifyContent:'center',height:'100%'},navIcon:{width:48,height:41,borderRadius:15,alignItems:'center',justifyContent:'center'}
 });

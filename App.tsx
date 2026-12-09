@@ -310,7 +310,7 @@ export default function App() {
             <View style={{width:37,height:37,borderRadius:14,backgroundColor:theme==='dark'?c.soft:item.tint,alignItems:'center',justifyContent:'center'}}>
               <Ionicons name={item.icon} size={19} color={c.accent}/>
             </View>
-            <Ionicons name="arrow-up-forward-outline" size={15} color={c.muted}/>
+            <Ionicons name="arrow-forward-outline" size={15} color={c.muted}/>
           </View>
           <View style={{marginTop:12}}>
             <Text style={text({fontSize:12,fontWeight:'900'})}>{item.title}</Text>

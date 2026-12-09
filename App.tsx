@@ -116,7 +116,10 @@ export default function App() {
   const [answer,setAnswer]=useState<number|null>(null);
   const [questionIndex,setQuestionIndex]=useState(0);
   const [quizScore,setQuizScore]=useState(0);
-  const [quizAnswered,setQuizAnswered]=useState(0);\n  const [quizCorrect,setQuizCorrect]=useState(0);\n  const [quizStreak,setQuizStreak]=useState(0);\n  const [quizBestStreak,setQuizBestStreak]=useState(0);
+  const [quizAnswered,setQuizAnswered]=useState(0);
+  const [quizCorrect,setQuizCorrect]=useState(0);
+  const [quizStreak,setQuizStreak]=useState(0);
+  const [quizBestStreak,setQuizBestStreak]=useState(0);
   const [seconds,setSeconds]=useState(1500);
   const [running,setRunning]=useState(false);
   const [noteDraft,setNoteDraft]=useState('');
@@ -127,7 +130,11 @@ export default function App() {
   const [difficulty,setDifficulty]=useState('Лёгкий');
   const [sound,setSound]=useState(true);
   const [notifications,setNotifications]=useState(true);
-  const [session,setSession]=useState(25);\n  const [focusTask,setFocusTask]=useState('');\n  const [focusSessions,setFocusSessions]=useState(0);\n  const [focusMinutes,setFocusMinutes]=useState(0);\n  const focusCompletionHandled=useRef(false);
+  const [session,setSession]=useState(25);
+  const [focusTask,setFocusTask]=useState('');
+  const [focusSessions,setFocusSessions]=useState(0);
+  const [focusMinutes,setFocusMinutes]=useState(0);
+  const focusCompletionHandled=useRef(false);
   const [storageReady,setStorageReady]=useState(false);
   const [subjects,setSubjects]=useState<{id:string;name:string;topics:string[]}[]>([{id:'math',name:'Математика',topics:['Арифметика','Алгебра','Геометрия']},{id:'english',name:'Английский',topics:['Слова','Грамматика','Чтение']}]);
   const [selectedSubject,setSelectedSubject]=useState('math');
@@ -148,7 +155,8 @@ export default function App() {
   useEffect(()=>{ screenFade.setValue(0); screenOffset.setValue(10); Animated.parallel([Animated.timing(screenFade,{toValue:1,duration:240,useNativeDriver:true}),Animated.spring(screenOffset,{toValue:0,speed:22,bounciness:3,useNativeDriver:true})]).start(); },[tab,screenFade,screenOffset]);
   useEffect(()=>{ if(!running){timerPulse.stopAnimation();timerPulse.setValue(1);return;} const pulse=Animated.loop(Animated.sequence([Animated.timing(timerPulse,{toValue:1.035,duration:1100,useNativeDriver:true}),Animated.timing(timerPulse,{toValue:1,duration:1100,useNativeDriver:true})])); pulse.start(); return ()=>pulse.stop(); },[running,timerPulse]);
   useEffect(()=>{ if(!running)return; activateKeepAwakeAsync('study-focus-timer').catch(()=>{}); return ()=>{ void deactivateKeepAwake('study-focus-timer').catch(()=>{}); }; },[running]);
-  useEffect(()=>{ if(seconds===0)setRunning(false); },[seconds]);\n  useEffect(()=>{ if(seconds===0&&running&&!focusCompletionHandled.current){focusCompletionHandled.current=true;setRunning(false);setFocusSessions(v=>v+1);setFocusMinutes(v=>v+session);setXp(v=>v+session);Alert.alert('Сессия завершена',`Отличная работа! Ты посвятил(а) фокусу ${session} минут и получил(а) ${session} XP.`);}},[seconds,running,session]);
+  useEffect(()=>{ if(seconds===0)setRunning(false); },[seconds]);
+  useEffect(()=>{ if(seconds===0&&running&&!focusCompletionHandled.current){focusCompletionHandled.current=true;setRunning(false);setFocusSessions(v=>v+1);setFocusMinutes(v=>v+session);setXp(v=>v+session);Alert.alert('Сессия завершена',`Отличная работа! Ты посвятил(а) фокусу ${session} минут и получил(а) ${session} XP.`);}},[seconds,running,session]);
   useEffect(()=>{ (async()=>{ try { const raw=await AsyncStorage.multiGet(['swl.tasks','swl.theme','swl.notes','swl.completedTopics','swl.sound','swl.notifications','swl.subjects','swl.examDate','swl.xp','swl.focusTask','swl.focusSessions','swl.focusMinutes']); const values=Object.fromEntries(raw); if(values['swl.tasks'])setTasks(JSON.parse(values['swl.tasks']!)); if(values['swl.theme']&&values['swl.theme'] in palettes)setTheme(values['swl.theme'] as ThemeName); if(values['swl.notes'])setNotes(JSON.parse(values['swl.notes']!)); if(values['swl.sound']!==null)setSound(values['swl.sound']==='true'); if(values['swl.notifications']!==null)setNotifications(values['swl.notifications']==='true'); if(values['swl.subjects'])setSubjects(JSON.parse(values['swl.subjects']!)); if(values['swl.completedTopics'])setCompletedTopics(JSON.parse(values['swl.completedTopics']!)); if(values['swl.examDate'])setExamDate(values['swl.examDate']!); if(values['swl.xp'])setXp(Number(values['swl.xp'])||0); if(values['swl.focusTask'])setFocusTask(values['swl.focusTask']!); if(values['swl.focusSessions'])setFocusSessions(Number(values['swl.focusSessions'])||0); if(values['swl.focusMinutes'])setFocusMinutes(Number(values['swl.focusMinutes'])||0); } catch(e) { console.warn('Не удалось загрузить сохранённые данные',e); } finally { setStorageReady(true); } })(); },[]);
   useEffect(()=>{ if(storageReady)AsyncStorage.setItem('swl.tasks',JSON.stringify(tasks)).catch(()=>{}); },[tasks,storageReady]);
   useEffect(()=>{ if(storageReady)AsyncStorage.setItem('swl.theme',theme).catch(()=>{}); },[theme,storageReady]);
@@ -158,7 +166,10 @@ export default function App() {
   useEffect(()=>{ if(storageReady)AsyncStorage.setItem('swl.subjects',JSON.stringify(subjects)).catch(()=>{}); },[subjects,storageReady]);
   useEffect(()=>{ if(storageReady)AsyncStorage.setItem('swl.completedTopics',JSON.stringify(completedTopics)).catch(()=>{}); },[completedTopics,storageReady]);
   useEffect(()=>{ if(storageReady)AsyncStorage.setItem('swl.examDate',examDate).catch(()=>{}); },[examDate,storageReady]);
-  useEffect(()=>{ if(storageReady)AsyncStorage.setItem('swl.xp',String(xp)).catch(()=>{}); },[xp,storageReady]);\n  useEffect(()=>{ if(storageReady)AsyncStorage.setItem('swl.focusTask',focusTask).catch(()=>{}); },[focusTask,storageReady]);\n  useEffect(()=>{ if(storageReady)AsyncStorage.setItem('swl.focusSessions',String(focusSessions)).catch(()=>{}); },[focusSessions,storageReady]);\n  useEffect(()=>{ if(storageReady)AsyncStorage.setItem('swl.focusMinutes',String(focusMinutes)).catch(()=>{}); },[focusMinutes,storageReady]);
+  useEffect(()=>{ if(storageReady)AsyncStorage.setItem('swl.xp',String(xp)).catch(()=>{}); },[xp,storageReady]);
+  useEffect(()=>{ if(storageReady)AsyncStorage.setItem('swl.focusTask',focusTask).catch(()=>{}); },[focusTask,storageReady]);
+  useEffect(()=>{ if(storageReady)AsyncStorage.setItem('swl.focusSessions',String(focusSessions)).catch(()=>{}); },[focusSessions,storageReady]);
+  useEffect(()=>{ if(storageReady)AsyncStorage.setItem('swl.focusMinutes',String(focusMinutes)).catch(()=>{}); },[focusMinutes,storageReady]);
   const saveNote=()=>{ const value=noteDraft.trim(); if(!value)return; setNotes(items=>[{id:String(Date.now()),text:value,date:new Date().toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})},...items]); setXp(v=>v+5); setNoteDraft(''); };
   const checkAndInstallUpdate=async()=>{
     if(updating)return;

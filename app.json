@@ -2,7 +2,7 @@
   "expo": {
     "name": "Study with Love",
     "slug": "study-with-love",
-    "version": "1.0.50",
+    "version": "1.0.51",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "splash": {
@@ -13,7 +13,7 @@
     ],
     "android": {
       "package": "com.studywithlove.newapp",
-      "versionCode": 51,
+      "versionCode": 52,
       "adaptiveIcon": {
         "backgroundColor": "#F0ECFF"
       },

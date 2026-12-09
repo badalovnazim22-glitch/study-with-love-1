@@ -386,8 +386,8 @@ export default function App() {
   const diary=()=>{
     const searched=notes.filter(n=>n.text.toLowerCase().includes(noteSearch.trim().toLowerCase()));
     const visibleNotes=searched.filter(n=>diaryFilter==='Все'||(diaryFilter==='Короткие'?n.text.trim().length<180:n.text.trim().length>=180));
-    const totalWords=notes.reduce((sum,n)=>sum+n.text.trim().split(/\\s+/).filter(Boolean).length,0);
-    const wordCount=noteDraft.trim()?noteDraft.trim().split(/\\s+/).filter(Boolean).length:0;
+    const totalWords=notes.reduce((sum,n)=>sum+n.text.trim().split(/\s+/).filter(Boolean).length,0);
+    const wordCount=noteDraft.trim()?noteDraft.trim().split(/\s+/).filter(Boolean).length:0;
     const prompts=['Что сегодня получилось?','Какая мысль не выходит из головы?','Что хочу сделать завтра?'];
     const removeNote=(id:string)=>Alert.alert('Удалить запись?','Эта запись будет удалена из дневника.',[{text:'Отмена',style:'cancel'},{text:'Удалить',style:'destructive',onPress:()=>setNotes(items=>items.filter(x=>x.id!==id))}]);
     const filters:('Все'|'Короткие'|'Развёрнутые')[]=['Все','Короткие','Развёрнутые'];
@@ -460,7 +460,7 @@ export default function App() {
           <View style={{flexDirection:'row',alignItems:'center',gap:8,marginBottom:11}}>
             <View style={{width:28,height:28,alignItems:'center',justifyContent:'center',backgroundColor:c.soft,borderRadius:8}}><Ionicons name="calendar-outline" size={14} color={c.accent}/></View>
             <Text style={[muted({fontSize:10,fontWeight:'800'}),{flex:1}]}>{n.date}</Text>
-            <Text style={muted({fontSize:9})}>{n.text.trim().split(/\\s+/).filter(Boolean).length} слов</Text>
+            <Text style={muted({fontSize:9})}>{n.text.trim().split(/\s+/).filter(Boolean).length} слов</Text>
             <MotionTouchable onPress={()=>Clipboard.setStringAsync(n.text)} style={{padding:5}}><Ionicons name="copy-outline" size={15} color={c.muted}/></MotionTouchable>
             <MotionTouchable onPress={()=>removeNote(n.id)} style={{padding:5}}><Ionicons name="trash-outline" size={15} color={c.muted}/></MotionTouchable>
           </View>

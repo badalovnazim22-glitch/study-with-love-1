@@ -69,16 +69,18 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import re
           p = Path('android/app/build.gradle')
           s = p.read_text()
-          match = re.search(r'(?m)^react\\s*\\{', s)
-          if not match:
+          marker = 'react {'
+          pos = s.find(marker)
+          if pos < 0:
               raise SystemExit('React Native Gradle configuration block not found')
-          if 'debuggableVariants' not in s:
-              s = s[:match.end()] + '\\n    debuggableVariants = []' + s[match.end():]
+          start = pos + len(marker)
+          import re
+          if re.search(r'debuggableVariants\s*=', s):
+              s = re.sub(r'debuggableVariants\s*=\s*\[[^\]]*\]', 'debuggableVariants = []', s, count=1)
           else:
-              s = re.sub(r'debuggableVariants\\s*=\\s*\\[[^\\]]*\\]', 'debuggableVariants = []', s, count=1)
+              s = s[:start] + '\n    debuggableVariants = []' + s[start:]
           p.write_text(s)
           print('Standalone JS bundling enabled for debug variant.')
           PY

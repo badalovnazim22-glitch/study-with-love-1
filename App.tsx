@@ -127,7 +127,7 @@ export default function App() {
   const [difficulty,setDifficulty]=useState('Лёгкий');
   const [sound,setSound]=useState(true);
   const [notifications,setNotifications]=useState(true);
-  const [session,setSession]=useState(25);
+  const [session,setSession]=useState(25);\n  const [focusTask,setFocusTask]=useState('');\n  const [focusSessions,setFocusSessions]=useState(0);\n  const [focusMinutes,setFocusMinutes]=useState(0);\n  const focusCompletionHandled=useRef(false);
   const [storageReady,setStorageReady]=useState(false);
   const [subjects,setSubjects]=useState<{id:string;name:string;topics:string[]}[]>([{id:'math',name:'Математика',topics:['Арифметика','Алгебра','Геометрия']},{id:'english',name:'Английский',topics:['Слова','Грамматика','Чтение']}]);
   const [selectedSubject,setSelectedSubject]=useState('math');
@@ -148,8 +148,8 @@ export default function App() {
   useEffect(()=>{ screenFade.setValue(0); screenOffset.setValue(10); Animated.parallel([Animated.timing(screenFade,{toValue:1,duration:240,useNativeDriver:true}),Animated.spring(screenOffset,{toValue:0,speed:22,bounciness:3,useNativeDriver:true})]).start(); },[tab,screenFade,screenOffset]);
   useEffect(()=>{ if(!running){timerPulse.stopAnimation();timerPulse.setValue(1);return;} const pulse=Animated.loop(Animated.sequence([Animated.timing(timerPulse,{toValue:1.035,duration:1100,useNativeDriver:true}),Animated.timing(timerPulse,{toValue:1,duration:1100,useNativeDriver:true})])); pulse.start(); return ()=>pulse.stop(); },[running,timerPulse]);
   useEffect(()=>{ if(!running)return; activateKeepAwakeAsync('study-focus-timer').catch(()=>{}); return ()=>{ void deactivateKeepAwake('study-focus-timer').catch(()=>{}); }; },[running]);
-  useEffect(()=>{ if(seconds===0)setRunning(false); },[seconds]);
-  useEffect(()=>{ (async()=>{ try { const raw=await AsyncStorage.multiGet(['swl.tasks','swl.theme','swl.notes','swl.completedTopics','swl.sound','swl.notifications','swl.subjects','swl.examDate','swl.xp']); const values=Object.fromEntries(raw); if(values['swl.tasks'])setTasks(JSON.parse(values['swl.tasks']!)); if(values['swl.theme']&&values['swl.theme'] in palettes)setTheme(values['swl.theme'] as ThemeName); if(values['swl.notes'])setNotes(JSON.parse(values['swl.notes']!)); if(values['swl.sound']!==null)setSound(values['swl.sound']==='true'); if(values['swl.notifications']!==null)setNotifications(values['swl.notifications']==='true'); if(values['swl.subjects'])setSubjects(JSON.parse(values['swl.subjects']!)); if(values['swl.completedTopics'])setCompletedTopics(JSON.parse(values['swl.completedTopics']!)); if(values['swl.examDate'])setExamDate(values['swl.examDate']!); if(values['swl.xp'])setXp(Number(values['swl.xp'])||0); } catch(e) { console.warn('Не удалось загрузить сохранённые данные',e); } finally { setStorageReady(true); } })(); },[]);
+  useEffect(()=>{ if(seconds===0)setRunning(false); },[seconds]);\n  useEffect(()=>{ if(seconds===0&&running&&!focusCompletionHandled.current){focusCompletionHandled.current=true;setRunning(false);setFocusSessions(v=>v+1);setFocusMinutes(v=>v+session);setXp(v=>v+session);Alert.alert('Сессия завершена',`Отличная работа! Ты посвятил(а) фокусу ${session} минут и получил(а) ${session} XP.`);}},[seconds,running,session]);
+  useEffect(()=>{ (async()=>{ try { const raw=await AsyncStorage.multiGet(['swl.tasks','swl.theme','swl.notes','swl.completedTopics','swl.sound','swl.notifications','swl.subjects','swl.examDate','swl.xp','swl.focusTask','swl.focusSessions','swl.focusMinutes']); const values=Object.fromEntries(raw); if(values['swl.tasks'])setTasks(JSON.parse(values['swl.tasks']!)); if(values['swl.theme']&&values['swl.theme'] in palettes)setTheme(values['swl.theme'] as ThemeName); if(values['swl.notes'])setNotes(JSON.parse(values['swl.notes']!)); if(values['swl.sound']!==null)setSound(values['swl.sound']==='true'); if(values['swl.notifications']!==null)setNotifications(values['swl.notifications']==='true'); if(values['swl.subjects'])setSubjects(JSON.parse(values['swl.subjects']!)); if(values['swl.completedTopics'])setCompletedTopics(JSON.parse(values['swl.completedTopics']!)); if(values['swl.examDate'])setExamDate(values['swl.examDate']!); if(values['swl.xp'])setXp(Number(values['swl.xp'])||0); if(values['swl.focusTask'])setFocusTask(values['swl.focusTask']!); if(values['swl.focusSessions'])setFocusSessions(Number(values['swl.focusSessions'])||0); if(values['swl.focusMinutes'])setFocusMinutes(Number(values['swl.focusMinutes'])||0); } catch(e) { console.warn('Не удалось загрузить сохранённые данные',e); } finally { setStorageReady(true); } })(); },[]);
   useEffect(()=>{ if(storageReady)AsyncStorage.setItem('swl.tasks',JSON.stringify(tasks)).catch(()=>{}); },[tasks,storageReady]);
   useEffect(()=>{ if(storageReady)AsyncStorage.setItem('swl.theme',theme).catch(()=>{}); },[theme,storageReady]);
   useEffect(()=>{ if(storageReady)AsyncStorage.setItem('swl.notes',JSON.stringify(notes)).catch(()=>{}); },[notes,storageReady]);
@@ -158,7 +158,7 @@ export default function App() {
   useEffect(()=>{ if(storageReady)AsyncStorage.setItem('swl.subjects',JSON.stringify(subjects)).catch(()=>{}); },[subjects,storageReady]);
   useEffect(()=>{ if(storageReady)AsyncStorage.setItem('swl.completedTopics',JSON.stringify(completedTopics)).catch(()=>{}); },[completedTopics,storageReady]);
   useEffect(()=>{ if(storageReady)AsyncStorage.setItem('swl.examDate',examDate).catch(()=>{}); },[examDate,storageReady]);
-  useEffect(()=>{ if(storageReady)AsyncStorage.setItem('swl.xp',String(xp)).catch(()=>{}); },[xp,storageReady]);
+  useEffect(()=>{ if(storageReady)AsyncStorage.setItem('swl.xp',String(xp)).catch(()=>{}); },[xp,storageReady]);\n  useEffect(()=>{ if(storageReady)AsyncStorage.setItem('swl.focusTask',focusTask).catch(()=>{}); },[focusTask,storageReady]);\n  useEffect(()=>{ if(storageReady)AsyncStorage.setItem('swl.focusSessions',String(focusSessions)).catch(()=>{}); },[focusSessions,storageReady]);\n  useEffect(()=>{ if(storageReady)AsyncStorage.setItem('swl.focusMinutes',String(focusMinutes)).catch(()=>{}); },[focusMinutes,storageReady]);
   const saveNote=()=>{ const value=noteDraft.trim(); if(!value)return; setNotes(items=>[{id:String(Date.now()),text:value,date:new Date().toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})},...items]); setXp(v=>v+5); setNoteDraft(''); };
   const checkAndInstallUpdate=async()=>{
     if(updating)return;
@@ -542,65 +542,64 @@ export default function App() {
     </>;
   };
 
-  const timer=()=> {
+  const timer=()=>{
     const elapsed=Math.max(0,session*60-seconds);
     const progress=Math.min(100,Math.round(elapsed/(session*60)*100));
     const presets=[15,25,45,60];
     return <>
-      {title('Время фокуса','Выдели время на одну задачу. Остальное подождёт.')}
+      {title('Пространство фокуса','Одна задача. Один спокойный отрезок времени.')}
+      <View style={{backgroundColor:'#211D32',padding:19,marginBottom:18}}>
+        <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.8,color:'#C9BFFF'}}>FOCUS SESSION  /  {running?'IN PROGRESS':'READY WHEN YOU ARE'}</Text>
+        <Text style={{fontSize:27,fontWeight:'900',letterSpacing:-1,color:'#fff',marginTop:12}}>Сейчас главное — {focusTask.trim()?focusTask.trim():'твоя цель'}</Text>
+        <Text style={{fontSize:10,lineHeight:16,color:'#C8C1DB',marginTop:6}}>Запиши задачу, чтобы удерживать внимание на одном деле.</Text>
+        <TextInput value={focusTask} onChangeText={setFocusTask} placeholder="Например: повторить 2 темы по алгебре" placeholderTextColor="#A69DBB" maxLength={70} style={{marginTop:14,minHeight:44,borderBottomWidth:1,borderColor:'rgba(255,255,255,.28)',color:'#fff',fontSize:12,paddingVertical:8}}/>
+      </View>
+      <View style={{flexDirection:'row',gap:8,marginBottom:18}}>
+        <View style={{flex:1,padding:13,backgroundColor:c.card,borderBottomWidth:2,borderColor:c.accent}}>
+          <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1,color:c.muted}}>СЕССИИ</Text>
+          <Text style={text({fontSize:25,fontWeight:'900',marginTop:5})}>{focusSessions}</Text>
+          <Text style={muted({fontSize:9,marginTop:2})}>завершено</Text>
+        </View>
+        <View style={{flex:1,padding:13,backgroundColor:c.card,borderBottomWidth:2,borderColor:c.accent}}>
+          <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1,color:c.muted}}>ФОКУС</Text>
+          <Text style={text({fontSize:25,fontWeight:'900',marginTop:5})}>{focusMinutes}</Text>
+          <Text style={muted({fontSize:9,marginTop:2})}>минут всего</Text>
+        </View>
+        <View style={{flex:1,padding:13,backgroundColor:c.card,borderBottomWidth:2,borderColor:c.accent}}>
+          <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1,color:c.muted}}>СЕЙЧАС</Text>
+          <Text style={text({fontSize:25,fontWeight:'900',marginTop:5})}>{progress}%</Text>
+          <Text style={muted({fontSize:9,marginTop:2})}>выполнено</Text>
+        </View>
+      </View>
+      <View style={{backgroundColor:c.card,padding:20,marginBottom:18}}>
+        <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
+          <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.5,color:c.muted}}>ТВОЙ ТАЙМЕР</Text>
+          <View style={{flexDirection:'row',alignItems:'center',gap:6}}><View style={{width:6,height:6,borderRadius:3,backgroundColor:running?'#43A77A':c.muted}}/><Text style={{fontSize:9,fontWeight:'900',color:running?'#43A77A':c.muted}}>{running?'ФОКУСИРУЕШЬСЯ':'ПАУЗА'}</Text></View>
+        </View>
+        <Animated.View style={{alignItems:'center',paddingVertical:24,transform:[{scale:timerPulse}]}}>
+          <Text style={text({fontSize:63,fontWeight:'900',letterSpacing:-3,fontVariant:['tabular-nums']})}>{clock}</Text>
+          <Text style={muted({fontSize:9,fontWeight:'900',letterSpacing:1.7,marginTop:4})}>ОСТАЛОСЬ В ЭТОЙ СЕССИИ</Text>
+        </Animated.View>
+        <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}><Text style={muted({fontSize:9,fontWeight:'900',letterSpacing:1})}>ПРОГРЕСС</Text><Text style={text({fontSize:11,fontWeight:'900'})}>{progress}%</Text></View>
+        <AnimatedProgress progress={progress} color={c.accent} trackColor={c.soft} style={{marginTop:9,height:7}}/>
+        <View style={{flexDirection:'row',gap:9,marginTop:20}}>
+          <MotionTouchable onPress={()=>setRunning(v=>{if(!v)focusCompletionHandled.current=false;return !v;})} activeOpacity={.85} style={{flex:1,minHeight:52,backgroundColor:c.accent,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:9}}>
+            <Ionicons name={running?'pause':'play'} size={17} color="#fff"/><Text style={{fontSize:12,fontWeight:'900',color:'#fff'}}>{running?'Пауза':'Начать фокус'}</Text>
+          </MotionTouchable>
+          <MotionTouchable onPress={()=>{setRunning(false);setSeconds(session*60);focusCompletionHandled.current=false;}} style={{width:54,minHeight:52,backgroundColor:c.soft,alignItems:'center',justifyContent:'center'}}><Ionicons name="refresh-outline" size={19} color={c.accent}/></MotionTouchable>
+        </View>
+      </View>
       <View style={{marginBottom:18}}>
-        <Text style={muted({fontSize:9,fontWeight:'900',letterSpacing:1.7})}>ТЕКУЩАЯ СЕССИЯ</Text>
-        <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginTop:8}}>
-          <Text style={text({fontSize:22,fontWeight:'900',letterSpacing:-.7})}>{running?'Ты в потоке':'Готов к фокусу?'}</Text>
-          <View style={{backgroundColor:running?c.soft:c.card,paddingHorizontal:11,paddingVertical:7,borderRadius:20,flexDirection:'row',alignItems:'center',gap:6}}>
-            <View style={{width:6,height:6,borderRadius:3,backgroundColor:running?'#43A77A':c.muted}}/>
-            <Text style={muted({fontSize:9,fontWeight:'800'})}>{running?'ИДЁТ':'ПАУЗА'}</Text>
-          </View>
-        </View>
-      </View>
-      <View style={{backgroundColor:c.card,padding:20,borderRadius:12,marginBottom:16}}>
-        <View style={{alignItems:'center',paddingVertical:10}}>
-          <Animated.View style={[styles.timerRing,{borderColor:c.soft,transform:[{scale:timerPulse}],width:224,height:224,borderRadius:112,borderWidth:8}]}>
-            <View style={[styles.timerProgress,{borderColor:c.accent,width:224,height:224,borderRadius:112,borderWidth:8}]}/>
-            <Text style={text({fontSize:46,fontWeight:'900',letterSpacing:-2.2,fontVariant:['tabular-nums']})}>{clock}</Text>
-            <Text style={muted({fontSize:9,fontWeight:'900',letterSpacing:1.7,marginTop:7})}>МИНУТЫ ДЛЯ СЕБЯ</Text>
-          </Animated.View>
-        </View>
-        <View style={{marginTop:14}}>
-          <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}>
-            {label('ПРОГРЕСС СЕССИИ')}
-            <Text style={text({fontSize:11,fontWeight:'900'})}>{progress}%</Text>
-          </View>
-          <AnimatedProgress progress={progress} color={c.accent} trackColor={c.soft} style={{marginTop:9,height:6}}/>
-        </View>
-        <View style={{flexDirection:'row',gap:10,marginTop:19}}>
-          <MotionTouchable onPress={()=>setRunning(v=>!v)} activeOpacity={.85} style={{flex:1,backgroundColor:c.accent,minHeight:52,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:9,borderRadius:8}}>
-            <Ionicons name={running?'pause':'play'} size={17} color="#fff"/>
-            <Text style={{color:'#fff',fontSize:12,fontWeight:'900'}}>{running?'Пауза':'Начать'}</Text>
-          </MotionTouchable>
-          <MotionTouchable onPress={()=>{setSeconds(session*60);setRunning(false)}} style={{width:54,minHeight:52,borderRadius:8,backgroundColor:c.soft,alignItems:'center',justifyContent:'center'}}>
-            <Ionicons name="refresh-outline" size={19} color={c.accent}/>
-          </MotionTouchable>
-        </View>
-      </View>
-      <View style={{marginBottom:17}}>
-        <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:11}}>
-          <Text style={text({fontSize:15,fontWeight:'900'})}>Длительность</Text>
-          {label('В МИНУТАХ')}
-        </View>
+        <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:11}}><Text style={text({fontSize:16,fontWeight:'900'})}>Выбери длительность</Text>{label('МИНУТЫ')}</View>
         <View style={{flexDirection:'row',gap:8}}>
-          {presets.map(n=><MotionTouchable key={n} onPress={()=>{setSession(n);setSeconds(n*60);setRunning(false)}} style={{flex:1,minHeight:58,borderRadius:8,backgroundColor:session===n?c.soft:c.card,borderWidth:1,borderColor:session===n?c.accent:c.line,alignItems:'center',justifyContent:'center'}}>
-            <Text style={{fontSize:16,fontWeight:'900',color:session===n?c.accent:c.ink}}>{n}</Text>
-            <Text style={muted({fontSize:8,fontWeight:'800',marginTop:2})}>МИН</Text>
+          {presets.map(n=><MotionTouchable key={n} onPress={()=>{setSession(n);setSeconds(n*60);setRunning(false);focusCompletionHandled.current=false;}} style={{flex:1,minHeight:57,backgroundColor:session===n?c.accent:c.card,borderWidth:1,borderColor:session===n?c.accent:c.line,alignItems:'center',justifyContent:'center'}}>
+            <Text style={{fontSize:17,fontWeight:'900',color:session===n?'#fff':c.ink}}>{n}</Text><Text style={{fontSize:8,fontWeight:'900',letterSpacing:1,color:session===n?'#fff':c.muted,marginTop:2}}>МИН</Text>
           </MotionTouchable>)}
         </View>
       </View>
-      <View style={{padding:16,backgroundColor:c.soft,borderRadius:9,flexDirection:'row',alignItems:'center',gap:12}}>
-        <Ionicons name="bulb-outline" size={21} color={c.accent}/>
-        <View style={{flex:1}}>
-          <Text style={text({fontSize:11,fontWeight:'900'})}>Небольшой совет</Text>
-          <Text style={muted({fontSize:10,lineHeight:16,marginTop:3})}>Выбери одну задачу и не переключайся до конца сессии.</Text>
-        </View>
+      <View style={{paddingVertical:15,borderTopWidth:1,borderBottomWidth:1,borderColor:c.line,flexDirection:'row',alignItems:'center',gap:12}}>
+        <Ionicons name="bulb-outline" size={22} color={c.accent}/>
+        <View style={{flex:1}}><Text style={text({fontSize:12,fontWeight:'900'})}>Маленький ритуал</Text><Text style={muted({fontSize:10,lineHeight:16,marginTop:3})}>Перед стартом убери лишние вкладки, подготовь материалы и оставь только одну цель.</Text></View>
       </View>
     </>;
   };

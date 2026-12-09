@@ -334,103 +334,46 @@ export default function App() {
     const changeSubject=(item:'Математика'|'Английский')=>{setSubject(item);resetRound();};
     const changeDifficulty=(item:string)=>{setDifficulty(item);resetRound();};
     if(questionIndex>=questions.length)return <>
-      {title('Раунд завершён','Посмотри на результат и реши, что хочешь повторить дальше.')}
-      <LinearGradient colors={theme==='dark'?['#39334E','#242135']:['#7565D5','#4D428F']} start={{x:0,y:0}} end={{x:1,y:1}} style={{padding:21,borderRadius:28,marginBottom:17}}>
-        <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
-          <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.7,color:'#E9E3FF'}}>ИТОГ ТРЕНИРОВКИ</Text>
-          <View style={{width:42,height:42,borderRadius:16,backgroundColor:'rgba(255,255,255,.15)',alignItems:'center',justifyContent:'center'}}><Ionicons name="trophy-outline" size={21} color="#F5E5B8"/></View>
-        </View>
-        <View style={{alignItems:'center',paddingVertical:21}}>
-          <Text style={{fontSize:56,fontWeight:'900',letterSpacing:-2.5,color:'#FFFFFF'}}>{quizCorrect}<Text style={{fontSize:19,color:'#D9D0FF'}}> / {questions.length}</Text></Text>
-          <Text style={{fontSize:11,fontWeight:'800',color:'#E7E1FA',marginTop:2}}>правильных ответов</Text>
-        </View>
-        <View style={{height:7,borderRadius:8,backgroundColor:'rgba(255,255,255,.2)',overflow:'hidden'}}><View style={{height:7,width:`${quizCorrect/questions.length*100}%`,borderRadius:8,backgroundColor:'#FFFFFF'}}/></View>
-        <View style={{flexDirection:'row',marginTop:19}}>
-          <View style={{flex:1}}><Text style={{fontSize:8,fontWeight:'900',letterSpacing:1,color:'#D6CFF0'}}>ОЧКИ РАУНДА</Text><Text style={{fontSize:23,fontWeight:'900',color:'#FFFFFF',marginTop:5}}>{quizScore} XP</Text></View>
-          <View style={{flex:1}}><Text style={{fontSize:8,fontWeight:'900',letterSpacing:1,color:'#D6CFF0'}}>ЛУЧШАЯ СЕРИЯ</Text><Text style={{fontSize:23,fontWeight:'900',color:'#FFFFFF',marginTop:5}}>{quizBestStreak}</Text></View>
-        </View>
-      </LinearGradient>
-      <View style={{padding:17,borderRadius:22,backgroundColor:c.card,borderWidth:1,borderColor:c.line,marginBottom:16}}>
-        <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.3,color:c.accent}}>ТВОЙ СЛЕДУЮЩИЙ ШАГ</Text>
-        <Text style={text({fontSize:17,fontWeight:'900',marginTop:8})}>{quizCorrect===questions.length?'Отличный раунд — все ответы верны!':quizCorrect>=questions.length/2?'Хороший результат. Продолжай закреплять знания.':'Попробуй ещё раз — практика помогает разобраться.'}</Text>
-        <Text style={muted({fontSize:10,marginTop:6})}>{subject} · {difficulty.toLowerCase()} уровень</Text>
+      <Text style={{fontSize:10,fontWeight:'900',letterSpacing:2,color:c.accent,marginTop:12}}>02  /  РЕЗУЛЬТАТ</Text>
+      <Text style={{fontSize:37,lineHeight:42,fontWeight:'900',letterSpacing:-1.8,color:c.ink,marginTop:13}}>Раунд пройден.</Text>
+      <View style={{paddingVertical:26,borderTopWidth:1,borderBottomWidth:1,borderColor:c.line,marginTop:23,marginBottom:23}}>
+        <Text style={{fontSize:67,lineHeight:74,fontWeight:'900',letterSpacing:-3,color:c.accent}}>{quizCorrect}<Text style={{fontSize:22,color:c.muted}}> / {questions.length}</Text></Text>
+        <Text style={muted({fontSize:12,marginTop:5})}>правильных ответов</Text>
+        <View style={{height:6,backgroundColor:c.line,borderRadius:5,overflow:'hidden',marginTop:18}}><View style={{height:6,width:(quizCorrect/questions.length*100+'%') as `${number}%`,backgroundColor:c.accent}}/></View>
+        <View style={{flexDirection:'row',gap:28,marginTop:22}}><View><Text style={{fontSize:23,fontWeight:'900',color:c.ink}}>{quizScore}</Text><Text style={{fontSize:9,fontWeight:'900',letterSpacing:1,color:c.muted,marginTop:3}}>XP ПОЛУЧЕНО</Text></View><View><Text style={{fontSize:23,fontWeight:'900',color:c.ink}}>{quizBestStreak}</Text><Text style={{fontSize:9,fontWeight:'900',letterSpacing:1,color:c.muted,marginTop:3}}>ЛУЧШАЯ СЕРИЯ</Text></View></View>
       </View>
-      <MotionTouchable onPress={resetRound} style={{minHeight:52,borderRadius:18,backgroundColor:c.accent,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:9}}>
-        <Ionicons name="refresh-outline" size={17} color="#FFFFFF"/><Text style={{fontSize:11,fontWeight:'900',color:'#FFFFFF'}}>Новый раунд</Text>
-      </MotionTouchable>
+      <Text style={text({fontSize:17,fontWeight:'900'})}>{quizCorrect===questions.length?'Без ошибок — прекрасная работа.':quizCorrect>=questions.length/2?'Хороший результат. Закрепи то, что вызвало вопросы.':'Повтори материал и попробуй ещё раз.'}</Text>
+      <Text style={muted({fontSize:11,marginTop:6})}>{subject} · {difficulty.toLowerCase()} уровень</Text>
+      <MotionTouchable onPress={resetRound} style={{marginTop:24,minHeight:51,borderRadius:26,backgroundColor:c.accent,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:9}}><Ionicons name="refresh-outline" size={17} color="#FFFFFF"/><Text style={{fontSize:12,fontWeight:'900',color:'#FFFFFF'}}>Начать новый раунд</Text></MotionTouchable>
     </>;
-
     return <>
-      <View style={{paddingTop:7,marginBottom:17}}>
-        <Text style={{fontSize:9,fontWeight:'900',letterSpacing:2,color:c.accent}}>STUDY LAB / KNOWLEDGE CHECK</Text>
-        <Text style={text({fontSize:31,fontWeight:'900',letterSpacing:-1.3,lineHeight:37,marginTop:10})}>Проверка знаний.</Text>
-        <Text style={muted({fontSize:12,lineHeight:19,marginTop:7,maxWidth:300})}>Короткий раунд, понятная обратная связь и возможность улучшить свой результат.</Text>
+      <View style={{paddingTop:12,marginBottom:25}}>
+        <Text style={{fontSize:10,fontWeight:'900',letterSpacing:2.3,color:c.accent}}>02  /  ПРАКТИКА</Text>
+        <Text style={{fontSize:37,lineHeight:42,fontWeight:'900',letterSpacing:-1.8,color:c.ink,marginTop:13}}>Думай. Решай.{ '\n' }Проверяй себя.</Text>
+        <Text style={muted({fontSize:12,lineHeight:19,marginTop:10})}>Небольшая тренировка помогает лучше запомнить материал.</Text>
       </View>
-
-      <LinearGradient colors={theme==='dark'?['#39334E','#242135']:['#7565D5','#4D428F']} start={{x:0,y:0}} end={{x:1,y:1}} style={{padding:17,borderRadius:25,marginBottom:17}}>
-        <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
-          <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.5,color:'#E9E3FF'}}>ТВОЙ РАУНД</Text>
-          <View style={{flexDirection:'row',alignItems:'center',gap:5,paddingHorizontal:10,paddingVertical:6,borderRadius:14,backgroundColor:'rgba(255,255,255,.14)'}}><Ionicons name="flame-outline" size={14} color="#F3D59B"/><Text style={{fontSize:9,fontWeight:'900',color:'#FFF1D4'}}>{quizStreak} подряд</Text></View>
-        </View>
-        <View style={{flexDirection:'row',alignItems:'flex-end',justifyContent:'space-between',marginTop:13}}>
-          <View><Text style={{fontSize:30,fontWeight:'900',letterSpacing:-1,color:'#FFFFFF'}}>{quizScore}<Text style={{fontSize:11,color:'#D9D0FF'}}> XP</Text></Text><Text style={{fontSize:8,fontWeight:'900',letterSpacing:1,color:'#D8D0F0',marginTop:2}}>ОЧКИ</Text></View>
-          <View style={{alignItems:'flex-end'}}><Text style={{fontSize:24,fontWeight:'900',color:'#FFFFFF'}}>{questionIndex+1}<Text style={{fontSize:12,color:'#D9D0FF'}}> / {questions.length}</Text></Text><Text style={{fontSize:8,fontWeight:'900',letterSpacing:1,color:'#D8D0F0',marginTop:2}}>ВОПРОС</Text></View>
-        </View>
-        <View style={{height:6,borderRadius:8,backgroundColor:'rgba(255,255,255,.2)',marginTop:14,overflow:'hidden'}}><View style={{height:6,width:`${questionIndex/questions.length*100}%`,borderRadius:8,backgroundColor:'#FFFFFF'}}/></View>
-      </LinearGradient>
-
-      <View style={{marginBottom:16}}>
-        <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.3,color:c.muted,marginBottom:9}}>ВЫБЕРИ ПРЕДМЕТ</Text>
-        <View style={{flexDirection:'row',gap:9}}>
-          {(['Математика','Английский'] as const).map(item=><MotionTouchable key={item} onPress={()=>changeSubject(item)} style={{flex:1,minHeight:52,borderRadius:17,backgroundColor:subject===item?c.soft:c.card,borderWidth:1,borderColor:subject===item?c.accent:c.line,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:7}}>
-            <Ionicons name={item==='Математика'?'calculator-outline':'language-outline'} size={17} color={subject===item?c.accent:c.muted}/><Text style={{fontSize:10,fontWeight:'900',color:subject===item?c.accent:c.muted}}>{item}</Text>
-          </MotionTouchable>)}
-        </View>
+      <View style={{flexDirection:'row',gap:18,marginBottom:19}}>
+        {(['Математика','Английский'] as const).map(item=><MotionTouchable key={item} onPress={()=>changeSubject(item)} style={{paddingBottom:9,borderBottomWidth:2,borderColor:subject===item?c.accent:'transparent'}}><Text style={{fontSize:12,fontWeight:'900',color:subject===item?c.accent:c.muted}}>{item}</Text></MotionTouchable>)}
       </View>
-
-      <View style={{marginBottom:17}}>
-        <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',marginBottom:9}}><Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.3,color:c.muted}}>СЛОЖНОСТЬ</Text><Text style={{fontSize:8,fontWeight:'900',letterSpacing:1,color:c.accent}}>4 ВОПРОСА</Text></View>
-        <View style={{flexDirection:'row',gap:7}}>
-          {['Лёгкий','Средний','Сложный'].map(item=><MotionTouchable key={item} onPress={()=>changeDifficulty(item)} style={{flex:1,minHeight:42,borderRadius:15,alignItems:'center',justifyContent:'center',backgroundColor:difficulty===item?c.accent:c.card,borderWidth:1,borderColor:difficulty===item?c.accent:c.line}}>
-            <Text style={{fontSize:10,fontWeight:'900',color:difficulty===item?'#FFFFFF':c.muted}}>{item}</Text>
-          </MotionTouchable>)}
-        </View>
+      <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingVertical:12,borderTopWidth:1,borderBottomWidth:1,borderColor:c.line,marginBottom:22}}>
+        <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.2,color:c.muted}}>УРОВЕНЬ СЛОЖНОСТИ</Text>
+        <View style={{flexDirection:'row',gap:5}}>{['Лёгкий','Средний','Сложный'].map(item=><MotionTouchable key={item} onPress={()=>changeDifficulty(item)} style={{paddingHorizontal:10,paddingVertical:8,borderRadius:15,backgroundColor:difficulty===item?c.accent:c.soft}}><Text style={{fontSize:9,fontWeight:'900',color:difficulty===item?'#FFFFFF':c.muted}}>{item}</Text></MotionTouchable>)}</View>
       </View>
-
+      <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'flex-end',marginBottom:12}}>
+        <View><Text style={{fontSize:10,fontWeight:'900',letterSpacing:1.3,color:c.muted}}>ВОПРОС {String(questionIndex+1).padStart(2,'0')}</Text><Text style={{fontSize:25,fontWeight:'900',color:c.ink,marginTop:4}}>{subject}</Text></View>
+        <View style={{alignItems:'flex-end'}}><Text style={{fontSize:21,fontWeight:'900',color:c.accent}}>{quizScore} XP</Text><Text style={muted({fontSize:9,marginTop:2})}>{quizStreak} подряд</Text></View>
+      </View>
+      <View style={{height:5,backgroundColor:c.line,borderRadius:5,overflow:'hidden',marginBottom:23}}><View style={{height:5,width:((questionIndex+1)/questions.length*100+'%') as `${number}%`,backgroundColor:c.accent}}/></View>
       <Animated.View style={{opacity:quizFade,transform:[{translateY:quizOffset}]}}>
-        <View style={{padding:17,borderRadius:24,backgroundColor:c.card,borderWidth:1,borderColor:c.line}}>
-          <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:15}}>
-            <View style={{flexDirection:'row',alignItems:'center',gap:9}}>
-              <View style={{width:37,height:37,borderRadius:14,backgroundColor:c.soft,alignItems:'center',justifyContent:'center'}}><Ionicons name={subject==='Математика'?'calculator-outline':'language-outline'} size={18} color={c.accent}/></View>
-              <View><Text style={{fontSize:8,fontWeight:'900',letterSpacing:1,color:c.muted}}>{subject.toUpperCase()}</Text><Text style={text({fontSize:11,fontWeight:'900',marginTop:3})}>Задание {questionIndex+1}</Text></View>
-            </View>
-            <View style={{paddingHorizontal:9,paddingVertical:6,borderRadius:12,backgroundColor:c.soft}}><Text style={{fontSize:8,fontWeight:'900',color:c.accent}}>{difficulty.toUpperCase()}</Text></View>
-          </View>
-          <Text style={{fontSize:8,fontWeight:'900',letterSpacing:1.4,color:c.accent,marginBottom:9}}>ВОПРОС</Text>
-          <Text style={text({fontSize:22,fontWeight:'900',lineHeight:29,letterSpacing:-.5,marginBottom:15})}>{currentQuestion.q}</Text>
-          <View style={{gap:8}}>
-            {currentQuestion.options.map((option,i)=>{
-              const isCorrect=i===currentQuestion.correct,selected=answer===i;
-              const bg=answer===null?c.bg:isCorrect?'#E5F4EB':selected?'#F9E9EC':c.bg;
-              const border=answer===null?c.line:isCorrect?'#9ACDB0':selected?'#E3AAB4':c.line;
-              const ink=answer!==null&&isCorrect?'#286744':answer!==null&&selected?'#A13F50':c.ink;
-              return <MotionTouchable key={option} disabled={answer!==null} onPress={()=>{setAnswer(i);setQuizAnswered(v=>v+1);if(isCorrect){setQuizScore(v=>v+10);setQuizCorrect(v=>v+1);setQuizBestStreak(best=>Math.max(best,quizStreak+1));setQuizStreak(v=>v+1);setXp(v=>v+10);}else{setQuizStreak(0);}}} style={{minHeight:53,paddingHorizontal:12,borderRadius:16,backgroundColor:bg,borderWidth:1,borderColor:border,flexDirection:'row',alignItems:'center',gap:11}}>
-                <View style={{width:29,height:29,borderRadius:11,backgroundColor:answer!==null&&isCorrect?'#CBE8D6':c.soft,alignItems:'center',justifyContent:'center'}}><Text style={{fontSize:10,fontWeight:'900',color:answer!==null&&isCorrect?'#286744':c.accent}}>{String.fromCharCode(65+i)}</Text></View>
-                <Text style={{fontSize:11,fontWeight:'800',color:ink,flex:1}}>{option}</Text>
-                {answer!==null&&isCorrect&&<Ionicons name="checkmark-circle" size={19} color="#32845A"/>}
-                {answer!==null&&selected&&!isCorrect&&<Ionicons name="close-circle" size={19} color="#B65364"/>}
-              </MotionTouchable>;
-            })}
-          </View>
-          {answer!==null&&<View style={{padding:13,borderRadius:16,backgroundColor:correct?'#E8F5ED':'#F9ECEE',marginTop:12}}>
-            <View style={{flexDirection:'row',alignItems:'center',gap:7}}><Ionicons name={correct?'checkmark-circle':'information-circle'} size={17} color={correct?'#32845A':'#A54C5B'}/><Text style={{fontSize:10,fontWeight:'900',color:correct?'#286744':'#A13F50'}}>{correct?'Верно! +10 XP':'Разберём ответ'}</Text></View>
-            <Text style={{fontSize:10,lineHeight:16,color:'#5E5360',marginTop:5}}>{currentQuestion.hint}</Text>
-          </View>}
+        <Text style={{fontSize:23,lineHeight:31,fontWeight:'900',letterSpacing:-.6,color:c.ink,marginBottom:20}}>{currentQuestion.q}</Text>
+        <View style={{borderTopWidth:1,borderColor:c.line}}>
+          {currentQuestion.options.map((option,i)=>{const isCorrect=i===currentQuestion.correct,selected=answer===i;const bg=answer!==null&&isCorrect?'#E4F0E7':answer!==null&&selected?'#F6E8E9':'transparent';const color=answer!==null&&isCorrect?'#286744':answer!==null&&selected?'#A13F50':c.ink;return <MotionTouchable key={option} disabled={answer!==null} onPress={()=>{setAnswer(i);setQuizAnswered(v=>v+1);if(isCorrect){setQuizScore(v=>v+10);setQuizCorrect(v=>v+1);setQuizBestStreak(best=>Math.max(best,quizStreak+1));setQuizStreak(v=>v+1);setXp(v=>v+10);}else setQuizStreak(0);} } style={{minHeight:61,paddingHorizontal:12,flexDirection:'row',alignItems:'center',gap:13,borderBottomWidth:1,borderColor:c.line,backgroundColor:bg}}>
+            <Text style={{fontSize:11,fontWeight:'900',color:answer!==null&&isCorrect?'#286744':c.muted,width:23}}>{String.fromCharCode(65+i)}</Text><Text style={{fontSize:13,fontWeight:'700',color,flex:1}}>{option}</Text>{answer!==null&&isCorrect&&<Ionicons name="checkmark-circle" size={19} color="#32845A"/>}{answer!==null&&selected&&!isCorrect&&<Ionicons name="close-circle" size={19} color="#B65364"/>}
+          </MotionTouchable>;})}
         </View>
+        {answer!==null&&<View style={{paddingVertical:13,borderBottomWidth:1,borderColor:c.line}}><Text style={{fontSize:12,fontWeight:'900',color:correct?'#32845A':'#A54C5B'}}>{correct?'Верно! +10 XP':'Правильный ответ отмечен выше'}</Text><Text style={muted({fontSize:11,lineHeight:17,marginTop:5})}>{currentQuestion.hint}</Text></View>}
       </Animated.View>
-      {answer!==null&&<MotionTouchable onPress={nextQuestion} style={{minHeight:52,borderRadius:18,backgroundColor:c.accent,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:9,marginTop:13}}>
-        <Text style={{fontSize:11,fontWeight:'900',color:'#FFFFFF'}}>{questionIndex===questions.length-1?'Посмотреть результат':'Следующий вопрос'}</Text><Ionicons name="arrow-forward" size={16} color="#FFFFFF"/>
-      </MotionTouchable>}
+      {answer!==null&&<MotionTouchable onPress={nextQuestion} style={{marginTop:19,minHeight:50,borderRadius:25,backgroundColor:c.accent,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:9}}><Text style={{fontSize:12,fontWeight:'900',color:'#FFFFFF'}}>{questionIndex===questions.length-1?'Завершить раунд':'Следующий вопрос'}</Text><Ionicons name="arrow-forward" size={16} color="#FFFFFF"/></MotionTouchable>}
     </>;
   };
 
@@ -439,85 +382,32 @@ export default function App() {
     const visibleNotes=searched.filter(n=>diaryFilter==='Все'||(diaryFilter==='Короткие'?n.text.trim().length<180:n.text.trim().length>=180));
     const totalWords=notes.reduce((sum,n)=>sum+n.text.trim().split(/\s+/).filter(Boolean).length,0);
     const wordCount=noteDraft.trim()?noteDraft.trim().split(/\s+/).filter(Boolean).length:0;
-    const prompts=['Что сегодня получилось?','Какая мысль не выходит из головы?','Что хочу сделать завтра?'];
+    const prompts=['Что сегодня получилось?','Какая мысль запомнилась?','Что хочу попробовать завтра?'];
     const removeNote=(id:string)=>Alert.alert('Удалить запись?','Эта запись будет удалена из дневника.',[{text:'Отмена',style:'cancel'},{text:'Удалить',style:'destructive',onPress:()=>setNotes(items=>items.filter(x=>x.id!==id))}]);
     const filters:('Все'|'Короткие'|'Развёрнутые')[]=['Все','Короткие','Развёрнутые'];
     return <>
-      {title('Дневник','Личное пространство для идей, наблюдений и небольших побед.')}
-      <View style={{backgroundColor:c.ink,padding:20,borderRadius:18,marginBottom:16,overflow:'hidden'}}>
-        <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
-          <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.8,color:'#C7B9FF'}}>ТВОЁ ПРОСТРАНСТВО</Text>
-          <Ionicons name="journal-outline" size={23} color="#C7B9FF"/>
-        </View>
-        <Text style={{fontSize:25,fontWeight:'900',letterSpacing:-.8,lineHeight:30,color:'#FFFFFF',marginTop:17}}>Мысли обретают форму, когда ты их записываешь.</Text>
-        <View style={{flexDirection:'row',gap:22,marginTop:21}}>
-          <View><Text style={{fontSize:22,fontWeight:'900',color:'#FFFFFF'}}>{notes.length}</Text><Text style={{fontSize:9,fontWeight:'700',color:'rgba(255,255,255,.62)',marginTop:3}}>ЗАПИСЕЙ</Text></View>
-          <View><Text style={{fontSize:22,fontWeight:'900',color:'#FFFFFF'}}>{totalWords}</Text><Text style={{fontSize:9,fontWeight:'700',color:'rgba(255,255,255,.62)',marginTop:3}}>СЛОВ СОХРАНЕНО</Text></View>
-          <View><Text style={{fontSize:22,fontWeight:'900',color:'#FFFFFF'}}>{notes.length?Math.max(...notes.map(n=>n.text.length)):0}</Text><Text style={{fontSize:9,fontWeight:'700',color:'rgba(255,255,255,.62)',marginTop:3}}>СИМВОЛОВ В МАКС.</Text></View>
-        </View>
+      <View style={{paddingTop:12,marginBottom:27}}>
+        <Text style={{fontSize:10,fontWeight:'900',letterSpacing:2.3,color:c.accent}}>04  /  ЛИЧНЫЕ ЗАМЕТКИ</Text>
+        <Text style={{fontSize:38,lineHeight:43,fontWeight:'900',letterSpacing:-2,color:c.ink,marginTop:13}}>Оставь здесь{ '\n' }свои мысли.</Text>
+        <Text style={muted({fontSize:12,lineHeight:19,marginTop:10})}>Небольшое место для идей, наблюдений и важных моментов.</Text>
       </View>
-      <View style={{marginBottom:17}}>
-        <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:10}}>
-          <Text style={text({fontSize:16,fontWeight:'900'})}>С чего начать?</Text>
-          {label('ИДЕИ ДЛЯ ЗАПИСИ')}
-        </View>
-        <View style={{gap:8}}>
-          {prompts.map((prompt,i)=><MotionTouchable key={prompt} onPress={()=>setNoteDraft(v=>v.trim()?v+'\\n\\n'+prompt+'\\n':prompt+'\\n')} style={{flexDirection:'row',alignItems:'center',padding:12,backgroundColor:c.card,borderWidth:1,borderColor:c.line,borderRadius:15,gap:11}}>
-            <View style={{width:29,height:29,alignItems:'center',justifyContent:'center',backgroundColor:c.soft,borderRadius:15}}><Ionicons name={i===0?'sunny-outline':i===1?'bulb-outline':'calendar-outline'} size={16} color={c.accent}/></View>
-            <Text style={[text({fontSize:11,fontWeight:'700'}),{flex:1}]}>{prompt}</Text>
-            <Ionicons name="arrow-forward" size={15} color={c.muted}/>
-          </MotionTouchable>)}
-        </View>
+      <View style={{flexDirection:'row',gap:0,borderTopWidth:1,borderBottomWidth:1,borderColor:c.line,paddingVertical:14,marginBottom:24}}>
+        {[{v:String(notes.length),t:'ЗАПИСЕЙ'},{v:String(totalWords),t:'СЛОВ'},{v:String(notes.length?Math.max(...notes.map(n=>n.text.length)):0),t:'МАКС. ДЛИНА'}].map((x,i)=><View key={x.t} style={{flex:1,borderLeftWidth:i?1:0,borderColor:c.line,paddingLeft:i?12:0}}><Text style={{fontSize:23,fontWeight:'900',color:c.ink}}>{x.v}</Text><Text style={{fontSize:8,fontWeight:'900',letterSpacing:.9,color:c.muted,marginTop:4}}>{x.t}</Text></View>)}
       </View>
-      <View style={{backgroundColor:c.card,borderWidth:1,borderColor:c.line,borderRadius:17,padding:15,marginBottom:19}}>
-        <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
-          <View><Text style={text({fontSize:16,fontWeight:'900'})}>Новая запись</Text><Text style={muted({fontSize:10,marginTop:4})}>Не нужно подбирать идеальные слова.</Text></View>
-          <View style={{width:35,height:35,alignItems:'center',justifyContent:'center',backgroundColor:c.soft,borderRadius:16}}><Ionicons name="create-outline" size={19} color={c.accent}/></View>
-        </View>
-        <TextInput value={noteDraft} onChangeText={setNoteDraft} multiline maxLength={1200} placeholder="Запиши мысль, план или событие..." placeholderTextColor={c.muted} textAlignVertical="top" style={{minHeight:142,marginTop:14,padding:13,borderWidth:1,borderColor:c.line,borderRadius:15,color:c.ink,backgroundColor:c.bg,fontSize:13,lineHeight:21}}/>
-        <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginTop:9}}>
-          <Text style={muted({fontSize:9})}>{wordCount} слов</Text>
-          <Text style={muted({fontSize:9,fontWeight:'700'})}>{noteDraft.length}/1200</Text>
-        </View>
-        <View style={{flexDirection:'row',gap:8,marginTop:13}}>
-          <MotionTouchable disabled={!noteDraft.trim()} onPress={saveNote} style={{flex:1,minHeight:46,backgroundColor:c.accent,opacity:noteDraft.trim()?1:.4,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:8,borderRadius:14}}>
-            <Ionicons name="checkmark-circle-outline" size={17} color="#FFFFFF"/><Text style={{color:'#FFFFFF',fontSize:11,fontWeight:'900'}}>Сохранить запись</Text>
-          </MotionTouchable>
-          <MotionTouchable onPress={()=>setNoteDraft('')} style={{width:47,minHeight:46,backgroundColor:c.soft,alignItems:'center',justifyContent:'center',borderRadius:14}}><Ionicons name="close-outline" size={20} color={c.accent}/></MotionTouchable>
-        </View>
-      </View>
-      <View style={{marginBottom:11}}>
-        <View style={{flexDirection:'row',alignItems:'flex-end',justifyContent:'space-between',marginBottom:11}}>
-          <View><Text style={text({fontSize:19,fontWeight:'900'})}>Архив мыслей</Text><Text style={muted({fontSize:10,marginTop:3})}>{visibleNotes.length} из {notes.length} записей</Text></View>
-          <Text style={muted({fontSize:9,fontWeight:'800',letterSpacing:1})}>МОЯ ИСТОРИЯ</Text>
-        </View>
-        <View style={{flexDirection:'row',gap:7,marginBottom:11}}>
-          {filters.map(filter=><MotionTouchable key={filter} onPress={()=>setDiaryFilter(filter)} style={{paddingHorizontal:13,paddingVertical:9,borderRadius:14,backgroundColor:diaryFilter===filter?c.soft:c.card,borderWidth:1,borderColor:diaryFilter===filter?c.accent:c.line}}>
-            <Text style={{fontSize:10,fontWeight:'800',color:diaryFilter===filter?c.accent:c.muted}}>{filter}</Text>
-          </MotionTouchable>)}
-        </View>
-        <View style={{height:46,flexDirection:'row',alignItems:'center',gap:9,paddingHorizontal:12,backgroundColor:c.card,borderWidth:1,borderColor:c.line,borderRadius:14}}>
-          <Ionicons name="search-outline" size={17} color={c.muted}/>
-          <TextInput value={noteSearch} onChangeText={setNoteSearch} placeholder="Поиск по тексту записей..." placeholderTextColor={c.muted} style={{flex:1,color:c.ink,fontSize:11,paddingVertical:7}}/>
-          {!!noteSearch&&<MotionTouchable onPress={()=>setNoteSearch('')}><Ionicons name="close-circle" size={17} color={c.muted}/></MotionTouchable>}
-        </View>
-      </View>
-      {visibleNotes.length===0?<View style={{padding:23,alignItems:'center',backgroundColor:c.card,borderWidth:1,borderColor:c.line,borderRadius:16,marginBottom:12}}>
-        <View style={{width:49,height:49,alignItems:'center',justifyContent:'center',backgroundColor:c.soft,borderRadius:14}}><Ionicons name={notes.length?'search-outline':'book-outline'} size={23} color={c.accent}/></View>
-        <Text style={text({fontSize:13,fontWeight:'900',marginTop:12})}>{notes.length?'Ничего не найдено':'Здесь пока тихо'}</Text>
-        <Text style={muted({fontSize:10,lineHeight:16,textAlign:'center',marginTop:5})}>{notes.length?'Измени запрос или выбери другой фильтр.':'Первая запись станет началом твоей личной истории.'}</Text>
-      </View>:visibleNotes.map((n,index)=><AnimatedReveal key={n.id} delay={Math.min(index*35,180)}>
-        <View style={{backgroundColor:c.card,borderWidth:1,borderColor:c.line,borderRadius:16,padding:14,marginBottom:9}}>
-          <View style={{flexDirection:'row',alignItems:'center',gap:8,marginBottom:11}}>
-            <View style={{width:28,height:28,alignItems:'center',justifyContent:'center',backgroundColor:c.soft,borderRadius:15}}><Ionicons name="calendar-outline" size={14} color={c.accent}/></View>
-            <Text style={[muted({fontSize:10,fontWeight:'800'}),{flex:1}]}>{n.date}</Text>
-            <Text style={muted({fontSize:9})}>{n.text.trim().split(/\s+/).filter(Boolean).length} слов</Text>
-            <MotionTouchable onPress={()=>Clipboard.setStringAsync(n.text)} style={{padding:5}}><Ionicons name="copy-outline" size={15} color={c.muted}/></MotionTouchable>
-            <MotionTouchable onPress={()=>removeNote(n.id)} style={{padding:5}}><Ionicons name="trash-outline" size={15} color={c.muted}/></MotionTouchable>
-          </View>
-          <Text style={text({fontSize:12,lineHeight:20})}>{n.text}</Text>
-        </View>
-      </AnimatedReveal>)}
+      <Text style={{fontSize:10,fontWeight:'900',letterSpacing:1.4,color:c.muted,marginBottom:10}}>МОЖЕШЬ НАЧАТЬ С ЭТОГО</Text>
+      <View style={{marginBottom:24}}>{prompts.map((prompt,i)=><MotionTouchable key={prompt} onPress={()=>setNoteDraft(v=>v.trim()?v+'\n\n'+prompt+'\n':prompt+'\n')} style={{minHeight:43,flexDirection:'row',alignItems:'center',borderBottomWidth:1,borderColor:c.line,gap:10}}><Text style={{fontSize:10,fontWeight:'900',color:c.accent}}>0{i+1}</Text><Text style={{fontSize:12,fontWeight:'700',color:c.ink,flex:1}}>{prompt}</Text><Ionicons name="arrow-up-forward-outline" size={15} color={c.muted}/></MotionTouchable>)}</View>
+      <Text style={{fontSize:18,fontWeight:'900',color:c.ink,marginBottom:5}}>Новая запись</Text>
+      <Text style={muted({fontSize:10,marginBottom:9})}>Пиши свободно — можно вернуться к этому позже.</Text>
+      <TextInput value={noteDraft} onChangeText={setNoteDraft} multiline maxLength={1200} placeholder="О чём ты думаешь сейчас?" placeholderTextColor={c.muted} textAlignVertical="top" style={{minHeight:145,padding:14,borderRadius:18,backgroundColor:c.card,borderWidth:1,borderColor:c.line,color:c.ink,fontSize:13,lineHeight:21}}/>
+      <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',marginTop:8,marginBottom:12}}><Text style={muted({fontSize:9})}>{wordCount} слов</Text><Text style={muted({fontSize:9})}>{noteDraft.length}/1200</Text></View>
+      <MotionTouchable disabled={!noteDraft.trim()} onPress={saveNote} style={{minHeight:48,borderRadius:24,backgroundColor:c.accent,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:8,opacity:noteDraft.trim()?1:.4,marginBottom:27}}><Ionicons name="bookmark-outline" size={16} color="#FFFFFF"/><Text style={{fontSize:11,fontWeight:'900',color:'#FFFFFF'}}>Сохранить в дневник</Text></MotionTouchable>
+      <View style={{flexDirection:'row',alignItems:'baseline',justifyContent:'space-between',marginBottom:12}}><Text style={{fontSize:20,fontWeight:'900',color:c.ink}}>Архив записей</Text><Text style={muted({fontSize:10})}>{visibleNotes.length} / {notes.length}</Text></View>
+      <View style={{flexDirection:'row',gap:7,marginBottom:12}}>{filters.map(filter=><MotionTouchable key={filter} onPress={()=>setDiaryFilter(filter)} style={{paddingHorizontal:12,paddingVertical:8,borderRadius:16,backgroundColor:diaryFilter===filter?c.accent:c.soft}}><Text style={{fontSize:9,fontWeight:'900',color:diaryFilter===filter?'#FFFFFF':c.muted}}>{filter}</Text></MotionTouchable>)}</View>
+      <View style={{flexDirection:'row',alignItems:'center',borderBottomWidth:1,borderColor:c.line,marginBottom:8}}><Ionicons name="search-outline" size={16} color={c.muted}/><TextInput value={noteSearch} onChangeText={setNoteSearch} placeholder="Поиск по записям..." placeholderTextColor={c.muted} style={{flex:1,padding:10,color:c.ink,fontSize:11}}/></View>
+      {visibleNotes.length===0?<View style={{paddingVertical:28,alignItems:'center'}}><Ionicons name="journal-outline" size={27} color={c.muted}/><Text style={text({fontSize:12,fontWeight:'800',marginTop:9})}>{notes.length?'Ничего не найдено':'Здесь пока тихо'}</Text><Text style={muted({fontSize:10,marginTop:4})}>Сохранённые записи появятся здесь.</Text></View>:visibleNotes.map((n,i)=><View key={n.id} style={{paddingVertical:15,borderBottomWidth:1,borderColor:c.line}}>
+        <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:8}}><Text style={{fontSize:9,fontWeight:'900',letterSpacing:.7,color:c.accent}}>{String(visibleNotes.length-i).padStart(2,'0')}  ·  {n.date}</Text><MotionTouchable onPress={()=>removeNote(n.id)} style={{padding:5}}><Ionicons name="trash-outline" size={15} color={c.muted}/></MotionTouchable></View>
+        <Text style={{fontSize:12,lineHeight:19,color:c.ink}}>{n.text}</Text>
+      </View>)}
     </>;
   };
 
@@ -526,85 +416,35 @@ export default function App() {
     const progress=Math.min(100,Math.round(elapsed/(session*60)*100));
     const presets=[15,25,45,60];
     return <>
-      <View style={{paddingTop:7,marginBottom:18}}>
-        <Text style={{fontSize:9,fontWeight:'900',letterSpacing:2,color:c.accent}}>FOCUS SPACE / YOUR TIME</Text>
-        <Text style={text({fontSize:32,fontWeight:'900',letterSpacing:-1.4,lineHeight:37,marginTop:11})}>Время для себя.</Text>
-        <Text style={muted({fontSize:12,lineHeight:19,marginTop:7,maxWidth:290})}>Выбери одну задачу и удели ей немного спокойного внимания.</Text>
+      <View style={{paddingTop:12,marginBottom:25}}>
+        <Text style={{fontSize:10,fontWeight:'900',letterSpacing:2.3,color:c.accent}}>05  /  ВРЕМЯ ДЛЯ СЕБЯ</Text>
+        <Text style={{fontSize:38,lineHeight:43,fontWeight:'900',letterSpacing:-2,color:c.ink,marginTop:13}}>Один фокус.{ '\n' }Одна задача.</Text>
+        <Text style={muted({fontSize:12,lineHeight:19,marginTop:10})}>Устрой небольшую паузу от всего лишнего и займись тем, что важно.</Text>
       </View>
-
-      <LinearGradient colors={theme==='dark'?['#39334E','#242135']:['#7565D5','#4D428F']} start={{x:0,y:0}} end={{x:1,y:1}} style={{padding:19,borderRadius:29,marginBottom:16,overflow:'hidden'}}>
-        <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}>
-          <View style={{paddingHorizontal:11,paddingVertical:7,borderRadius:16,backgroundColor:'rgba(255,255,255,.15)'}}>
-            <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.2,color:'#F1EDFF'}}>СЕССИЯ ФОКУСА</Text>
-          </View>
-          <View style={{flexDirection:'row',alignItems:'center',gap:6,paddingHorizontal:10,paddingVertical:7,borderRadius:15,backgroundColor:'rgba(255,255,255,.12)'}}>
-            <View style={{width:6,height:6,borderRadius:3,backgroundColor:running?'#8FE0B7':'#D8D0F5'}}/>
-            <Text style={{fontSize:8,fontWeight:'900',letterSpacing:.8,color:'#F5F2FF'}}>{running?'ИДЁТ':'ГОТОВ'}</Text>
+      <View style={{alignItems:'center',paddingVertical:25,borderTopWidth:1,borderBottomWidth:1,borderColor:c.line,marginBottom:22}}>
+        <View style={{width:248,height:248,borderRadius:124,borderWidth:1,borderColor:c.line,alignItems:'center',justifyContent:'center',backgroundColor:c.card}}>
+          <View style={{width:220,height:220,borderRadius:110,borderWidth:7,borderColor:c.soft,alignItems:'center',justifyContent:'center'}}>
+            <Animated.View style={{alignItems:'center',transform:[{scale:timerPulse}]}}>
+              <Text style={{fontSize:48,fontWeight:'900',letterSpacing:-2.6,fontVariant:['tabular-nums'],color:c.ink}}>{clock}</Text>
+              <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.8,color:c.muted,marginTop:7}}>{running?'СЕССИЯ ИДЁТ':'ВРЕМЯ ФОКУСА'}</Text>
+            </Animated.View>
           </View>
         </View>
-        <View style={{alignItems:'center',paddingTop:22,paddingBottom:17}}>
-          <View style={{width:222,height:222,borderRadius:111,borderWidth:1,borderColor:'rgba(255,255,255,.22)',backgroundColor:'rgba(255,255,255,.07)',alignItems:'center',justifyContent:'center'}}>
-            <View style={{width:196,height:196,borderRadius:98,borderWidth:7,borderColor:'rgba(255,255,255,.16)',alignItems:'center',justifyContent:'center'}}>
-              <Animated.View style={{alignItems:'center',transform:[{scale:timerPulse}]}}>
-                <Text style={{fontSize:49,fontWeight:'900',letterSpacing:-2.5,fontVariant:['tabular-nums'],color:'#FFFFFF'}}>{clock}</Text>
-                <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.5,color:'#E4DFFF',marginTop:5}}>ОСТАЛОСЬ</Text>
-              </Animated.View>
-            </View>
-          </View>
-          <Text style={{fontSize:10,color:'#E8E2FF',marginTop:14}}>{focusTask.trim()?focusTask.trim():'Твоя задача — твой фокус'}</Text>
+        <View style={{width:'100%',marginTop:20}}>
+          <View style={{height:5,backgroundColor:c.line,borderRadius:5,overflow:'hidden'}}><View style={{height:5,width:(progress+'%') as `${number}%`,backgroundColor:c.accent}}/></View>
+          <View style={{flexDirection:'row',justifyContent:'space-between',marginTop:7}}><Text style={muted({fontSize:9})}>ПРОГРЕСС</Text><Text style={{fontSize:9,fontWeight:'900',color:c.accent}}>{progress}%</Text></View>
         </View>
-        <View style={{height:6,borderRadius:8,backgroundColor:'rgba(255,255,255,.2)',overflow:'hidden'}}>
-          <View style={{height:6,width:(progress+'%') as `${number}%`,borderRadius:8,backgroundColor:'#FFFFFF'}}/>
-        </View>
-        <View style={{flexDirection:'row',justifyContent:'space-between',marginTop:8}}>
-          <Text style={{fontSize:9,fontWeight:'800',color:'#E8E2FF'}}>ПРОГРЕСС</Text>
-          <Text style={{fontSize:9,fontWeight:'900',color:'#FFFFFF'}}>{progress}%</Text>
-        </View>
-        <View style={{flexDirection:'row',gap:9,marginTop:18}}>
-          <MotionTouchable onPress={()=>setRunning(v=>{if(!v)focusCompletionHandled.current=false;return !v;})} activeOpacity={.85} style={{flex:1,minHeight:51,borderRadius:18,backgroundColor:'#FFFFFF',alignItems:'center',justifyContent:'center',flexDirection:'row',gap:8}}>
-            <Ionicons name={running?'pause':'play'} size={17} color="#51438F"/>
-            <Text style={{fontSize:11,fontWeight:'900',color:'#51438F'}}>{running?'Пауза':'Начать фокус'}</Text>
-          </MotionTouchable>
-          <MotionTouchable onPress={()=>{setRunning(false);setSeconds(session*60);focusCompletionHandled.current=false;}} style={{width:53,minHeight:51,borderRadius:18,backgroundColor:'rgba(255,255,255,.16)',alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:'rgba(255,255,255,.2)'}}>
-            <Ionicons name="refresh-outline" size={19} color="#FFFFFF"/>
-          </MotionTouchable>
-        </View>
-      </LinearGradient>
-
-      <View style={{padding:16,borderRadius:23,backgroundColor:c.card,borderWidth:1,borderColor:c.line,marginBottom:15}}>
-        <View style={{flexDirection:'row',alignItems:'center',gap:11,marginBottom:12}}>
-          <View style={{width:39,height:39,borderRadius:15,backgroundColor:c.soft,alignItems:'center',justifyContent:'center'}}><Ionicons name="flag-outline" size={18} color={c.accent}/></View>
-          <View style={{flex:1}}><Text style={text({fontSize:13,fontWeight:'900'})}>Твоя задача</Text><Text style={muted({fontSize:9,marginTop:3})}>Одна цель на эту сессию</Text></View>
-        </View>
-        <TextInput value={focusTask} onChangeText={setFocusTask} placeholder="Например: повторить две темы" placeholderTextColor={c.muted} maxLength={70} style={{minHeight:47,paddingHorizontal:14,borderRadius:16,backgroundColor:c.soft,borderWidth:1,borderColor:c.line,color:c.ink,fontSize:11}}/>
-      </View>
-
-      <View style={{marginBottom:16}}>
-        <View style={{flexDirection:'row',alignItems:'flex-end',justifyContent:'space-between',marginBottom:10}}>
-          <View><Text style={text({fontSize:17,fontWeight:'900'})}>Длительность</Text><Text style={muted({fontSize:10,marginTop:3})}>Подстрой под свой ритм</Text></View>
-          <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1,color:c.muted}}>МИНУТЫ</Text>
-        </View>
-        <View style={{flexDirection:'row',gap:8}}>
-          {presets.map(n=><MotionTouchable key={n} onPress={()=>{setSession(n);setSeconds(n*60);setRunning(false);focusCompletionHandled.current=false;}} style={{flex:1,minHeight:61,borderRadius:18,backgroundColor:session===n?c.accent:c.card,borderWidth:1,borderColor:session===n?c.accent:c.line,alignItems:'center',justifyContent:'center'}}>
-            <Text style={{fontSize:18,fontWeight:'900',color:session===n?'#FFFFFF':c.ink}}>{n}</Text>
-            <Text style={{fontSize:8,fontWeight:'900',letterSpacing:1,color:session===n?'#EDE8FF':c.muted,marginTop:2}}>МИН</Text>
-          </MotionTouchable>)}
+        <View style={{flexDirection:'row',gap:9,width:'100%',marginTop:20}}>
+          <MotionTouchable onPress={()=>setRunning(v=>{if(!v)focusCompletionHandled.current=false;return !v;})} style={{flex:1,minHeight:51,borderRadius:26,backgroundColor:c.accent,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:8}}><Ionicons name={running?'pause':'play'} size={17} color="#FFFFFF"/><Text style={{fontSize:11,fontWeight:'900',color:'#FFFFFF'}}>{running?'Пауза':'Начать'}</Text></MotionTouchable>
+          <MotionTouchable onPress={()=>{setRunning(false);setSeconds(session*60);focusCompletionHandled.current=false;}} style={{width:52,minHeight:51,borderRadius:26,backgroundColor:c.soft,alignItems:'center',justifyContent:'center'}}><Ionicons name="refresh-outline" size={19} color={c.accent}/></MotionTouchable>
         </View>
       </View>
-
-      <View style={{flexDirection:'row',gap:9,marginBottom:15}}>
-        {[{v:String(focusSessions),name:'СЕССИИ',desc:'завершено',icon:'checkmark-circle-outline' as const},{v:String(focusMinutes),name:'МИНУТЫ',desc:'в фокусе',icon:'time-outline' as const},{v:String(xp),name:'ОПЫТ',desc:'всего XP',icon:'flash-outline' as const}].map(item=><View key={item.name} style={{flex:1,minHeight:101,padding:12,borderRadius:18,backgroundColor:c.card,borderWidth:1,borderColor:c.line}}>
-          <Ionicons name={item.icon} size={16} color={c.accent}/>
-          <Text style={text({fontSize:21,fontWeight:'900',marginTop:9})}>{item.v}</Text>
-          <Text style={{fontSize:8,fontWeight:'900',letterSpacing:.8,color:c.muted,marginTop:3}}>{item.name}</Text>
-          <Text style={muted({fontSize:9,marginTop:2})}>{item.desc}</Text>
-        </View>)}
-      </View>
-
-      <View style={{padding:15,borderRadius:21,backgroundColor:c.soft,flexDirection:'row',alignItems:'flex-start',gap:11}}>
-        <View style={{width:34,height:34,borderRadius:13,backgroundColor:c.card,alignItems:'center',justifyContent:'center'}}><Ionicons name="leaf-outline" size={18} color={c.accent}/></View>
-        <View style={{flex:1}}><Text style={text({fontSize:11,fontWeight:'900'})}>Небольшая пауза — тоже часть пути</Text><Text style={muted({fontSize:10,lineHeight:16,marginTop:4})}>Перед началом подготовь материалы и оставь рядом только то, что нужно для выбранной задачи.</Text></View>
-      </View>
+      <Text style={{fontSize:10,fontWeight:'900',letterSpacing:1.4,color:c.muted,marginBottom:9}}>НАД ЧЕМ РАБОТАЕШЬ?</Text>
+      <TextInput value={focusTask} onChangeText={setFocusTask} placeholder="Название задачи или темы" placeholderTextColor={c.muted} maxLength={70} style={{minHeight:48,paddingHorizontal:14,borderRadius:17,backgroundColor:c.card,borderWidth:1,borderColor:c.line,color:c.ink,fontSize:12,marginBottom:22}}/>
+      <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'baseline',marginBottom:10}}><Text style={{fontSize:17,fontWeight:'900',color:c.ink}}>Длительность</Text><Text style={muted({fontSize:9})}>В МИНУТАХ</Text></View>
+      <View style={{flexDirection:'row',gap:7,marginBottom:25}}>{presets.map(n=><MotionTouchable key={n} onPress={()=>{setSession(n);setSeconds(n*60);setRunning(false);focusCompletionHandled.current=false;}} style={{flex:1,minHeight:54,borderRadius:18,backgroundColor:session===n?c.accent:c.soft,alignItems:'center',justifyContent:'center'}}><Text style={{fontSize:17,fontWeight:'900',color:session===n?'#FFFFFF':c.ink}}>{n}</Text><Text style={{fontSize:8,fontWeight:'900',color:session===n?'#EDE8FF':c.muted}}>МИН</Text></MotionTouchable>)}</View>
+      <View style={{borderTopWidth:1,borderColor:c.line,paddingTop:15,flexDirection:'row',justifyContent:'space-between',marginBottom:20}}>{[{v:String(focusSessions),t:'СЕССИИ'},{v:String(focusMinutes),t:'МИНУТЫ'},{v:String(xp),t:'ОПЫТ XP'}].map(x=><View key={x.t}><Text style={{fontSize:23,fontWeight:'900',color:c.ink}}>{x.v}</Text><Text style={{fontSize:9,fontWeight:'900',letterSpacing:1,color:c.muted,marginTop:4}}>{x.t}</Text></View>)}</View>
+      <Text style={muted({fontSize:10,lineHeight:16})}>Небольшие регулярные занятия помогают сохранять устойчивый ритм. Не забывай делать перерывы.</Text>
     </>;
   };
 

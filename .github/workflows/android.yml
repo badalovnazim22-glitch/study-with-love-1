@@ -8,19 +8,16 @@ on:
 permissions:
   contents: read
 
-# Не запускаем две тяжёлые сборки одновременно и не отменяем текущую.
 concurrency:
   group: android-apk-main
   cancel-in-progress: false
 
 jobs:
   build:
-    name: Build Android APK
+    name: Build optimized Android APK
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 40
     steps:
-      # Репозиторий создан с SHA-256 object format, который checkout/git runner не поддерживает.
-      # Архив GitHub позволяет получить исходники без git fetch.
       - name: Download source archive
         run: |
           curl -fL --retry 3 --retry-delay 2 \
@@ -34,7 +31,6 @@ jobs:
         with:
           node-version: 20
 
-      # Кэшируем npm-пакеты даже пока lock-файл не добавлен в проект.
       - name: Cache npm packages
         uses: actions/cache@v4
         with:
@@ -64,11 +60,11 @@ jobs:
       - name: Diagnose Expo Android modules
         run: npx expo-modules-autolinking resolve --platform android --json
 
-      # Embed the JavaScript bundle in the APK, so Metro is not required on the phone.
-      - name: Configure standalone debug bundle
+      - name: Configure optimized standalone APK
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          import re
           p = Path('android/app/build.gradle')
           s = p.read_text()
           marker = 'react {'
@@ -76,23 +72,53 @@ jobs:
           if pos < 0:
               raise SystemExit('React Native Gradle configuration block not found')
           start = pos + len(marker)
-          import re
           if re.search(r'debuggableVariants\s*=', s):
               s = re.sub(r'debuggableVariants\s*=\s*\[[^\]]*\]', 'debuggableVariants = []', s, count=1)
           else:
               s = s[:start] + '\n    debuggableVariants = []' + s[start:]
+          android_marker = 'android {'
+          apos = s.find(android_marker)
+          if apos < 0:
+              raise SystemExit('Android Gradle block not found')
+          astart = apos + len(android_marker)
+          abi = '''
+              splits {
+                  abi {
+                      enable true
+                      reset()
+                      include "arm64-v8a"
+                      universalApk false
+                  }
+              }
+          '''
+          if 'include "arm64-v8a"' not in s:
+              s = s[:astart] + abi + s[astart:]
           p.write_text(s)
-          print('Standalone JS bundling enabled for debug variant.')
+          gp = Path('android/gradle.properties')
+          props = gp.read_text()
+          additions = [
+              'android.enableProguardInReleaseBuilds=true',
+              'android.enableShrinkResourcesInReleaseBuilds=true'
+          ]
+          for line in additions:
+              if line.split('=')[0] not in props:
+                  props += '\n' + line
+          gp.write_text(props)
+          print('Release APK: ARM64 only, R8/ProGuard and resource shrinking enabled.')
           PY
 
-      - name: Build debug APK
+      - name: Build optimized release APK
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon --build-cache --parallel
+        run: ./gradlew assembleRelease --no-daemon --build-cache --parallel
 
-      - name: Upload APK
+      - name: Show APK size
+        run: |
+          find android/app/build/outputs/apk/release -name '*.apk' -type f -exec ls -lh {} \;
+
+      - name: Upload optimized APK
         uses: actions/upload-artifact@v4
         with:
-          name: Study-with-Love-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: Study-with-Love-1.0.2-ARM64-Release
+          path: android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 14

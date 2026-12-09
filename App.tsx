@@ -619,59 +619,84 @@ export default function App() {
     const progress=Math.min(100,Math.round(elapsed/(session*60)*100));
     const presets=[15,25,45,60];
     return <>
-      {title('Пространство фокуса','Одна задача. Один спокойный отрезок времени.')}
-      <View style={{backgroundColor:'#211D32',padding:19,marginBottom:18}}>
-        <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.8,color:'#C9BFFF'}}>FOCUS SESSION  /  {running?'IN PROGRESS':'READY WHEN YOU ARE'}</Text>
-        <Text style={{fontSize:27,fontWeight:'900',letterSpacing:-1,color:'#fff',marginTop:12}}>Сейчас главное — {focusTask.trim()?focusTask.trim():'твоя цель'}</Text>
-        <Text style={{fontSize:10,lineHeight:16,color:'#C8C1DB',marginTop:6}}>Запиши задачу, чтобы удерживать внимание на одном деле.</Text>
-        <TextInput value={focusTask} onChangeText={setFocusTask} placeholder="Например: повторить 2 темы по алгебре" placeholderTextColor="#A69DBB" maxLength={70} style={{marginTop:14,minHeight:44,borderBottomWidth:1,borderColor:'rgba(255,255,255,.28)',color:'#fff',fontSize:12,paddingVertical:8}}/>
+      <View style={{paddingTop:7,marginBottom:18}}>
+        <Text style={{fontSize:9,fontWeight:'900',letterSpacing:2,color:c.accent}}>FOCUS SPACE / YOUR TIME</Text>
+        <Text style={text({fontSize:32,fontWeight:'900',letterSpacing:-1.4,lineHeight:37,marginTop:11})}>Время для себя.</Text>
+        <Text style={muted({fontSize:12,lineHeight:19,marginTop:7,maxWidth:290})}>Выбери одну задачу и удели ей немного спокойного внимания.</Text>
       </View>
-      <View style={{flexDirection:'row',gap:8,marginBottom:18}}>
-        <View style={{flex:1,padding:13,backgroundColor:c.card,borderBottomWidth:2,borderColor:c.accent}}>
-          <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1,color:c.muted}}>СЕССИИ</Text>
-          <Text style={text({fontSize:25,fontWeight:'900',marginTop:5})}>{focusSessions}</Text>
-          <Text style={muted({fontSize:9,marginTop:2})}>завершено</Text>
+
+      <LinearGradient colors={theme==='dark'?['#39334E','#242135']:['#7565D5','#4D428F']} start={{x:0,y:0}} end={{x:1,y:1}} style={{padding:19,borderRadius:29,marginBottom:16,overflow:'hidden'}}>
+        <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}>
+          <View style={{paddingHorizontal:11,paddingVertical:7,borderRadius:16,backgroundColor:'rgba(255,255,255,.15)'}}>
+            <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.2,color:'#F1EDFF'}}>СЕССИЯ ФОКУСА</Text>
+          </View>
+          <View style={{flexDirection:'row',alignItems:'center',gap:6,paddingHorizontal:10,paddingVertical:7,borderRadius:15,backgroundColor:'rgba(255,255,255,.12)'}}>
+            <View style={{width:6,height:6,borderRadius:3,backgroundColor:running?'#8FE0B7':'#D8D0F5'}}/>
+            <Text style={{fontSize:8,fontWeight:'900',letterSpacing:.8,color:'#F5F2FF'}}>{running?'ИДЁТ':'ГОТОВ'}</Text>
+          </View>
         </View>
-        <View style={{flex:1,padding:13,backgroundColor:c.card,borderBottomWidth:2,borderColor:c.accent}}>
-          <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1,color:c.muted}}>ФОКУС</Text>
-          <Text style={text({fontSize:25,fontWeight:'900',marginTop:5})}>{focusMinutes}</Text>
-          <Text style={muted({fontSize:9,marginTop:2})}>минут всего</Text>
+        <View style={{alignItems:'center',paddingTop:22,paddingBottom:17}}>
+          <View style={{width:222,height:222,borderRadius:111,borderWidth:1,borderColor:'rgba(255,255,255,.22)',backgroundColor:'rgba(255,255,255,.07)',alignItems:'center',justifyContent:'center'}}>
+            <View style={{width:196,height:196,borderRadius:98,borderWidth:7,borderColor:'rgba(255,255,255,.16)',alignItems:'center',justifyContent:'center'}}>
+              <Animated.View style={{alignItems:'center',transform:[{scale:timerPulse}]}}>
+                <Text style={{fontSize:49,fontWeight:'900',letterSpacing:-2.5,fontVariant:['tabular-nums'],color:'#FFFFFF'}}>{clock}</Text>
+                <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.5,color:'#E4DFFF',marginTop:5}}>ОСТАЛОСЬ</Text>
+              </Animated.View>
+            </View>
+          </View>
+          <Text style={{fontSize:10,color:'#E8E2FF',marginTop:14}}>{focusTask.trim()?focusTask.trim():'Твоя задача — твой фокус'}</Text>
         </View>
-        <View style={{flex:1,padding:13,backgroundColor:c.card,borderBottomWidth:2,borderColor:c.accent}}>
-          <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1,color:c.muted}}>СЕЙЧАС</Text>
-          <Text style={text({fontSize:25,fontWeight:'900',marginTop:5})}>{progress}%</Text>
-          <Text style={muted({fontSize:9,marginTop:2})}>выполнено</Text>
+        <View style={{height:6,borderRadius:8,backgroundColor:'rgba(255,255,255,.2)',overflow:'hidden'}}>
+          <View style={{height:6,width:(progress+'%') as `${number}%`,borderRadius:8,backgroundColor:'#FFFFFF'}}/>
         </View>
-      </View>
-      <View style={{backgroundColor:c.card,padding:20,marginBottom:18}}>
-        <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
-          <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.5,color:c.muted}}>ТВОЙ ТАЙМЕР</Text>
-          <View style={{flexDirection:'row',alignItems:'center',gap:6}}><View style={{width:6,height:6,borderRadius:3,backgroundColor:running?'#43A77A':c.muted}}/><Text style={{fontSize:9,fontWeight:'900',color:running?'#43A77A':c.muted}}>{running?'ФОКУСИРУЕШЬСЯ':'ПАУЗА'}</Text></View>
+        <View style={{flexDirection:'row',justifyContent:'space-between',marginTop:8}}>
+          <Text style={{fontSize:9,fontWeight:'800',color:'#E8E2FF'}}>ПРОГРЕСС</Text>
+          <Text style={{fontSize:9,fontWeight:'900',color:'#FFFFFF'}}>{progress}%</Text>
         </View>
-        <Animated.View style={{alignItems:'center',paddingVertical:24,transform:[{scale:timerPulse}]}}>
-          <Text style={text({fontSize:63,fontWeight:'900',letterSpacing:-3,fontVariant:['tabular-nums']})}>{clock}</Text>
-          <Text style={muted({fontSize:9,fontWeight:'900',letterSpacing:1.7,marginTop:4})}>ОСТАЛОСЬ В ЭТОЙ СЕССИИ</Text>
-        </Animated.View>
-        <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}><Text style={muted({fontSize:9,fontWeight:'900',letterSpacing:1})}>ПРОГРЕСС</Text><Text style={text({fontSize:11,fontWeight:'900'})}>{progress}%</Text></View>
-        <AnimatedProgress progress={progress} color={c.accent} trackColor={c.soft} style={{marginTop:9,height:7}}/>
-        <View style={{flexDirection:'row',gap:9,marginTop:20}}>
-          <MotionTouchable onPress={()=>setRunning(v=>{if(!v)focusCompletionHandled.current=false;return !v;})} activeOpacity={.85} style={{flex:1,minHeight:52,backgroundColor:c.accent,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:9}}>
-            <Ionicons name={running?'pause':'play'} size={17} color="#fff"/><Text style={{fontSize:12,fontWeight:'900',color:'#fff'}}>{running?'Пауза':'Начать фокус'}</Text>
+        <View style={{flexDirection:'row',gap:9,marginTop:18}}>
+          <MotionTouchable onPress={()=>setRunning(v=>{if(!v)focusCompletionHandled.current=false;return !v;})} activeOpacity={.85} style={{flex:1,minHeight:51,borderRadius:18,backgroundColor:'#FFFFFF',alignItems:'center',justifyContent:'center',flexDirection:'row',gap:8}}>
+            <Ionicons name={running?'pause':'play'} size={17} color="#51438F"/>
+            <Text style={{fontSize:11,fontWeight:'900',color:'#51438F'}}>{running?'Пауза':'Начать фокус'}</Text>
           </MotionTouchable>
-          <MotionTouchable onPress={()=>{setRunning(false);setSeconds(session*60);focusCompletionHandled.current=false;}} style={{width:54,minHeight:52,backgroundColor:c.soft,alignItems:'center',justifyContent:'center'}}><Ionicons name="refresh-outline" size={19} color={c.accent}/></MotionTouchable>
+          <MotionTouchable onPress={()=>{setRunning(false);setSeconds(session*60);focusCompletionHandled.current=false;}} style={{width:53,minHeight:51,borderRadius:18,backgroundColor:'rgba(255,255,255,.16)',alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:'rgba(255,255,255,.2)'}}>
+            <Ionicons name="refresh-outline" size={19} color="#FFFFFF"/>
+          </MotionTouchable>
         </View>
+      </LinearGradient>
+
+      <View style={{padding:16,borderRadius:23,backgroundColor:c.card,borderWidth:1,borderColor:c.line,marginBottom:15}}>
+        <View style={{flexDirection:'row',alignItems:'center',gap:11,marginBottom:12}}>
+          <View style={{width:39,height:39,borderRadius:15,backgroundColor:c.soft,alignItems:'center',justifyContent:'center'}}><Ionicons name="flag-outline" size={18} color={c.accent}/></View>
+          <View style={{flex:1}}><Text style={text({fontSize:13,fontWeight:'900'})}>Твоя задача</Text><Text style={muted({fontSize:9,marginTop:3})}>Одна цель на эту сессию</Text></View>
+        </View>
+        <TextInput value={focusTask} onChangeText={setFocusTask} placeholder="Например: повторить две темы" placeholderTextColor={c.muted} maxLength={70} style={{minHeight:47,paddingHorizontal:14,borderRadius:16,backgroundColor:c.soft,borderWidth:1,borderColor:c.line,color:c.ink,fontSize:11}}/>
       </View>
-      <View style={{marginBottom:18}}>
-        <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:11}}><Text style={text({fontSize:16,fontWeight:'900'})}>Выбери длительность</Text>{label('МИНУТЫ')}</View>
+
+      <View style={{marginBottom:16}}>
+        <View style={{flexDirection:'row',alignItems:'flex-end',justifyContent:'space-between',marginBottom:10}}>
+          <View><Text style={text({fontSize:17,fontWeight:'900'})}>Длительность</Text><Text style={muted({fontSize:10,marginTop:3})}>Подстрой под свой ритм</Text></View>
+          <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1,color:c.muted}}>МИНУТЫ</Text>
+        </View>
         <View style={{flexDirection:'row',gap:8}}>
-          {presets.map(n=><MotionTouchable key={n} onPress={()=>{setSession(n);setSeconds(n*60);setRunning(false);focusCompletionHandled.current=false;}} style={{flex:1,minHeight:57,backgroundColor:session===n?c.accent:c.card,borderWidth:1,borderColor:session===n?c.accent:c.line,alignItems:'center',justifyContent:'center'}}>
-            <Text style={{fontSize:17,fontWeight:'900',color:session===n?'#fff':c.ink}}>{n}</Text><Text style={{fontSize:8,fontWeight:'900',letterSpacing:1,color:session===n?'#fff':c.muted,marginTop:2}}>МИН</Text>
+          {presets.map(n=><MotionTouchable key={n} onPress={()=>{setSession(n);setSeconds(n*60);setRunning(false);focusCompletionHandled.current=false;}} style={{flex:1,minHeight:61,borderRadius:18,backgroundColor:session===n?c.accent:c.card,borderWidth:1,borderColor:session===n?c.accent:c.line,alignItems:'center',justifyContent:'center'}}>
+            <Text style={{fontSize:18,fontWeight:'900',color:session===n?'#FFFFFF':c.ink}}>{n}</Text>
+            <Text style={{fontSize:8,fontWeight:'900',letterSpacing:1,color:session===n?'#EDE8FF':c.muted,marginTop:2}}>МИН</Text>
           </MotionTouchable>)}
         </View>
       </View>
-      <View style={{paddingVertical:15,borderTopWidth:1,borderBottomWidth:1,borderColor:c.line,flexDirection:'row',alignItems:'center',gap:12}}>
-        <Ionicons name="bulb-outline" size={22} color={c.accent}/>
-        <View style={{flex:1}}><Text style={text({fontSize:12,fontWeight:'900'})}>Маленький ритуал</Text><Text style={muted({fontSize:10,lineHeight:16,marginTop:3})}>Перед стартом убери лишние вкладки, подготовь материалы и оставь только одну цель.</Text></View>
+
+      <View style={{flexDirection:'row',gap:9,marginBottom:15}}>
+        {[{v:String(focusSessions),name:'СЕССИИ',desc:'завершено',icon:'checkmark-circle-outline' as const},{v:String(focusMinutes),name:'МИНУТЫ',desc:'в фокусе',icon:'time-outline' as const},{v:String(xp),name:'ОПЫТ',desc:'всего XP',icon:'flash-outline' as const}].map(item=><View key={item.name} style={{flex:1,minHeight:101,padding:12,borderRadius:18,backgroundColor:c.card,borderWidth:1,borderColor:c.line}}>
+          <Ionicons name={item.icon} size={16} color={c.accent}/>
+          <Text style={text({fontSize:21,fontWeight:'900',marginTop:9})}>{item.v}</Text>
+          <Text style={{fontSize:8,fontWeight:'900',letterSpacing:.8,color:c.muted,marginTop:3}}>{item.name}</Text>
+          <Text style={muted({fontSize:9,marginTop:2})}>{item.desc}</Text>
+        </View>)}
+      </View>
+
+      <View style={{padding:15,borderRadius:21,backgroundColor:c.soft,flexDirection:'row',alignItems:'flex-start',gap:11}}>
+        <View style={{width:34,height:34,borderRadius:13,backgroundColor:c.card,alignItems:'center',justifyContent:'center'}}><Ionicons name="leaf-outline" size={18} color={c.accent}/></View>
+        <View style={{flex:1}}><Text style={text({fontSize:11,fontWeight:'900'})}>Небольшая пауза — тоже часть пути</Text><Text style={muted({fontSize:10,lineHeight:16,marginTop:4})}>Перед началом подготовь материалы и оставь рядом только то, что нужно для выбранной задачи.</Text></View>
       </View>
     </>;
   };

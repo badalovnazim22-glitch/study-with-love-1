@@ -436,94 +436,110 @@ export default function App() {
   };
 
     const quiz=()=>{
-    const questions=quizBank[`${subject}-${difficulty}`] || quizBank['Математика-Лёгкий'];
+    const questions=quizBank[`${subject}-${difficulty}`]||quizBank['Математика-Лёгкий'];
     const currentQuestion=questions[questionIndex];
-    const correct=answer===currentQuestion?.correct;
     const resetRound=()=>{setQuestionIndex(0);setAnswer(null);setQuizScore(0);setQuizAnswered(0);setQuizCorrect(0);setQuizStreak(0);};
     const nextQuestion=()=>{setAnswer(null);setQuestionIndex(index=>index+1);};
     const changeSubject=(item:'Математика'|'Английский')=>{setSubject(item);resetRound();};
     const changeDifficulty=(item:string)=>{setDifficulty(item);resetRound();};
     if(questionIndex>=questions.length)return <>
-      {title('Раунд завершён','Каждый ответ — ещё один шаг к уверенному знанию.') }
-      <View style={{backgroundColor:'#211D32',padding:22,marginBottom:18,overflow:'hidden'}}>
-        <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}>
-          <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.8,color:'#C9BFFF'}}>ИТОГ ТРЕНИРОВКИ</Text>
-          <Ionicons name="trophy-outline" size={23} color="#E8D9A8"/>
+      {title('Раунд завершён','Посмотри на результат и реши, что хочешь повторить дальше.')}
+      <LinearGradient colors={theme==='dark'?['#39334E','#242135']:['#7565D5','#4D428F']} start={{x:0,y:0}} end={{x:1,y:1}} style={{padding:21,borderRadius:28,marginBottom:17}}>
+        <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
+          <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.7,color:'#E9E3FF'}}>ИТОГ ТРЕНИРОВКИ</Text>
+          <View style={{width:42,height:42,borderRadius:16,backgroundColor:'rgba(255,255,255,.15)',alignItems:'center',justifyContent:'center'}}><Ionicons name="trophy-outline" size={21} color="#F5E5B8"/></View>
         </View>
-        <Text style={{fontSize:45,fontWeight:'900',letterSpacing:-2,color:'#fff',marginTop:17}}>{quizCorrect}<Text style={{fontSize:18,color:'#C9BFFF'}}> / {questions.length}</Text></Text>
-        <Text style={{fontSize:12,color:'#E5E0F2',marginTop:2}}>правильных ответов</Text>
-        <View style={{height:6,backgroundColor:'rgba(255,255,255,.16)',marginTop:18,overflow:'hidden'}}>
-          <View style={{height:6,width:`${quizCorrect/questions.length*100}%`,backgroundColor:'#B7A7FF'}}/>
+        <View style={{alignItems:'center',paddingVertical:21}}>
+          <Text style={{fontSize:56,fontWeight:'900',letterSpacing:-2.5,color:'#FFFFFF'}}>{quizCorrect}<Text style={{fontSize:19,color:'#D9D0FF'}}> / {questions.length}</Text></Text>
+          <Text style={{fontSize:11,fontWeight:'800',color:'#E7E1FA',marginTop:2}}>правильных ответов</Text>
         </View>
-        <View style={{flexDirection:'row',marginTop:21,gap:0}}>
-          <View style={{flex:1}}><Text style={{fontSize:9,color:'#BDB5D3',letterSpacing:1}}>НАБРАНО</Text><Text style={{fontSize:24,fontWeight:'900',color:'#fff',marginTop:4}}>{quizScore} XP</Text></View>
-          <View style={{flex:1}}><Text style={{fontSize:9,color:'#BDB5D3',letterSpacing:1}}>ЛУЧШАЯ СЕРИЯ</Text><Text style={{fontSize:24,fontWeight:'900',color:'#fff',marginTop:4}}>{quizBestStreak} <Text style={{fontSize:11,color:'#BDB5D3'}}>подряд</Text></Text></View>
+        <View style={{height:7,borderRadius:8,backgroundColor:'rgba(255,255,255,.2)',overflow:'hidden'}}><View style={{height:7,width:`${quizCorrect/questions.length*100}%`,borderRadius:8,backgroundColor:'#FFFFFF'}}/></View>
+        <View style={{flexDirection:'row',marginTop:19}}>
+          <View style={{flex:1}}><Text style={{fontSize:8,fontWeight:'900',letterSpacing:1,color:'#D6CFF0'}}>ОЧКИ РАУНДА</Text><Text style={{fontSize:23,fontWeight:'900',color:'#FFFFFF',marginTop:5}}>{quizScore} XP</Text></View>
+          <View style={{flex:1}}><Text style={{fontSize:8,fontWeight:'900',letterSpacing:1,color:'#D6CFF0'}}>ЛУЧШАЯ СЕРИЯ</Text><Text style={{fontSize:23,fontWeight:'900',color:'#FFFFFF',marginTop:5}}>{quizBestStreak}</Text></View>
         </View>
+      </LinearGradient>
+      <View style={{padding:17,borderRadius:22,backgroundColor:c.card,borderWidth:1,borderColor:c.line,marginBottom:16}}>
+        <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.3,color:c.accent}}>ТВОЙ СЛЕДУЮЩИЙ ШАГ</Text>
+        <Text style={text({fontSize:17,fontWeight:'900',marginTop:8})}>{quizCorrect===questions.length?'Отличный раунд — все ответы верны!':quizCorrect>=questions.length/2?'Хороший результат. Продолжай закреплять знания.':'Попробуй ещё раз — практика помогает разобраться.'}</Text>
+        <Text style={muted({fontSize:10,marginTop:6})}>{subject} · {difficulty.toLowerCase()} уровень</Text>
       </View>
-      <View style={{borderTopWidth:1,borderBottomWidth:1,borderColor:c.line,paddingVertical:16,marginBottom:16}}>
-        <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.5,color:c.muted}}>СЛЕДУЮЩИЙ ШАГ</Text>
-        <Text style={text({fontSize:18,fontWeight:'900',marginTop:7})}>{quizCorrect===questions.length?'Идеальный раунд. Так держать!':quizCorrect>=questions.length/2?'Хорошая работа. Закрепи результат.':'Повтори материал и попробуй ещё раз.'}</Text>
-        <Text style={muted({fontSize:11,lineHeight:17,marginTop:6})}>Предмет: {subject} · уровень: {difficulty}</Text>
-      </View>
-      <MotionTouchable onPress={resetRound} style={{minHeight:52,backgroundColor:c.accent,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:9}}>
-        <Ionicons name="refresh-outline" size={17} color="#fff"/><Text style={{fontSize:12,fontWeight:'900',color:'#fff'}}>Начать новый раунд</Text>
+      <MotionTouchable onPress={resetRound} style={{minHeight:52,borderRadius:18,backgroundColor:c.accent,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:9}}>
+        <Ionicons name="refresh-outline" size={17} color="#FFFFFF"/><Text style={{fontSize:11,fontWeight:'900',color:'#FFFFFF'}}>Новый раунд</Text>
       </MotionTouchable>
     </>;
+
     return <>
-      <View style={{paddingTop:8,marginBottom:20}}>
-        <Text style={{fontSize:9,fontWeight:'900',letterSpacing:2,color:c.accent}}>STUDY LAB  /  QUICK CHALLENGE</Text>
-        <Text style={text({fontSize:34,fontWeight:'900',letterSpacing:-1.6,lineHeight:38,marginTop:11})}>Время проверить знания.</Text>
-        <Text style={muted({fontSize:12,lineHeight:19,marginTop:8,maxWidth:300})}>Короткий раунд из {questions.length} вопросов. Выбирай ответ, изучай подсказку и улучшай результат.</Text>
+      <View style={{paddingTop:7,marginBottom:17}}>
+        <Text style={{fontSize:9,fontWeight:'900',letterSpacing:2,color:c.accent}}>STUDY LAB / KNOWLEDGE CHECK</Text>
+        <Text style={text({fontSize:31,fontWeight:'900',letterSpacing:-1.3,lineHeight:37,marginTop:10})}>Проверка знаний.</Text>
+        <Text style={muted({fontSize:12,lineHeight:19,marginTop:7,maxWidth:300})}>Короткий раунд, понятная обратная связь и возможность улучшить свой результат.</Text>
       </View>
-      <View style={{backgroundColor:'#211D32',padding:17,marginBottom:21}}>
-        <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}>
-          <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.6,color:'#C9BFFF'}}>ТВОЯ ТРЕНИРОВКА</Text>
-          <View style={{flexDirection:'row',alignItems:'center',gap:5}}><Ionicons name="flame-outline" size={15} color="#E8C78B"/><Text style={{fontSize:10,fontWeight:'800',color:'#F4E6C7'}}>{quizStreak} подряд</Text></View>
+
+      <LinearGradient colors={theme==='dark'?['#39334E','#242135']:['#7565D5','#4D428F']} start={{x:0,y:0}} end={{x:1,y:1}} style={{padding:17,borderRadius:25,marginBottom:17}}>
+        <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
+          <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.5,color:'#E9E3FF'}}>ТВОЙ РАУНД</Text>
+          <View style={{flexDirection:'row',alignItems:'center',gap:5,paddingHorizontal:10,paddingVertical:6,borderRadius:14,backgroundColor:'rgba(255,255,255,.14)'}}><Ionicons name="flame-outline" size={14} color="#F3D59B"/><Text style={{fontSize:9,fontWeight:'900',color:'#FFF1D4'}}>{quizStreak} подряд</Text></View>
         </View>
         <View style={{flexDirection:'row',alignItems:'flex-end',justifyContent:'space-between',marginTop:13}}>
-          <View><Text style={{fontSize:31,fontWeight:'900',letterSpacing:-1,color:'#fff'}}>{quizScore}<Text style={{fontSize:11,color:'#C9BFFF'}}> XP</Text></Text><Text style={{fontSize:9,color:'#BDB5D3',marginTop:1}}>ОЧКИ ЭТОГО РАУНДА</Text></View>
-          <View style={{alignItems:'flex-end'}}><Text style={{fontSize:22,fontWeight:'900',color:'#fff'}}>{questionIndex+1}<Text style={{fontSize:12,color:'#BDB5D3'}}> / {questions.length}</Text></Text><Text style={{fontSize:9,color:'#BDB5D3',marginTop:1}}>ВОПРОС</Text></View>
+          <View><Text style={{fontSize:30,fontWeight:'900',letterSpacing:-1,color:'#FFFFFF'}}>{quizScore}<Text style={{fontSize:11,color:'#D9D0FF'}}> XP</Text></Text><Text style={{fontSize:8,fontWeight:'900',letterSpacing:1,color:'#D8D0F0',marginTop:2}}>ОЧКИ</Text></View>
+          <View style={{alignItems:'flex-end'}}><Text style={{fontSize:24,fontWeight:'900',color:'#FFFFFF'}}>{questionIndex+1}<Text style={{fontSize:12,color:'#D9D0FF'}}> / {questions.length}</Text></Text><Text style={{fontSize:8,fontWeight:'900',letterSpacing:1,color:'#D8D0F0',marginTop:2}}>ВОПРОС</Text></View>
         </View>
-        <View style={{height:5,backgroundColor:'rgba(255,255,255,.16)',marginTop:15,overflow:'hidden'}}><View style={{height:5,width:`${questionIndex/questions.length*100}%`,backgroundColor:'#B7A7FF'}}/></View>
+        <View style={{height:6,borderRadius:8,backgroundColor:'rgba(255,255,255,.2)',marginTop:14,overflow:'hidden'}}><View style={{height:6,width:`${questionIndex/questions.length*100}%`,borderRadius:8,backgroundColor:'#FFFFFF'}}/></View>
+      </LinearGradient>
+
+      <View style={{marginBottom:16}}>
+        <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.3,color:c.muted,marginBottom:9}}>ВЫБЕРИ ПРЕДМЕТ</Text>
+        <View style={{flexDirection:'row',gap:9}}>
+          {(['Математика','Английский'] as const).map(item=><MotionTouchable key={item} onPress={()=>changeSubject(item)} style={{flex:1,minHeight:52,borderRadius:17,backgroundColor:subject===item?c.soft:c.card,borderWidth:1,borderColor:subject===item?c.accent:c.line,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:7}}>
+            <Ionicons name={item==='Математика'?'calculator-outline':'language-outline'} size={17} color={subject===item?c.accent:c.muted}/><Text style={{fontSize:10,fontWeight:'900',color:subject===item?c.accent:c.muted}}>{item}</Text>
+          </MotionTouchable>)}
+        </View>
       </View>
-      <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.5,color:c.muted,marginBottom:9}}>ВЫБЕРИ ПРЕДМЕТ</Text>
-      <View style={{flexDirection:'row',gap:9,marginBottom:18}}>
-        {(['Математика','Английский'] as const).map(item=><MotionTouchable key={item} onPress={()=>changeSubject(item)} style={{flex:1,minHeight:57,paddingHorizontal:10,backgroundColor:subject===item?c.soft:'transparent',borderBottomWidth:subject===item?2:1,borderColor:subject===item?c.accent:c.line,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8}}>
-          <Ionicons name={item==='Математика'?'calculator-outline':'language-outline'} size={18} color={subject===item?c.accent:c.muted}/><Text style={{fontSize:11,fontWeight:'900',color:subject===item?c.accent:c.muted}}>{item}</Text>
-        </MotionTouchable>)}
+
+      <View style={{marginBottom:17}}>
+        <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',marginBottom:9}}><Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.3,color:c.muted}}>СЛОЖНОСТЬ</Text><Text style={{fontSize:8,fontWeight:'900',letterSpacing:1,color:c.accent}}>4 ВОПРОСА</Text></View>
+        <View style={{flexDirection:'row',gap:7}}>
+          {['Лёгкий','Средний','Сложный'].map(item=><MotionTouchable key={item} onPress={()=>changeDifficulty(item)} style={{flex:1,minHeight:42,borderRadius:15,alignItems:'center',justifyContent:'center',backgroundColor:difficulty===item?c.accent:c.card,borderWidth:1,borderColor:difficulty===item?c.accent:c.line}}>
+            <Text style={{fontSize:10,fontWeight:'900',color:difficulty===item?'#FFFFFF':c.muted}}>{item}</Text>
+          </MotionTouchable>)}
+        </View>
       </View>
-      <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',marginBottom:9}}><Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.5,color:c.muted}}>УРОВЕНЬ СЛОЖНОСТИ</Text><Text style={{fontSize:9,fontWeight:'800',color:c.accent}}>4 ЗАДАНИЯ</Text></View>
-      <View style={{flexDirection:'row',gap:7,marginBottom:20}}>{['Лёгкий','Средний','Сложный'].map(item=><MotionTouchable key={item} onPress={()=>changeDifficulty(item)} style={{flex:1,minHeight:40,alignItems:'center',justifyContent:'center',backgroundColor:difficulty===item?c.accent:'transparent',borderWidth:1,borderColor:difficulty===item?c.accent:c.line}}><Text style={{fontSize:10,fontWeight:'900',color:difficulty===item?'#fff':c.muted}}>{item}</Text></MotionTouchable>)}</View>
+
       <Animated.View style={{opacity:quizFade,transform:[{translateY:quizOffset}]}}>
-        <View style={{backgroundColor:c.card,borderWidth:1,borderColor:c.line,padding:17}}>
-          <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:16}}>
-            <View style={{flexDirection:'row',alignItems:'center',gap:9}}><View style={{width:35,height:35,backgroundColor:c.soft,alignItems:'center',justifyContent:'center'}}><Ionicons name={subject==='Математика'?'calculator-outline':'language-outline'} size={18} color={c.accent}/></View><View><Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.1,color:c.muted}}>{subject.toUpperCase()}</Text><Text style={text({fontSize:11,fontWeight:'800',marginTop:3})}>Задание {questionIndex+1}</Text></View></View>
-            <Text style={muted({fontSize:10,fontWeight:'800'})}>{difficulty.toUpperCase()}</Text>
+        <View style={{padding:17,borderRadius:24,backgroundColor:c.card,borderWidth:1,borderColor:c.line}}>
+          <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:15}}>
+            <View style={{flexDirection:'row',alignItems:'center',gap:9}}>
+              <View style={{width:37,height:37,borderRadius:14,backgroundColor:c.soft,alignItems:'center',justifyContent:'center'}}><Ionicons name={subject==='Математика'?'calculator-outline':'language-outline'} size={18} color={c.accent}/></View>
+              <View><Text style={{fontSize:8,fontWeight:'900',letterSpacing:1,color:c.muted}}>{subject.toUpperCase()}</Text><Text style={text({fontSize:11,fontWeight:'900',marginTop:3})}>Задание {questionIndex+1}</Text></View>
+            </View>
+            <View style={{paddingHorizontal:9,paddingVertical:6,borderRadius:12,backgroundColor:c.soft}}><Text style={{fontSize:8,fontWeight:'900',color:c.accent}}>{difficulty.toUpperCase()}</Text></View>
           </View>
-          <Text style={{fontSize:9,fontWeight:'900',letterSpacing:1.5,color:c.accent,marginBottom:10}}>ВОПРОС</Text>
-          <Text style={text({fontSize:23,fontWeight:'900',lineHeight:30,letterSpacing:-.6,marginBottom:16})}>{currentQuestion.q}</Text>
-          {currentQuestion.options.map((option,i)=>{
-            const isCorrect=i===currentQuestion.correct,selected=answer===i;
-            const bg=answer===null?'transparent':isCorrect?'#E4F5EC':selected?'#FBEAEC':'transparent';
-            const border=answer===null?c.line:isCorrect?'#9ED5B5':selected?'#E6B3BC':c.line;
-            return <MotionTouchable key={option} disabled={answer!==null} onPress={()=>{setAnswer(i);setQuizAnswered(v=>v+1);if(isCorrect){setQuizScore(v=>v+10);setQuizCorrect(v=>v+1);setQuizBestStreak(best=>Math.max(best,quizStreak+1));setQuizStreak(v=>v+1);setXp(v=>v+10)}else{setQuizStreak(0)}}} style={{minHeight:54,borderWidth:1,borderColor:border,backgroundColor:bg,paddingHorizontal:12,marginBottom:8,flexDirection:'row',alignItems:'center',gap:11}}>
-              <View style={{width:28,height:28,borderRadius:14,backgroundColor:answer!==null&&isCorrect?'rgba(255,255,255,.8)':c.soft,alignItems:'center',justifyContent:'center'}}><Text style={{fontSize:10,fontWeight:'900',color:c.ink}}>{String.fromCharCode(65+i)}</Text></View>
-              <Text style={{fontSize:12,fontWeight:'700',color:c.ink,flex:1}}>{option}</Text>
-              {answer!==null&&isCorrect&&<Ionicons name="checkmark-circle" size={19} color="#39956A"/>}
-              {selected&&!isCorrect&&<Ionicons name="close-circle" size={19} color="#CA6574"/>}
-            </MotionTouchable>;
-          })}
-          {answer!==null&&<View style={{marginTop:8,padding:13,backgroundColor:correct?'#E4F5EC':c.soft,flexDirection:'row',alignItems:'flex-start',gap:9}}>
-            <Ionicons name={correct?'checkmark-circle':'bulb-outline'} size={18} color={correct?'#39956A':c.accent}/>
-            <View style={{flex:1}}><Text style={{fontSize:11,fontWeight:'900',color:correct?'#287A53':c.ink}}>{correct?'Верно! +10 XP':'Разберём ошибку'}</Text><Text style={{fontSize:10,lineHeight:16,color:correct?'#478765':c.muted,marginTop:4}}>{currentQuestion.hint}</Text></View>
+          <Text style={{fontSize:8,fontWeight:'900',letterSpacing:1.4,color:c.accent,marginBottom:9}}>ВОПРОС</Text>
+          <Text style={text({fontSize:22,fontWeight:'900',lineHeight:29,letterSpacing:-.5,marginBottom:15})}>{currentQuestion.q}</Text>
+          <View style={{gap:8}}>
+            {currentQuestion.options.map((option,i)=>{
+              const isCorrect=i===currentQuestion.correct,selected=answer===i;
+              const bg=answer===null?c.bg:isCorrect?'#E5F4EB':selected?'#F9E9EC':c.bg;
+              const border=answer===null?c.line:isCorrect?'#9ACDB0':selected?'#E3AAB4':c.line;
+              const ink=answer!==null&&isCorrect?'#286744':answer!==null&&selected?'#A13F50':c.ink;
+              return <MotionTouchable key={option} disabled={answer!==null} onPress={()=>{setAnswer(i);setQuizAnswered(v=>v+1);if(isCorrect){setQuizScore(v=>v+10);setQuizCorrect(v=>v+1);setQuizBestStreak(best=>Math.max(best,quizStreak+1));setQuizStreak(v=>v+1);setXp(v=>v+10);}else{setQuizStreak(0);}}} style={{minHeight:53,paddingHorizontal:12,borderRadius:16,backgroundColor:bg,borderWidth:1,borderColor:border,flexDirection:'row',alignItems:'center',gap:11}}>
+                <View style={{width:29,height:29,borderRadius:11,backgroundColor:answer!==null&&isCorrect?'#CBE8D6':c.soft,alignItems:'center',justifyContent:'center'}}><Text style={{fontSize:10,fontWeight:'900',color:answer!==null&&isCorrect?'#286744':c.accent}}>{String.fromCharCode(65+i)}</Text></View>
+                <Text style={{fontSize:11,fontWeight:'800',color:ink,flex:1}}>{option}</Text>
+                {answer!==null&&isCorrect&&<Ionicons name="checkmark-circle" size={19} color="#32845A"/>}
+                {answer!==null&&selected&&!isCorrect&&<Ionicons name="close-circle" size={19} color="#B65364"/>}
+              </MotionTouchable>;
+            })}
+          </View>
+          {answer!==null&&<View style={{padding:13,borderRadius:16,backgroundColor:correct?'#E8F5ED':'#F9ECEE',marginTop:12}}>
+            <View style={{flexDirection:'row',alignItems:'center',gap:7}}><Ionicons name={correct?'checkmark-circle':'information-circle'} size={17} color={correct?'#32845A':'#A54C5B'}/><Text style={{fontSize:10,fontWeight:'900',color:correct?'#286744':'#A13F50'}}>{correct?'Верно! +10 XP':'Разберём ответ'}</Text></View>
+            <Text style={{fontSize:10,lineHeight:16,color:'#5E5360',marginTop:5}}>{currentQuestion.hint}</Text>
           </View>}
-          {answer!==null&&<MotionTouchable onPress={nextQuestion} style={{minHeight:48,marginTop:14,backgroundColor:c.accent,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8}}><Text style={{fontSize:11,fontWeight:'900',color:'#fff'}}>{questionIndex===questions.length-1?'Посмотреть результат':'Следующий вопрос'}</Text><Ionicons name="arrow-forward" size={16} color="#fff"/></MotionTouchable>}
         </View>
       </Animated.View>
-      <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',marginTop:15,paddingVertical:12,borderTopWidth:1,borderBottomWidth:1,borderColor:c.line}}>
-        <Text style={muted({fontSize:10})}>Верный ответ приносит 10 XP</Text>
-        <Text style={{fontSize:10,fontWeight:'900',color:c.accent}}>{quizCorrect} / {questions.length} ВЕРНО</Text>
-      </View>
+      {answer!==null&&<MotionTouchable onPress={nextQuestion} style={{minHeight:52,borderRadius:18,backgroundColor:c.accent,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:9,marginTop:13}}>
+        <Text style={{fontSize:11,fontWeight:'900',color:'#FFFFFF'}}>{questionIndex===questions.length-1?'Посмотреть результат':'Следующий вопрос'}</Text><Ionicons name="arrow-forward" size={16} color="#FFFFFF"/>
+      </MotionTouchable>}
     </>;
   };
 

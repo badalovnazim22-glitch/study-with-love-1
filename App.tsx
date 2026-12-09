@@ -108,7 +108,7 @@ export default function App() {
       if(!response.ok)throw new Error(response.status===404?'Пока нет опубликованных обновлений.':'Не удалось проверить обновления. Попробуй позже.');
       const release=await response.json() as {tag_name?:string;assets?:{name:string;browser_download_url:string}[]};
       const latest=(release.tag_name||'').replace(/^v/,'');
-      const installed=Constants.expoConfig?.version||'1.0.7';
+      const installed=Constants.expoConfig?.version||'1.0.9';
       const parts=(value:string)=>value.split('.').map(part=>Number.parseInt(part,10)||0);
       const currentParts=parts(installed),latestParts=parts(latest);
       let newer=false;
@@ -166,7 +166,62 @@ export default function App() {
     <TouchableOpacity onPress={()=>setTab('achievements')} style={[styles.achievementBanner,{backgroundColor:c.soft}]}><Ionicons name="ribbon-outline" size={27} color={c.accent}/><View style={{flex:1,marginLeft:12}}><Text style={text({fontWeight:'800',fontSize:13})}>Достижения</Text><Text style={muted({fontSize:10,marginTop:3})}>Открывай новые награды и серии</Text></View><Ionicons name="chevron-forward" size={17} color={c.muted}/></TouchableOpacity>
     </>;
 
-  const lessons=()=> <>{title('Твои уроки','Планируй занятия и отмечай каждый маленький успех.')}<View style={card({padding:17,marginBottom:16})}>{label('ОБЩИЙ ПРОГРЕСС')}<View style={styles.rowBetween}><Text style={text({fontSize:23,fontWeight:'800',marginTop:8})}>{Math.round(done/5*100)}%</Text><Text style={muted({fontSize:11})}>{done} из 5 задач</Text></View><View style={[styles.track,{backgroundColor:c.soft}]}><View style={[styles.fill,{width:`${done/5*100}%`,backgroundColor:c.accent}]}/></View></View>{['Повторить английские слова','Решить задачи по математике','Прочитать 10 страниц','Сделать конспект','Повторить материал'].map((s,i)=><TouchableOpacity key={s} onPress={()=>setTasks(a=>a.map((v,j)=>j===i?!v:v))} style={[styles.task,{backgroundColor:c.card,borderColor:c.line}]}><View style={[styles.checkbox,{borderColor:tasks[i]?c.accent:c.muted,backgroundColor:tasks[i]?c.accent:'transparent'}]}>{tasks[i]&&<Ionicons name="checkmark" size={14} color="#fff"/>}</View><Text style={text({fontSize:12,fontWeight:'600',flex:1,textDecorationLine:tasks[i]?'line-through':'none',opacity: tasks[i] ? 0.55 : 1})}>{s}</Text><Ionicons name="chevron-forward" size={16} color={c.muted}/></TouchableOpacity>)}</>;
+  const lessons=()=>{
+    const lessonItems=[
+      {name:'Повторить английские слова',category:'АНГЛИЙСКИЙ',duration:'10 минут',icon:'language-outline' as const},
+      {name:'Решить задачи по математике',category:'МАТЕМАТИКА',duration:'15 минут',icon:'calculator-outline' as const},
+      {name:'Прочитать 10 страниц',category:'ЧТЕНИЕ',duration:'15 минут',icon:'book-outline' as const},
+      {name:'Сделать конспект',category:'ЗАМЕТКИ',duration:'10 минут',icon:'create-outline' as const},
+      {name:'Повторить материал',category:'ПОВТОРЕНИЕ',duration:'10 минут',icon:'refresh-outline' as const}
+    ];
+    const remaining=5-done;
+    return <>{title('Твои уроки','Спокойный план на день — шаг за шагом.')}
+      <LinearGradient colors={theme==='dark'?['#5B4A91','#39304F']:[c.accent,'#A18AEF']} start={{x:0,y:0}} end={{x:1,y:1}} style={{borderRadius:24,padding:19,marginBottom:23,overflow:'hidden'}}>
+        <View style={styles.rowBetween}>
+          <View style={{flex:1}}>
+            <Text style={{color:'rgba(255,255,255,.78)',fontSize:9,fontWeight:'900',letterSpacing:1.3}}>ТВОЙ ПЛАН НА СЕГОДНЯ</Text>
+            <Text style={{color:'#fff',fontSize:31,fontWeight:'900',letterSpacing:-1,marginTop:7}}>{Math.round(done/5*100)}%</Text>
+            <Text style={{color:'rgba(255,255,255,.86)',fontSize:11,marginTop:2}}>{done} из 5 задач выполнено</Text>
+          </View>
+          <View style={{width:62,height:62,borderRadius:22,backgroundColor:'rgba(255,255,255,.17)',alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:'rgba(255,255,255,.22)'}}>
+            <Ionicons name={done===5?'checkmark-done':'book-open'} size={29} color="#fff"/>
+          </View>
+        </View>
+        <View style={{height:8,borderRadius:8,backgroundColor:'rgba(255,255,255,.22)',overflow:'hidden',marginTop:18}}>
+          <View style={{height:8,width:`${done/5*100}%`,borderRadius:8,backgroundColor:'#fff'}}/>
+        </View>
+        <View style={{flexDirection:'row',justifyContent:'space-between',marginTop:10}}>
+          <Text style={{color:'rgba(255,255,255,.8)',fontSize:10,fontWeight:'700'}}>{done===5?'Отличная работа!':remaining+' '+(remaining===1?'задача осталась':'задачи осталось')}</Text>
+          <Text style={{color:'#fff',fontSize:10,fontWeight:'800'}}>5 заданий</Text>
+        </View>
+      </LinearGradient>
+      <View style={styles.rowBetween}>
+        <Text style={text({fontSize:18,fontWeight:'900'})}>Список занятий</Text>
+        <View style={{backgroundColor:c.soft,borderRadius:11,paddingHorizontal:10,paddingVertical:6}}>
+          <Text style={{color:c.accent,fontSize:10,fontWeight:'800'}}>{remaining===0?'Всё готово':remaining+' осталось'}</Text>
+        </View>
+      </View>
+      {lessonItems.map((item,i)=><TouchableOpacity key={item.name} onPress={()=>setTasks(a=>a.map((v,j)=>j===i?!v:v))} activeOpacity={.82} style={[styles.task,{minHeight:76,paddingVertical:12,paddingHorizontal:12,backgroundColor:c.card,borderColor:tasks[i]?c.accent:c.line,borderRadius:19}]}>
+        <View style={{width:43,height:43,borderRadius:14,backgroundColor:tasks[i]?c.soft:c.bg,alignItems:'center',justifyContent:'center'}}>
+          <Ionicons name={item.icon} size={21} color={tasks[i]?c.accent:c.muted}/>
+        </View>
+        <View style={{flex:1}}>
+          <Text style={text({fontSize:12,fontWeight:'800',lineHeight:17,textDecorationLine:tasks[i]?'line-through':'none',opacity:tasks[i]?0.58:1})}>{item.name}</Text>
+          <Text style={muted({fontSize:9,fontWeight:'700',letterSpacing:.55,marginTop:5})}>{item.category}  ·  {item.duration}</Text>
+        </View>
+        <View style={{width:25,height:25,borderRadius:9,borderWidth:1.5,borderColor:tasks[i]?c.accent:c.line,backgroundColor:tasks[i]?c.accent:'transparent',alignItems:'center',justifyContent:'center'}}>
+          {tasks[i]&&<Ionicons name="checkmark" size={15} color="#fff"/>}
+        </View>
+      </TouchableOpacity>)}
+      <View style={[styles.tip,{backgroundColor:c.soft,marginTop:10}]}>
+        <Ionicons name={done===5?'sparkles':'leaf-outline'} size={21} color={c.accent}/>
+        <View style={{flex:1}}>
+          <Text style={text({fontSize:11,fontWeight:'900',marginBottom:3})}>{done===5?'План на сегодня завершён':'Небольшой совет'}</Text>
+          <Text style={muted({fontSize:10,lineHeight:16})}>{done===5?'Ты выполнил все пять пунктов. Можно спокойно завершить занятие.':'Начни с самой простой задачи. Отмечай её выполнение — так прогресс будет виден сразу.'}</Text>
+        </View>
+      </View>
+    </>;
+  };
 
   const quiz=()=>{
     const questions=quizBank[`${subject}-${difficulty}`] || quizBank['Математика-Лёгкий'];
@@ -294,7 +349,7 @@ export default function App() {
     </>;
   };
 
-  const settings=()=> <>{title('Настройки','Настрой приложение под себя.')}<View style={[styles.profile,{backgroundColor:c.card,borderColor:c.line}]}><View style={[styles.tileIcon,{width:52,height:52,borderRadius:18}]}><Ionicons name="person" size={26} color={c.accent}/></View><View style={{flex:1}}><Text style={text({fontSize:14,fontWeight:'800'})}>Study with Love</Text><Text style={muted({fontSize:10,marginTop:4})}>Версия {Constants.expoConfig?.version||'1.0.7'}</Text></View><Ionicons name="chevron-forward" size={17} color={c.muted}/></View><View style={[card({padding:15,marginTop:15})]}><View style={{flexDirection:'row',alignItems:'center',gap:10}}><View style={[styles.tileIcon,{backgroundColor:c.soft}]}><Ionicons name="cloud-download-outline" size={21} color={c.accent}/></View><View style={{flex:1}}><Text style={text({fontSize:13,fontWeight:'800'})}>Обновление приложения</Text><Text style={muted({fontSize:10,marginTop:4,lineHeight:15})}>{updateStatus}</Text></View></View><TouchableOpacity disabled={updating} onPress={checkAndInstallUpdate} activeOpacity={.84} style={[styles.primary,{opacity:updating ? 0.65 : 1}]}><LinearGradient colors={[c.accent,theme==='dark'?'#7059C6':'#A18AEF']} start={{x:0,y:0}} end={{x:1,y:1}} style={styles.primaryGradient}><Ionicons name={updating?'time-outline':'download-outline'} size={17} color="#fff"/><Text style={styles.primaryText}>{updating?'Проверяем…':'Обновить приложение'}</Text></LinearGradient></TouchableOpacity></View><Text style={text({fontSize:15,fontWeight:'800',marginTop:23,marginBottom:12})}>Оформление</Text><View style={styles.themeGrid}>{([{id:'lavender',name:'Лавандовая',col:'#8068D8'},{id:'dark',name:'Тёмная',col:'#242132'},{id:'gold',name:'Золотая',col:'#B58B45'},{id:'rose',name:'Розовая',col:'#C17BA4'}] as const).map(t=><TouchableOpacity key={t.id} onPress={()=>setTheme(t.id)} style={[styles.themeChoice,{backgroundColor:c.card,borderColor:theme===t.id?c.accent:c.line}]}><View style={{height:39,borderRadius:12,backgroundColor:t.col,marginBottom:8}}/><Text style={text({fontSize:10,fontWeight:'700'})}>{t.name}</Text>{theme===t.id&&<Ionicons name="checkmark-circle" size={16} color={c.accent} style={{position:'absolute',top:8,right:8}}/>}</TouchableOpacity>)}</View><Text style={text({fontSize:15,fontWeight:'800',marginTop:22,marginBottom:8})}>Предпочтения</Text>{[['notifications-outline','Уведомления',notifications,()=>setNotifications(v=>!v)],['volume-high-outline','Звуки',sound,()=>setSound(v=>!v)]].map(([ic,n,val,fn]:any)=><TouchableOpacity key={n} onPress={fn} style={[styles.settingRow,{backgroundColor:c.card,borderColor:c.line}]}><Ionicons name={ic} size={19} color={c.accent}/><Text style={text({fontSize:12,fontWeight:'600',flex:1,marginLeft:12})}>{n}</Text><View style={[styles.switch,{backgroundColor:val?c.accent:c.line,justifyContent:val?'flex-end':'flex-start'}]}><View style={styles.switchDot}/></View></TouchableOpacity>)}<TouchableOpacity onPress={()=>setTab('achievements')} style={[styles.settingRow,{backgroundColor:c.card,borderColor:c.line}]}><Ionicons name="trophy-outline" size={19} color={c.accent}/><Text style={text({fontSize:12,fontWeight:'600',flex:1,marginLeft:12})}>Мои достижения</Text><Ionicons name="chevron-forward" size={16} color={c.muted}/></TouchableOpacity></>;
+  const settings=()=> <>{title('Настройки','Настрой приложение под себя.')}<View style={[styles.profile,{backgroundColor:c.card,borderColor:c.line}]}><View style={[styles.tileIcon,{width:52,height:52,borderRadius:18}]}><Ionicons name="person" size={26} color={c.accent}/></View><View style={{flex:1}}><Text style={text({fontSize:14,fontWeight:'800'})}>Study with Love</Text><Text style={muted({fontSize:10,marginTop:4})}>Версия {Constants.expoConfig?.version||'1.0.9'}</Text></View><Ionicons name="chevron-forward" size={17} color={c.muted}/></View><View style={[card({padding:15,marginTop:15})]}><View style={{flexDirection:'row',alignItems:'center',gap:10}}><View style={[styles.tileIcon,{backgroundColor:c.soft}]}><Ionicons name="cloud-download-outline" size={21} color={c.accent}/></View><View style={{flex:1}}><Text style={text({fontSize:13,fontWeight:'800'})}>Обновление приложения</Text><Text style={muted({fontSize:10,marginTop:4,lineHeight:15})}>{updateStatus}</Text></View></View><TouchableOpacity disabled={updating} onPress={checkAndInstallUpdate} activeOpacity={.84} style={[styles.primary,{opacity:updating ? 0.65 : 1}]}><LinearGradient colors={[c.accent,theme==='dark'?'#7059C6':'#A18AEF']} start={{x:0,y:0}} end={{x:1,y:1}} style={styles.primaryGradient}><Ionicons name={updating?'time-outline':'download-outline'} size={17} color="#fff"/><Text style={styles.primaryText}>{updating?'Проверяем…':'Обновить приложение'}</Text></LinearGradient></TouchableOpacity></View><Text style={text({fontSize:15,fontWeight:'800',marginTop:23,marginBottom:12})}>Оформление</Text><View style={styles.themeGrid}>{([{id:'lavender',name:'Лавандовая',col:'#8068D8'},{id:'dark',name:'Тёмная',col:'#242132'},{id:'gold',name:'Золотая',col:'#B58B45'},{id:'rose',name:'Розовая',col:'#C17BA4'}] as const).map(t=><TouchableOpacity key={t.id} onPress={()=>setTheme(t.id)} style={[styles.themeChoice,{backgroundColor:c.card,borderColor:theme===t.id?c.accent:c.line}]}><View style={{height:39,borderRadius:12,backgroundColor:t.col,marginBottom:8}}/><Text style={text({fontSize:10,fontWeight:'700'})}>{t.name}</Text>{theme===t.id&&<Ionicons name="checkmark-circle" size={16} color={c.accent} style={{position:'absolute',top:8,right:8}}/>}</TouchableOpacity>)}</View><Text style={text({fontSize:15,fontWeight:'800',marginTop:22,marginBottom:8})}>Предпочтения</Text>{[['notifications-outline','Уведомления',notifications,()=>setNotifications(v=>!v)],['volume-high-outline','Звуки',sound,()=>setSound(v=>!v)]].map(([ic,n,val,fn]:any)=><TouchableOpacity key={n} onPress={fn} style={[styles.settingRow,{backgroundColor:c.card,borderColor:c.line}]}><Ionicons name={ic} size={19} color={c.accent}/><Text style={text({fontSize:12,fontWeight:'600',flex:1,marginLeft:12})}>{n}</Text><View style={[styles.switch,{backgroundColor:val?c.accent:c.line,justifyContent:val?'flex-end':'flex-start'}]}><View style={styles.switchDot}/></View></TouchableOpacity>)}<TouchableOpacity onPress={()=>setTab('achievements')} style={[styles.settingRow,{backgroundColor:c.card,borderColor:c.line}]}><Ionicons name="trophy-outline" size={19} color={c.accent}/><Text style={text({fontSize:12,fontWeight:'600',flex:1,marginLeft:12})}>Мои достижения</Text><Ionicons name="chevron-forward" size={16} color={c.muted}/></TouchableOpacity></>;
 
   const current=tab==='home'?home():tab==='lessons'?lessons():tab==='quiz'?quiz():tab==='diary'?diary():tab==='timer'?timer():tab==='settings'?settings():achievements();
   return <SafeAreaView style={[styles.safe,{backgroundColor:c.bg}]}><StatusBar barStyle={theme==='dark'?'light-content':'dark-content'} backgroundColor={c.bg}/><View style={styles.topbar}><View><Text style={text({fontSize:21,fontWeight:'900',letterSpacing:-.7})}>Study with Love</Text><Text style={muted({fontSize:9,fontWeight:'800',letterSpacing:1.2,marginTop:4})}>{tab==='home'?'ТВОЙ УЧЕБНЫЙ МИР':nav.find(x=>x.id===tab)?.label.toUpperCase()||'ПРОФИЛЬ'}</Text></View><TouchableOpacity onPress={()=>setTab(tab==='settings'?'home':'settings')} style={[styles.gear,{backgroundColor:c.soft}]}><Ionicons name={tab==='settings'?'close':'settings-outline'} size={20} color={c.accent}/></TouchableOpacity></View><ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>{current}</ScrollView><BlurView intensity={theme==='dark'?42:68} tint={theme==='dark'?'dark':'light'} experimentalBlurMethod="dimezisBlurView" style={[styles.nav,{borderTopColor:c.line}]}>{nav.map(t=><TouchableOpacity key={t.id} onPress={()=>setTab(t.id)} activeOpacity={.75} style={styles.navItem}><View style={[styles.navIcon,{backgroundColor:tab===t.id?c.soft:'transparent'}]}><Ionicons name={t.icon} size={22} color={tab===t.id?c.accent:c.muted}/>{tab===t.id&&<View style={[styles.navDot,{backgroundColor:c.accent}]}/>}</View></TouchableOpacity>)}</BlurView></SafeAreaView>;

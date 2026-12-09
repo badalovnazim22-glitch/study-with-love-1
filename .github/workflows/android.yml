@@ -61,6 +61,9 @@ jobs:
       - name: Generate Android project
         run: npx expo prebuild --platform android --no-install
 
+      - name: Diagnose Expo Android modules
+        run: npx expo-modules-autolinking resolve --platform android --json
+
       - name: Build debug APK
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon --build-cache --parallel
